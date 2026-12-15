@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http.Connections;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -12,11 +13,13 @@ namespace Deneb.Host.Tests;
 internal sealed class TestHost : IAsyncDisposable
 {
     private readonly WebApplicationFactory<Program> _root;
+    private readonly string _dataDir;
     private HttpClient? _client;
 
-    private TestHost(WebApplicationFactory<Program> root, WebApplicationFactory<Program> factory)
+    private TestHost(WebApplicationFactory<Program> root, WebApplicationFactory<Program> factory, string dataDir)
     {
         _root = root;
+        _dataDir = dataDir;
         Factory = factory;
         // WebApplicationFactory startet erst beim ersten Zugriff; Polling soll sofort laufen.
         _ = factory.Server;
@@ -26,26 +29,36 @@ internal sealed class TestHost : IAsyncDisposable
 
     public HttpClient Client => _client ??= Factory.CreateClient();
 
-    /// <summary>Host mit den Plugins aus Program.cs.</summary>
-    public static TestHost WithDefaultPlugins()
-    {
-        var root = new WebApplicationFactory<Program>();
-        return new TestHost(root, root);
-    }
+    /// <summary>Host mit den Plugins aus Program.cs (Entwicklungsumgebung: Toyota-Fake mit den anonymisierten Fixtures).</summary>
+    public static TestHost WithDefaultPlugins() => Create(configureServices: null);
 
     /// <summary>Host, in dem nur die angegebenen Plugins registriert sind (in dieser Reihenfolge).</summary>
-    public static TestHost WithPlugins(params IDashboardPlugin[] plugins)
+    public static TestHost WithPlugins(params IDashboardPlugin[] plugins) => Create(services =>
     {
-        var root = new WebApplicationFactory<Program>();
-        var factory = root.WithWebHostBuilder(b => b.ConfigureTestServices(services =>
+        services.RemoveAll<IDashboardPlugin>();
+        foreach (var plugin in plugins)
         {
-            services.RemoveAll<IDashboardPlugin>();
-            foreach (var plugin in plugins)
+            services.AddSingleton(plugin);
+        }
+    });
+
+    private static TestHost Create(Action<IServiceCollection>? configureServices)
+    {
+        // Verlauf in einen temporären Ordner statt nach src/Deneb.Host/data.
+        var dataDir = Path.Combine(Path.GetTempPath(), "deneb-tests", Guid.NewGuid().ToString("N"));
+        var root = new WebApplicationFactory<Program>();
+        var factory = root.WithWebHostBuilder(b =>
+        {
+            b.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(new Dictionary<string, string?>
             {
-                services.AddSingleton(plugin);
+                ["Auto:DatabasePath"] = Path.Combine(dataDir, "auto.db"),
+            }));
+            if (configureServices is not null)
+            {
+                b.ConfigureTestServices(configureServices);
             }
-        }));
-        return new TestHost(root, factory);
+        });
+        return new TestHost(root, factory, dataDir);
     }
 
     public async Task<HubConnection> ConnectHubAsync()
@@ -66,6 +79,16 @@ internal sealed class TestHost : IAsyncDisposable
     {
         _client?.Dispose();
         await _root.DisposeAsync();
+        try
+        {
+            Directory.Delete(_dataDir, recursive: true);
+        }
+        catch (DirectoryNotFoundException)
+        {
+        }
+        catch (IOException)
+        {
+        }
     }
 }
 

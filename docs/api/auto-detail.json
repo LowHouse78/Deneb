@@ -1,0 +1,264 @@
+{
+  "fetchedAt": "2026-12-15T15:41:43.4682165+00:00",
+  "vehicleReportedAt": "2026-12-14T17:18:04+00:00",
+  "vinSuffix": "000000",
+  "charging": {
+    "batteryLevel": 69,
+    "state": "NotCharging",
+    "rawStatus": "none",
+    "lastEvent": {
+      "id": "000000000000000000000001",
+      "at": "2026-12-13T13:51:54.619+00:00",
+      "title": "Ladevorgang unterbrochen",
+      "subtitle": "Laden · Fernzugriff",
+      "kind": "Charging",
+      "icon": "charge",
+      "isRead": true,
+      "key": "vehilclestatus_notification_charge_interrupted"
+    }
+  },
+  "range": {
+    "withAcKm": 326,
+    "withoutAcKm": 351
+  },
+  "location": {
+    "latitude": 50,
+    "longitude": 8,
+    "since": "2026-12-14T17:08:02+00:00",
+    "rawLabel": "Last Parked"
+  },
+  "vehicle": {
+    "statusAt": "2026-12-14T17:25:14+00:00",
+    "doors": {
+      "count": 5,
+      "unlocked": [],
+      "open": [],
+      "allLocked": true,
+      "allClosed": true
+    },
+    "windows": {
+      "count": 4,
+      "open": [],
+      "allClosed": true
+    },
+    "hoodOpen": false,
+    "lights": {
+      "count": 3,
+      "on": [],
+      "allOff": true
+    },
+    "rearSeat": {
+      "warning": false,
+      "reason": "notDetected"
+    }
+  },
+  "climate": {
+    "isOn": false,
+    "rawStatus": "stopped"
+  },
+  "odometerKm": 491,
+  "warnings": [
+    {
+      "code": "TIRW",
+      "title": "Reifendruck-Warnsystem",
+      "shortTitle": "Reifendruck",
+      "category": "Wartung",
+      "severity": 4,
+      "since": "2026-12-12T12:41:23+00:00"
+    }
+  ],
+  "notificationSummary": {
+    "count": 13,
+    "unreadCount": 0
+  },
+  "notifications": [
+    {
+      "id": "000000000000000000000001",
+      "at": "2026-12-13T13:51:54.619+00:00",
+      "title": "Ladevorgang unterbrochen",
+      "subtitle": "Laden · Fernzugriff",
+      "kind": "Charging",
+      "icon": "charge",
+      "isRead": true,
+      "key": "vehilclestatus_notification_charge_interrupted"
+    },
+    {
+      "id": "000000000000000000000002",
+      "at": "2026-12-12T14:19:34.772+00:00",
+      "title": "Fahrzeug nicht verriegelt",
+      "subtitle": "Fahrzeugstatus",
+      "kind": "Warning",
+      "icon": "unlock",
+      "isRead": true,
+      "key": "vehiclestatus_alert_door_unlocked_multiple"
+    },
+    {
+      "id": "000000000000000000000003",
+      "at": "2026-12-12T13:10:51.148+00:00",
+      "title": "Heckklappe geöffnet",
+      "subtitle": "Fahrzeugstatus",
+      "kind": "Warning",
+      "icon": "rear",
+      "isRead": true,
+      "key": "vehiclestatus_alert_door_open_rear_back"
+    },
+    {
+      "id": "000000000000000000000004",
+      "at": "2026-12-12T11:52:45.129+00:00",
+      "title": "Fahrzeug nicht verriegelt",
+      "subtitle": "Fahrzeugstatus",
+      "kind": "Warning",
+      "icon": "unlock",
+      "isRead": true,
+      "key": "vehiclestatus_alert_door_unlocked_multiple"
+    },
+    {
+      "id": "000000000000000000000005",
+      "at": "2026-12-12T11:03:57.372+00:00",
+      "title": "Ladevorgang unterbrochen",
+      "subtitle": "Laden · Fernzugriff",
+      "kind": "Charging",
+      "icon": "charge",
+      "isRead": true,
+      "key": "vehilclestatus_notification_charge_interrupted"
+    },
+    {
+      "id": "000000000000000000000006",
+      "at": "2026-12-12T10:38:19.936+00:00",
+      "title": "Fahrzeug nicht verriegelt",
+      "subtitle": "Fahrzeugstatus",
+      "kind": "Warning",
+      "icon": "unlock",
+      "isRead": true,
+      "key": "vehiclestatus_alert_door_unlocked_multiple"
+    },
+    {
+      "id": "000000000000000000000007",
+      "at": "2026-12-12T09:44:53.437+00:00",
+      "title": "Fahrzeug nicht verriegelt",
+      "subtitle": "Fahrzeugstatus",
+      "kind": "Warning",
+      "icon": "unlock",
+      "isRead": true,
+      "key": "vehiclestatus_alert_door_unlocked_multiple"
+    },
+    {
+      "id": "000000000000000000000008",
+      "at": "2026-12-12T08:15:28.925+00:00",
+      "title": "Mehrere Fahrzeugwarnungen",
+      "subtitle": "Fahrzeugstatus",
+      "kind": "Warning",
+      "icon": "multi",
+      "isRead": true,
+      "key": "vehiclestatus_alert_multipleitems"
+    },
+    {
+      "id": "000000000000000000000009",
+      "at": "2026-12-07T17:01:19.612+00:00",
+      "title": "Fahrzeug nicht verriegelt",
+      "subtitle": "Fahrzeugstatus",
+      "kind": "Warning",
+      "icon": "unlock",
+      "isRead": true,
+      "key": "vehiclestatus_alert_door_unlocked_multiple"
+    },
+    {
+      "id": "000000000000000000000010",
+      "at": "2026-12-06T23:04:50.579+00:00",
+      "title": "Ladevorgang unterbrochen",
+      "subtitle": "Laden · Fernzugriff",
+      "kind": "Charging",
+      "icon": "charge",
+      "isRead": true,
+      "key": "vehilclestatus_notification_charge_interrupted"
+    },
+    {
+      "id": "000000000000000000000011",
+      "at": "2026-12-06T22:06:56.289+00:00",
+      "title": "Ladevorgang unterbrochen",
+      "subtitle": "Laden · Fernzugriff",
+      "kind": "Charging",
+      "icon": "charge",
+      "isRead": true,
+      "key": "vehilclestatus_notification_charge_interrupted"
+    },
+    {
+      "id": "000000000000000000000012",
+      "at": "2026-12-06T21:40:37.746+00:00",
+      "title": "Ladevorgang unterbrochen",
+      "subtitle": "Laden · Fernzugriff",
+      "kind": "Charging",
+      "icon": "charge",
+      "isRead": true,
+      "key": "vehilclestatus_notification_charge_interrupted"
+    },
+    {
+      "id": "000000000000000000000013",
+      "at": "2026-12-06T12:41:24.781+00:00",
+      "title": "Fahrertür geöffnet",
+      "subtitle": "Fahrzeugstatus",
+      "kind": "Warning",
+      "icon": "driver",
+      "isRead": true,
+      "key": "vehiclestatus_alert_door_open_driver"
+    }
+  ],
+  "serviceHistory": [
+    {
+      "date": "2026-12-07",
+      "category": "RPR",
+      "title": "Reparatur",
+      "provider": "Autohaus Muster GmbH",
+      "mileageKm": 10
+    },
+    {
+      "date": "2026-12-03",
+      "category": "VDE",
+      "title": "Fahrzeugübergabe",
+      "provider": "Autohaus Muster GmbH",
+      "mileageKm": 0
+    }
+  ],
+  "sources": [
+    {
+      "endpoint": "ElectricStatus",
+      "lastSuccess": "2026-12-15T15:41:43.4682165+00:00",
+      "lastError": null
+    },
+    {
+      "endpoint": "Telemetry",
+      "lastSuccess": "2026-12-15T15:41:43.4682165+00:00",
+      "lastError": null
+    },
+    {
+      "endpoint": "Location",
+      "lastSuccess": "2026-12-15T15:41:43.4682165+00:00",
+      "lastError": null
+    },
+    {
+      "endpoint": "VehicleStatus",
+      "lastSuccess": "2026-12-15T15:41:43.4682165+00:00",
+      "lastError": null
+    },
+    {
+      "endpoint": "VehicleHealth",
+      "lastSuccess": "2026-12-15T15:41:43.4682165+00:00",
+      "lastError": null
+    },
+    {
+      "endpoint": "ClimateStatus",
+      "lastSuccess": "2026-12-15T15:41:43.4682165+00:00",
+      "lastError": null
+    },
+    {
+      "endpoint": "ServiceHistory",
+      "lastSuccess": "2026-12-15T15:41:43.4682165+00:00",
+      "lastError": null
+    },
+    {
+      "endpoint": "NotificationHistory",
+      "lastSuccess": "2026-12-15T15:41:43.4682165+00:00",
+      "lastError": null
+    }
+  ]
+}

@@ -16,8 +16,10 @@ Mockups (Design-Referenz): https://claude.ai/artifact/WtuLJJ98UcoqEYonFj7MkH
 |---|---|
 | `CLAUDE.md` | diese Übersicht (Entscheidungen, Architektur, Design, API-Mapping, nächste Schritte) |
 | `docs/design/` | Screenshots, `tokens.css`, Mockup-Quelltexte, Hinweise zur Umsetzung → `docs/design/README.md` |
+| `docs/api/` | Beispiel-JSON von `/api/plugins`, Auto-Kachel und Auto-Detail (anonymisiert) → `docs/api/README.md` |
+| `web/` | Angular-Workspace (Shell, Core, Plugin-Libraries) → `web/README.md` |
 | `samples/toyota/` | echte API-Antworten als JSON, je Endpunkt eine Datei → `samples/toyota/README.md` |
-| `Deneb.slnx` | Solution (alle Projekte unter `src/` und `tests/`) |
+| `Deneb.slnx` | Solution (alle Projekte unter `src/` und `tests/`, dazu `web/Deneb.Web.esproj` für Visual Studio) |
 | `src/` | Backend: Host, Plugin-Abstraktionen, Plugins Auto und Astro (siehe Abschnitt 3) |
 | `tests/Deneb.Host.Tests/` | xUnit: Registry, REST-API, Polling, SignalR (Host läuft im Speicher) |
 | `tests/Deneb.Plugins.Auto.Tests/` | xUnit: Toyota-DTOs, HTTP- und Fake-Client, DI; `Fixtures/toyota/` = **anonymisierte** API-Antworten |
@@ -118,15 +120,26 @@ public interface IDashboardPlugin
 | POST | `/api/plugins/{id}/refresh` | 202, Refresh angestoßen (Refresh-Button); Ergebnis kommt per SignalR |
 
 - `lastRefresh` = „Abgerufen HH:MM“ (Abrufzeit). Fahrzeug-Zeitstempel liefert das Plugin in seinen Daten.
-- SignalR-Hub `/hubs/dashboard` sendet `PluginUpdated(pluginId)` nach jedem **erfolgreichen** Refresh.
-  Das Frontend lädt dann `/api/plugins/{id}` und `tile` bzw. `detail` neu.
+- SignalR-Hub `/hubs/dashboard` sendet `PluginUpdated(pluginId)` nach jedem **erfolgreichen** Refresh
+  (Frontend lädt `/api/plugins/{id}` und `tile` bzw. `detail` neu) und `PluginRefreshFailed(pluginId)` nach einem
+  fehlgeschlagenen (Frontend lädt nur `/api/plugins/{id}` → `lastError`; beendet die Refresh-Anzeige).
 - Unbekannte `/api/…`-Pfade liefern 404; alle anderen Pfade fallen auf `wwwroot/index.html` (Angular-Routing).
 
-**Frontend** – Angular-Workspace:
-- App-Shell: Startbildschirm (Kachel-Grid 4 × 2), Router `/` und `/plugin/:id`
-- Pro Plugin eine **Angular-Library** mit `TileComponent` + `DetailComponent`
-- Kleine Registry mappt `pluginId` → Komponenten. Neue Plugins = Rebuild (bewusst einfacher als Module Federation).
-- Nachtmodus global (CSS-Klasse `.night` am Root), Umschalter im Header
+**Frontend** (umgesetzt, `web/`, Angular 21, zoneless, Signals, Vitest):
+- `projects/shell`: App-Shell, Router `/` (Startbildschirm, Kachel-Grid 4 × 2) und `/plugin/:id` (Detailansicht).
+  Kacheln stehen in einem Link auf die Detailansicht; freie Rasterzellen (≥ 2) füllt der Platzhalter „Plugin hinzufügen“.
+- `projects/core` (`@deneb/core`): `DashboardStore` (Plugin-Liste, Kachel-/Detaildaten, Reload bei Hub-Meldungen,
+  ältere Antworten überschreiben keine neueren), `DashboardHub` (SignalR, verbindet sich nach Abbruch selbst wieder
+  und lädt dann alles neu), `DashboardApi`, `ThemeService` (Nachtmodus, in `localStorage`), `Clock`, Formate
+  (`format.ts`, immer Europe/Berlin) und UI-Grundelemente (`dn-icon`, `dn-chip`, `dn-tile-header`, `dn-detail-header`,
+  `dn-progress-bar`, `dn-night-toggle`). Globale Styles + Tokens: `projects/core/src/styles/deneb.css`.
+- Pro Plugin eine **Angular-Library** (`@deneb/plugin-auto`, `@deneb/plugin-astro`) mit Kachel- und Detail-Komponente,
+  beide mit den Inputs `info` (PluginInfo) und `data` (Daten oder `null`). Registrierung in
+  `projects/shell/src/app/app.config.ts` über `provideDashboardPlugins(AUTO_PLUGIN, ASTRO_PLUGIN)`.
+  Neue Plugins = Rebuild (bewusst einfacher als Module Federation). Ohne registrierte Oberfläche zeigt die Shell eine Ersatzkachel.
+- Libraries werden **aus dem Quelltext** in die Shell kompiliert (tsconfig-Pfade auf `src/public-api.ts`, kein ng-packagr).
+- Header: Uhr, Datum, „N Plugins aktiv“, Verbindungs-Chip (`navigator.onLine` + Hub-Status: „WLAN“ / „Dienst getrennt“ /
+  „Offline“), Nachtmodus. Der Einstellungen-Button aus dem Mockup fehlt, bis es den Screen gibt.
 
 ### Struktur
 ```
@@ -136,15 +149,17 @@ Deneb/
 ├─ src/
 │  ├─ Deneb.Host/                  # ASP.NET Core: Program.cs, Plugins/ (Registry, Polling, Endpunkte), Hubs/, wwwroot (Angular-Build, nicht versioniert)
 │  ├─ Deneb.Plugins.Abstractions/  # IDashboardPlugin, TileSize, AddDashboardPlugin<T>()
-│  ├─ Deneb.Plugins.Auto/          # AutoPlugin (Gerüst), Toyota/ (Client, DTOs); folgt: SQLite-Logging
+│  ├─ Deneb.Plugins.Auto/          # AutoPlugin, Toyota/ (Client, DTOs), Mapping/, Model/ (Kachel/Detail), History/ (SQLite)
 │  └─ Deneb.Plugins.Astro/         # AstroPlugin (Gerüst)
 ├─ tests/
 │  ├─ Deneb.Host.Tests/            # xUnit + WebApplicationFactory + SignalR-Client
 │  └─ Deneb.Plugins.Auto.Tests/    # xUnit, Fixtures/toyota/ (anonymisiert)
-├─ web/                            # folgt: Angular-Workspace
-│  ├─ projects/shell/
-│  ├─ projects/plugin-auto/
-│  └─ projects/plugin-astro/
+├─ web/                            # Angular-Workspace (npm), Build-Ausgabe → src/Deneb.Host/wwwroot
+│  ├─ Deneb.Web.esproj             # macht web/ in Visual Studio sichtbar; dotnet build/test ruft kein npm auf
+│  ├─ projects/shell/              # App, Startbildschirm, Detail-Route, Proxy-Konfiguration
+│  ├─ projects/core/               # @deneb/core: Store, Hub, API, Formate, UI-Bausteine, styles/deneb.css
+│  ├─ projects/plugin-auto/        # @deneb/plugin-auto: Kachel + Detail (Karten in lib/detail/)
+│  └─ projects/plugin-astro/       # @deneb/plugin-astro: Gerüst
 └─ deploy/                         # folgt: systemd-Unit, labwc-Autostart, Kiosk-Skript
 ```
 
@@ -190,7 +205,7 @@ statt einzelner `Microsoft.Extensions.*`-Pakete; sie laufen nur im Host.
 - Header 96 px: Uhrzeit 88 px (Space Grotesk), Datum 30 px, Icon-Buttons 88 × 88, Radius 22
 - Chips: Höhe 48–56 px, Radius = halbe Höhe, Punkt + Text
 - Große Werte: 190–200 px (Ladestand, Reichweite), Einheit 56–72 px in `--muted`
-- Alle Tokens als CSS: `docs/design/tokens.css`
+- Alle Tokens als CSS: Referenz `docs/design/tokens.css`, im Code gilt `web/projects/core/src/styles/deneb.css` (bei Änderungen beide anpassen)
 - Fortschrittsbalken: Höhe 40 px, Radius 20, Füllung `--ok`
 - Warnbanner: Rahmen `--warn`, Hintergrund `--panel2`, Icon + Titel 26 px + Untertitel 22 px
 - Segment-Tabs: Höhe 72 px, aktiv = `--text`-Hintergrund mit `--bg`-Schrift
@@ -273,6 +288,23 @@ Base-URL, Authentifizierung (Login/Token-Refresh) und benötigte Header sind **n
 
 - Token-Erneuerung gibt es noch nicht: Header werden unverändert gesendet. Kommt, sobald der Auth-Flow bekannt ist.
 
+### AutoPlugin (`src/Deneb.Plugins.Auto/`)
+
+- `RefreshAsync` ruft alle 8 Endpunkte parallel ab. Fällt einer aus, bleibt sein letzter Stand erhalten
+  (`Mapping/AutoSourceData`), der Fehler steht in `detail.sources`. Nur wenn **alle** ausfallen, schlägt der
+  Refresh fehl (→ `lastError` im Host). `fetchedAt` = letzter erfolgreicher Abruf irgendeines Endpunkts.
+- Kachel- und Detaildaten (`Model/AutoViewModels.cs`) werden je Refresh neu berechnet (`Mapping/AutoViewBuilder`).
+  Beispiele und Regeln für das Frontend: `docs/api/`.
+- Übersetzungen der API-Codes in `Mapping/AutoLabels.cs` (messageKey, Warn-Codes, Warn-Kategorien,
+  Service-Kategorien). Unbekannte Codes fallen auf die API-Texte zurück; VIN-Präfixe werden aus Meldungen entfernt.
+- Zustände: Unbekannte Werte zählen als unverriegelt/offen/an – lieber eine Warnung zu viel als eine zu wenig.
+- Verlauf: `History/SqliteTelemetrySnapshotStore`, Tabelle `telemetry_snapshot`, **ein Eintrag je Fahrzeugmeldung**
+  (Schlüssel = Fahrzeug-Zeitstempel, Duplikate werden ignoriert). Geschrieben wird nur, wenn Elektro-Status oder
+  Telemetrie frisch abgerufen wurden. Ein Fehler beim Schreiben wird protokolliert, die Anzeige läuft weiter.
+  Schema-Version in `PRAGMA user_version` (aktuell 1).
+- Konfiguration, Abschnitt `Auto`: `PollInterval` (Standard 15 min), `DatabasePath` (Standard `data/auto.db`,
+  relativ zum Content-Root; auf dem Pi besser absolut, z. B. `/var/lib/deneb/auto.db`).
+
 ---
 
 ## 7. Deployment
@@ -284,6 +316,9 @@ Base-URL, Authentifizierung (Login/Token-Refresh) und benötigte Header sind **n
 - labwc blendet den Mauszeiger nicht selbst aus → Lösung im Autostart nötig; Bildschirmschoner/Blanking deaktivieren (oder Nacht-Dimmen gezielt steuern)
 - Entwicklung unter Windows: Angular im Browser mit Viewport 1920 × 1200 testen
 - Backend lokal: `dotnet run --project src/Deneb.Host` (→ http://localhost:5000), Tests: `dotnet test`
+- Frontend (in `web/`, einmalig `npm ci`): `npm start` (→ http://localhost:4200, Proxy für `/api` und `/hubs` auf
+  Port 5000, Backend muss laufen), `npm test` (alle vier Projekte), `npm run build` (→ `src/Deneb.Host/wwwroot`,
+  danach liefert der Host die App unter http://localhost:5000 aus)
 - Bis das Angular-Build in `wwwroot` liegt, warnt der Host beim Start „WebRootPath was not found“ – erwartet.
 - NuGet: Auf nuget.org ist bereits .NET 11 aktuell. `Microsoft.AspNetCore.*`-/`Microsoft.Extensions.*`-Pakete
   daher mit Version `10.0.x` hinzufügen (`dotnet add package … --version 10.0.14`), sonst NU1202.
@@ -295,11 +330,15 @@ Base-URL, Authentifizierung (Login/Token-Refresh) und benötigte Header sind **n
 - [ ] Base-URL, Auth-Flow und Pfad des Vehicle-Status-Endpunkts der Toyota-API dokumentieren
       (Frage an den Nutzer: Mit welchem Werkzeug wurden die Beispielantworten abgerufen? Davon hängt der Auth-Flow ab.)
 - [ ] Bedeutung von Service-Kategorie `VDE` klären
-- [ ] Kartendarstellung: Offline-Kachel / OSM-Tiles / statisches Bild? (Mockup zeigt stilisierte Karte)
+- [ ] Kartendarstellung: Offline-Kachel / OSM-Tiles / statisches Bild? (Mockup zeigt stilisierte Karte; umgesetzt ist
+      vorerst genau diese schematische Karte mit Pin in der Mitte, Koordinaten darunter)
 - [ ] Astro-Plugin: Datenquelle festlegen (N.I.N.A. Advanced API oder StarMessenger-Endpunkt), Detailansicht = bestehendes StarMessenger-Design auf 1920 × 1200 anpassen
-- [ ] Verlauf: dritter Tab „Ladestand" mit Kurve aus SQLite-Snapshots
+- [ ] Verlauf: dritter Tab „Ladestand" mit Kurve aus SQLite-Snapshots (Daten werden schon aufgezeichnet,
+      `ITelemetrySnapshotStore.GetSinceAsync`; fehlt: Endpunkt + UI)
+- [ ] Benachrichtigungen in SQLite zwischenspeichern, falls die API nur einen begrenzten Zeitraum liefert (noch nicht geprüft)
+- [ ] Weitere `chargingStatus`-Werte außer `"none"` kennenlernen (angenommen: `"charging"`; Unbekanntes → `Unknown`)
 - [ ] Nachtmodus automatisch nach Uhrzeit / Dämmerung?
-- [ ] Einstellungen-Screen (Plugins ein/aus, Polling-Intervall, Nachtmodus-Zeiten)
+- [ ] Einstellungen-Screen (Plugins ein/aus, Polling-Intervall, Nachtmodus-Zeiten); danach Einstellungen-Button im Header ergänzen
 
 ## 9. Nächste Schritte (für Claude Code)
 
@@ -307,9 +346,9 @@ Base-URL, Authentifizierung (Login/Token-Refresh) und benötigte Header sind **n
    (Git-Repo, `.gitignore`, Polling im Host, REST + SignalR, 29 Tests grün)
 2. ~~`ToyotaApiClient` mit typisierten DTOs, `FakeToyotaApiClient`, anonymisierte Fixtures~~ – erledigt 15.12.2026
    (43 Tests; `ToyotaFixturesTests` schlägt an, sobald eine gültige VIN oder echte Koordinaten in den Fixtures landen)
-3. `AutoPlugin.RefreshAsync` (Polling übernimmt der Host, kein eigener BackgroundService) + SQLite-Snapshot-Logging.
-   Endpunkte einzeln abrufen und Teilausfälle tolerieren (z. B. Vehicle-Status ohne konfigurierten Pfad):
-   Kachel/Detail zeigen, was da ist; nur wenn nichts geht, schlägt der Refresh fehl.
-   Aufbereitung für die UI hier: `messageKey`-Mapping, VIN-Präfix aus `message` entfernen, Hinweis-Zähler aus `vehiclehealth`
-4. Angular-Workspace: Shell mit `docs/design/tokens.css`, Startbildschirm, Auto-Kachel + Auto-Detail nach `docs/design/screenshots/` und `docs/design/mockups/`
+3. ~~`AutoPlugin.RefreshAsync` + SQLite-Snapshot-Logging~~ – erledigt 15.12.2026
+   (Teilausfälle, Kachel/Detail-Modelle, Übersetzungen, Verlauf; 113 Tests gesamt; Beispiel-JSON in `docs/api/`)
+4. ~~Angular-Workspace: Shell, Startbildschirm, Auto-Kachel + Auto-Detail~~ – erledigt 15.12.2026
+   (Core-Library, Astro-Gerüst, Hub-Meldung `PluginRefreshFailed`; 41 Frontend-Tests mit den Beispiel-JSONs aus `docs/api/`;
+   im Browser bei 1920 × 1200 gegen die Mockups geprüft, inkl. Nachtmodus, Refresh und Wiederverbindung)
 5. Kiosk-/systemd-Dateien unter `deploy/`

@@ -1,0 +1,65 @@
+<header>
+  <div>
+    <h2>Verlauf</h2>
+    <div class="sub">{{ note() }}</div>
+  </div>
+  <div class="tabs" role="group" aria-label="Verlauf wählen">
+    @for (t of tabs; track t.id) {
+      <button type="button" [attr.aria-pressed]="tab() === t.id" (click)="select(t.id)">{{ t.label }}</button>
+    }
+  </div>
+</header>
+
+<div class="scroll list">
+  @if (tab() === 'messages') {
+    @for (group of groups(); track group.key) {
+      <div class="day">{{ group.heading }}</div>
+      <ul>
+        @for (row of group.rows; track row.id) {
+          <li>
+            <span class="icon-box" [class]="'tone-' + row.tone"><dn-icon [name]="row.icon" [size]="28" [stroke]="2" /></span>
+            <div class="text">
+              <div class="title">{{ row.title }}</div>
+              @if (row.subtitle) {
+                <div class="subtitle">{{ row.subtitle }}</div>
+              }
+            </div>
+            @if (row.unread) {
+              <span class="unread" aria-label="ungelesen"></span>
+            }
+            <span class="time">{{ row.time }}</span>
+          </li>
+        }
+      </ul>
+    } @empty {
+      <div class="empty">{{ notifications() ? 'Keine Benachrichtigungen' : 'Benachrichtigungen nicht verfügbar' }}</div>
+    }
+  } @else {
+    @if (serviceRows().length > 0) {
+      <ul>
+        @for (row of serviceRows(); track $index) {
+          <li class="service">
+            <span class="icon-box tone-accent"><dn-icon name="wrench" [size]="28" [stroke]="2" /></span>
+            <div class="text">
+              <div class="title">
+                {{ row.title }}
+                @if (row.code) {
+                  <span class="code">{{ row.code }}</span>
+                }
+              </div>
+              @if (row.provider) {
+                <div class="subtitle">{{ row.provider }}</div>
+              }
+            </div>
+            <div class="when">
+              <div class="date">{{ row.date }}</div>
+              <div class="subtitle">{{ row.km }}</div>
+            </div>
+          </li>
+        }
+      </ul>
+    } @else {
+      <div class="empty">{{ service() ? 'Keine Werkstatt-Einträge' : 'Service-Historie nicht verfügbar' }}</div>
+    }
+  }
+</div>

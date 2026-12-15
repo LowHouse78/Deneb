@@ -1,0 +1,148 @@
+:host {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.warn {
+  color: var(--warn);
+}
+
+.hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+}
+
+.label {
+  font-size: 24px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.value {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.value.end {
+  justify-content: flex-end;
+}
+
+.range {
+  text-align: right;
+  padding-bottom: 14px;
+}
+
+.num {
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+
+.num.big {
+  font-size: 200px;
+  letter-spacing: -0.05em;
+  line-height: 0.95;
+}
+
+.num.mid {
+  font-size: 80px;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.unit {
+  color: var(--muted);
+}
+
+.unit.big {
+  font-family: var(--font-display);
+  font-size: 72px;
+  font-weight: 500;
+}
+
+.unit.mid {
+  font-size: 32px;
+}
+
+.legend {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 18px;
+  font-size: 24px;
+  color: var(--muted);
+}
+
+.rule {
+  height: 1px;
+  flex: none;
+  background: var(--line);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 36px 24px;
+}
+
+.fact {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.fact dn-icon {
+  color: var(--muted);
+}
+
+.fact.tone-ok dn-icon {
+  color: var(--ok);
+}
+
+.fact.tone-accent dn-icon {
+  color: var(--c1);
+}
+
+.fact.tone-charge dn-icon {
+  color: var(--c2);
+}
+
+.fact.tone-warn dn-icon,
+.fact.tone-warn .fact-value {
+  color: var(--warn);
+}
+
+.fact-value {
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.fact-detail {
+  font-size: 22px;
+  color: var(--muted);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.empty {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: var(--fs-body);
+  color: var(--muted);
+}
+
+.spacer {
+  flex: 1;
+}

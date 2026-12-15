@@ -7,8 +7,8 @@ namespace Deneb.Host.Plugins;
 /// <summary>
 /// Ruft für jedes Plugin in einer eigenen Schleife <see cref="IDashboardPlugin.RefreshAsync"/> auf:
 /// sofort beim Start, danach alle <see cref="IDashboardPlugin.PollInterval"/> oder früher, wenn
-/// <see cref="RequestRefresh"/> aufgerufen wird. Nach jedem erfolgreichen Refresh geht
-/// <c>PluginUpdated(id)</c> an alle SignalR-Clients.
+/// <see cref="RequestRefresh"/> aufgerufen wird. Nach jedem Refresh geht <c>PluginUpdated(id)</c>
+/// (Erfolg) bzw. <c>PluginRefreshFailed(id)</c> (Fehler) an alle SignalR-Clients.
 /// </summary>
 public sealed partial class PluginPollingService : BackgroundService
 {
@@ -91,25 +91,31 @@ public sealed partial class PluginPollingService : BackgroundService
         {
             LogRefreshFailed(plugin.Id, ex);
             _registry.RecordFailure(plugin.Id, _time.GetUtcNow(), $"Zeitüberschreitung nach {RefreshTimeout.TotalSeconds:0} s");
+            await NotifyAsync(plugin.Id, c => c.PluginRefreshFailed(plugin.Id));
             return;
         }
         catch (Exception ex)
         {
             LogRefreshFailed(plugin.Id, ex);
             _registry.RecordFailure(plugin.Id, _time.GetUtcNow(), ex.Message);
+            await NotifyAsync(plugin.Id, c => c.PluginRefreshFailed(plugin.Id));
             return;
         }
 
         _registry.RecordSuccess(plugin.Id, _time.GetUtcNow());
         LogRefreshed(plugin.Id);
+        await NotifyAsync(plugin.Id, c => c.PluginUpdated(plugin.Id));
+    }
 
+    private async Task NotifyAsync(string pluginId, Func<IDashboardClient, Task> send)
+    {
         try
         {
-            await _hub.Clients.All.PluginUpdated(plugin.Id);
+            await send(_hub.Clients.All);
         }
         catch (Exception ex)
         {
-            LogNotifyFailed(plugin.Id, ex);
+            LogNotifyFailed(pluginId, ex);
         }
     }
 

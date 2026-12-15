@@ -1,0 +1,130 @@
+:host {
+  box-sizing: border-box;
+  width: 1920px;
+  height: 1200px;
+  padding: 48px 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+header {
+  height: var(--header-h);
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+}
+
+.when {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+.clock {
+  font-family: var(--font-display);
+  font-size: var(--fs-clock);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+h1 {
+  margin: 0;
+  font-size: var(--fs-title);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.active {
+  font-size: 22px;
+  color: var(--muted);
+  margin-top: 6px;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.conn {
+  height: 56px;
+  background: transparent;
+}
+
+.conn dn-icon {
+  color: var(--ok);
+}
+
+.conn.tone-warn dn-icon {
+  color: var(--warn);
+}
+
+.conn.tone-muted dn-icon {
+  color: var(--muted);
+}
+
+main {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: var(--gap-grid);
+}
+
+.notice {
+  grid-column: 1 / -1;
+  grid-row: 1 / -1;
+  align-self: center;
+  justify-self: center;
+  font-size: var(--fs-title);
+  color: var(--muted);
+}
+
+.notice.warn {
+  color: var(--warn);
+}
+
+.placeholder {
+  grid-column: span 2;
+  box-sizing: border-box;
+  min-width: 0;
+  border: 2px dashed var(--line);
+  border-radius: var(--radius-card);
+  padding: 40px 44px;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+.plus {
+  width: 104px;
+  height: 104px;
+  flex: none;
+  box-sizing: border-box;
+  border-radius: 52px;
+  border: 2px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+}
+
+.placeholder .title {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 36px;
+  font-weight: 600;
+}
+
+.placeholder .text {
+  display: block;
+  font-size: 24px;
+  line-height: 1.4;
+  color: var(--muted);
+  margin-top: 8px;
+}

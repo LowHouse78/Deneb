@@ -1,0 +1,142 @@
+/* Deneb – globale Styles. Tokens aus docs/design/tokens.css (Design-Referenz), hier die gültige Fassung.
+   Display: 1920 × 1200, Touch, ~224 ppi. Nachtmodus: Klasse .night am <html> (nur Rottöne). */
+
+:root {
+  /* Farben – Tag */
+  --bg: #0A0E15;
+  --panel: #111723;
+  --panel2: #161E2C;
+  --line: #243047;
+  --grid: #1A2333;
+  --text: #E7ECF4;
+  --muted: #9AA6B8;
+  --c1: #6CB4FF;       /* Akzent, Links, Icons */
+  --c2: #F6A04D;       /* Laden, Datenalter-Hinweis */
+  --ok: #5FD39A;       /* Ladebalken, OK-Status */
+  --warn: #FF7A6B;     /* Warnungen */
+  --track: #1A2231;    /* leere Balken */
+  --onAccent: #0A0E15; /* Text auf --c1 / --ok */
+
+  /* Schrift (lokal über @fontsource, siehe angular.json) */
+  --font-display: 'Space Grotesk', Inter, system-ui, sans-serif;
+  --font-body: Inter, system-ui, sans-serif;
+  --fs-min: 22px;      /* kleinste zulässige Schrift */
+  --fs-body: 26px;
+  --fs-title: 30px;
+  --fs-h1: 44px;
+  --fs-clock: 88px;
+  --fs-hero: 190px;    /* Ladestand, Reichweite */
+
+  /* Maße */
+  --touch-min: 88px;   /* kleinste Touch-Fläche */
+  --radius-card: 28px;
+  --radius-field: 18px;
+  --radius-button: 22px;
+  --gap-grid: 32px;    /* Kachel-Grid */
+  --gap-panels: 24px;  /* Detailansicht */
+  --header-h: 96px;
+
+  color-scheme: dark;
+}
+
+:root.night {
+  --bg: #000000;
+  --panel: #0C0303;
+  --panel2: #150505;
+  --line: #3A1010;
+  --grid: #240909;
+  --text: #FF7466;
+  --muted: #D45A4C;
+  --c1: #FF7466;
+  --c2: #B23A2F;
+  --ok: #FF7466;
+  --warn: #FFD0C8;
+  --track: #1E0707;
+  --onAccent: #000000;
+}
+
+html,
+body {
+  margin: 0;
+  width: 1920px;
+  height: 1200px;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+a,
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+:focus-visible {
+  outline: 3px solid var(--c1);
+  outline-offset: 4px;
+}
+
+/* Karte/Panel der Detailansichten */
+.card {
+  box-sizing: border-box;
+  min-width: 0;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+
+/* Quadratischer Icon-Button 88 × 88 (Refresh, Nachtmodus …) */
+.icon-button {
+  width: var(--touch-min);
+  height: var(--touch-min);
+  flex: none;
+  box-sizing: border-box;
+  border-radius: var(--radius-button);
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+.icon-button[aria-pressed='true'],
+.icon-button:active {
+  background: var(--panel2);
+}
+.icon-button:disabled {
+  cursor: default;
+}
+
+/* Große Zahlen und Überschriften */
+.display {
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+
+/* scrollbare Bereiche (z. B. Verlauf); die Seite selbst scrollt nie */
+.scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.scroll::-webkit-scrollbar {
+  width: 10px;
+}
+.scroll::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 5px;
+}

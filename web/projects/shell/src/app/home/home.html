@@ -1,0 +1,42 @@
+<header>
+  <div class="when">
+    <div class="clock">{{ time() }}</div>
+    <div>
+      <h1>{{ date() }}</h1>
+      <div class="active">{{ activeLabel() }}</div>
+    </div>
+  </div>
+  <div class="actions">
+    @let conn = connection.view();
+    <dn-chip size="md" [tone]="conn.tone" [dot]="false" class="conn">
+      <dn-icon [name]="conn.icon" [size]="26" [stroke]="2" />
+      {{ conn.label }}
+    </dn-chip>
+    <dn-night-toggle />
+  </div>
+</header>
+
+<main>
+  @switch (store.loadState()) {
+    @case ('loading') {
+      <div class="notice">Verbinde mit dem Dienst …</div>
+    }
+    @case ('error') {
+      <div class="notice warn">Dienst nicht erreichbar – neuer Versuch läuft</div>
+    }
+    @default {
+      @for (plugin of store.plugins(); track plugin.id) {
+        <dn-plugin-tile [info]="plugin" />
+      }
+      @if (freeCells() >= 2) {
+        <div class="placeholder">
+          <span class="plus"><dn-icon name="plus" [size]="44" [stroke]="1.8" /></span>
+          <span>
+            <span class="title">Plugin hinzufügen</span>
+            <span class="text">Jedes Plugin bringt Kachel und Detailansicht mit und erscheint hier automatisch.</span>
+          </span>
+        </div>
+      }
+    }
+  }
+</main>

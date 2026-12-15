@@ -28,7 +28,7 @@ public class DashboardHubTests
     }
 
     [Fact]
-    public async Task Failed_refresh_sends_no_PluginUpdated()
+    public async Task Failed_refresh_sends_PluginRefreshFailed_instead_of_PluginUpdated()
     {
         var plugin = new TestPlugin("a");
         await using var host = TestHost.WithPlugins(plugin);
@@ -36,13 +36,15 @@ public class DashboardHubTests
 
         await using var hub = await host.ConnectHubAsync();
         var updates = Channel.CreateUnbounded<string>();
+        var failures = Channel.CreateUnbounded<string>();
         hub.On<string>("PluginUpdated", id => updates.Writer.TryWrite(id));
+        hub.On<string>("PluginRefreshFailed", id => failures.Writer.TryWrite(id));
 
         plugin.FailWith = "kaputt";
         await host.Client.PostAsync("/api/plugins/a/refresh", null);
-        await Eventually.TrueAsync(() => plugin.RefreshCount == 2, "zweiter Refresh");
-        await Task.Delay(300);
 
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        Assert.Equal("a", await failures.Reader.ReadAsync(timeout.Token));
         Assert.False(updates.Reader.TryRead(out _));
     }
 }

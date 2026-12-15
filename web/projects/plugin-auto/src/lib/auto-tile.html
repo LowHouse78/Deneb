@@ -1,0 +1,60 @@
+<dn-tile-header icon="car" [title]="info().name">
+  {{ fetched() }}@if (vehicle(); as vehicle) { · {{ vehicle }}}@if (failed(); as failed) { · <span class="warn">{{ failed }}</span>}
+  @if (data()) {
+    <dn-chip [tone]="chip().tone">{{ chip().label }}</dn-chip>
+  }
+</dn-tile-header>
+
+@if (data(); as d) {
+  <div class="hero">
+    <div>
+      <div class="label">Ladestand</div>
+      <div class="value">
+        <span class="num big">{{ battery() ?? '–' }}</span>
+        <span class="unit big">%</span>
+      </div>
+    </div>
+    <div class="range">
+      <div class="label">Restreichweite</div>
+      <div class="value end">
+        <span class="num mid">{{ d.range?.withAcKm ?? '–' }}</span>
+        <span class="unit mid">km</span>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <dn-progress-bar [value]="battery() ?? 0" [charging]="d.charging?.state === 'Charging'" label="Ladestand" />
+    <div class="legend">
+      <span>Reichweite mit Klimaanlage</span>
+      @if (d.range?.withoutAcKm; as without) {
+        <span>ohne: {{ without }} km</span>
+      }
+    </div>
+  </div>
+
+  <div class="rule"></div>
+
+  <div class="facts">
+    @for (fact of facts(); track $index) {
+      <div class="fact" [class]="'tone-' + fact.tone">
+        <dn-icon [name]="fact.icon" [size]="34" [stroke]="1.8" />
+        <div>
+          <div class="fact-value">{{ fact.value }}</div>
+          <div class="fact-detail">{{ fact.detail }}</div>
+        </div>
+      </div>
+    }
+  </div>
+} @else {
+  <div class="empty">
+    @if (info().lastError) {
+      <span class="warn">Keine Fahrzeugdaten – {{ info().lastError }}</span>
+    } @else {
+      Warte auf die ersten Fahrzeugdaten …
+    }
+  </div>
+}
+
+<div class="spacer"></div>
+<dn-tile-more />

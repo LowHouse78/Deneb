@@ -66,3 +66,68 @@ internal sealed class StubHttp : HttpMessageHandler, IHttpClientFactory
 }
 
 internal sealed record SentRequest(HttpMethod Method, Uri Uri, Dictionary<string, string> Headers);
+
+/// <summary>Liefert die Fixtures, lässt aber ausgewählte Endpunkte fehlschlagen.</summary>
+internal sealed class ControllableToyotaClient : IToyotaApiClient
+{
+    private readonly FakeToyotaApiClient _inner = Fixtures.FakeClient();
+
+    public HashSet<ToyotaEndpoint> Failing { get; } = [];
+
+    public void FailAll() => Failing.UnionWith(Enum.GetValues<ToyotaEndpoint>());
+
+    private Task<T> Call<T>(ToyotaEndpoint endpoint, Func<CancellationToken, Task<T>> call, CancellationToken ct) =>
+        Failing.Contains(endpoint)
+            ? Task.FromException<T>(new ToyotaApiException(endpoint, "simulierter Ausfall"))
+            : call(ct);
+
+    public Task<Toyota.Dtos.ElectricStatus> GetElectricStatusAsync(CancellationToken ct) => Call(ToyotaEndpoint.ElectricStatus, _inner.GetElectricStatusAsync, ct);
+
+    public Task<Toyota.Dtos.Telemetry> GetTelemetryAsync(CancellationToken ct) => Call(ToyotaEndpoint.Telemetry, _inner.GetTelemetryAsync, ct);
+
+    public Task<Toyota.Dtos.LocationInfo> GetLocationAsync(CancellationToken ct) => Call(ToyotaEndpoint.Location, _inner.GetLocationAsync, ct);
+
+    public Task<Toyota.Dtos.VehicleStatus> GetVehicleStatusAsync(CancellationToken ct) => Call(ToyotaEndpoint.VehicleStatus, _inner.GetVehicleStatusAsync, ct);
+
+    public Task<Toyota.Dtos.VehicleHealth> GetVehicleHealthAsync(CancellationToken ct) => Call(ToyotaEndpoint.VehicleHealth, _inner.GetVehicleHealthAsync, ct);
+
+    public Task<Toyota.Dtos.ClimateStatus> GetClimateStatusAsync(CancellationToken ct) => Call(ToyotaEndpoint.ClimateStatus, _inner.GetClimateStatusAsync, ct);
+
+    public Task<Toyota.Dtos.ServiceHistorySummary> GetServiceHistoryAsync(CancellationToken ct) => Call(ToyotaEndpoint.ServiceHistory, _inner.GetServiceHistoryAsync, ct);
+
+    public Task<IReadOnlyList<Toyota.Dtos.Notification>> GetNotificationsAsync(CancellationToken ct) => Call(ToyotaEndpoint.NotificationHistory, _inner.GetNotificationsAsync, ct);
+}
+
+internal sealed class InMemorySnapshotStore : History.ITelemetrySnapshotStore
+{
+    public List<History.TelemetrySnapshot> Items { get; } = [];
+
+    public bool ThrowOnAdd { get; set; }
+
+    public int AddCalls { get; private set; }
+
+    public Task<bool> AddAsync(History.TelemetrySnapshot snapshot, CancellationToken ct)
+    {
+        AddCalls++;
+        if (ThrowOnAdd)
+        {
+            throw new IOException("Datenträger voll");
+        }
+        if (Items.Any(i => i.VehicleTimestamp == snapshot.VehicleTimestamp))
+        {
+            return Task.FromResult(false);
+        }
+        Items.Add(snapshot);
+        return Task.FromResult(true);
+    }
+
+    public Task<IReadOnlyList<History.TelemetrySnapshot>> GetSinceAsync(DateTimeOffset since, CancellationToken ct) =>
+        Task.FromResult<IReadOnlyList<History.TelemetrySnapshot>>([.. Items.Where(i => i.VehicleTimestamp >= since).OrderBy(i => i.VehicleTimestamp)]);
+}
+
+internal sealed class ManualTimeProvider(DateTimeOffset now) : TimeProvider
+{
+    public DateTimeOffset Now { get; set; } = now;
+
+    public override DateTimeOffset GetUtcNow() => Now;
+}

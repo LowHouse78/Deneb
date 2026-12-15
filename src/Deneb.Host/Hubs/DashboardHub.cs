@@ -7,6 +7,9 @@ public interface IDashboardClient
 {
     /// <summary>Ein Plugin hat neue Daten. Der Client lädt daraufhin Kachel bzw. Detail neu.</summary>
     Task PluginUpdated(string pluginId);
+
+    /// <summary>Ein Refresh ist fehlgeschlagen; die Daten sind unverändert. Der Client lädt nur den Status (<c>lastError</c>) neu.</summary>
+    Task PluginRefreshFailed(string pluginId);
 }
 
 /// <summary>SignalR-Hub unter <c>/hubs/dashboard</c>. Nur Push vom Server, keine Client-Methoden.</summary>

@@ -8,4 +8,13 @@
     <ProjectReference Include="..\Deneb.Plugins.Abstractions\Deneb.Plugins.Abstractions.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Verlauf; bringt die native SQLite-Bibliothek für linux-arm64 mit -->
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.14" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Deneb.Plugins.Auto.Tests" />
+  </ItemGroup>
+
 </Project>

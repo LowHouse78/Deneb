@@ -1,0 +1,20 @@
+[
+  {
+    "id": "auto",
+    "name": "Toyota C-HR+",
+    "tileSize": "Large2x2",
+    "pollIntervalSeconds": 900,
+    "lastRefresh": "2026-12-15T15:41:43.8125031+00:00",
+    "lastAttempt": "2026-12-15T15:41:43.8125031+00:00",
+    "lastError": null
+  },
+  {
+    "id": "astro",
+    "name": "Astrosession",
+    "tileSize": "Wide2x1",
+    "pollIntervalSeconds": 60,
+    "lastRefresh": "2026-12-15T15:41:43.3816934+00:00",
+    "lastAttempt": "2026-12-15T15:41:43.3816934+00:00",
+    "lastError": null
+  }
+]

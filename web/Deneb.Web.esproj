@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.VisualStudio.JavaScript.Sdk/1.0.7204101">
+  <!--
+    Macht den Angular-Workspace in Visual Studio sichtbar (Projektmappen-Explorer, npm-Skripte, F5 = npm start).
+    Gebaut und getestet wird das Frontend weiter mit npm (siehe README.md); dotnet build/test ruft kein npm auf.
+  -->
+  <PropertyGroup>
+    <StartupCommand>npm start</StartupCommand>
+    <ShouldRunNpmInstall>false</ShouldRunNpmInstall>
+    <ShouldRunBuildScript>false</ShouldRunBuildScript>
+    <!-- Angular-Build-Cache nicht im Projektmappen-Explorer anzeigen -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);.angular\**</DefaultItemExcludes>
+  </PropertyGroup>
+</Project>

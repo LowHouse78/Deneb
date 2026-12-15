@@ -7,7 +7,7 @@ Ursprung des Looks (StarMessenger-Dashboard, Astro): https://claude.ai/artifact/
 |---|---|
 | `screenshots/01-startbildschirm.png` | Kachelauswahl (verkleinert dargestellt, Original 1920 × 1200) |
 | `screenshots/02-autostatus.png` | Detailansicht Auto mit echten API-Werten |
-| `tokens.css` | Farben (Tag/Nacht), Schriften, Maße – direkt in Angular `styles.css` übernehmbar |
+| `tokens.css` | Farben (Tag/Nacht), Schriften, Maße – Referenz; im Frontend umgesetzt in `web/projects/core/src/styles/deneb.css` |
 | `mockups/Main.dc.html` | Quelltext Startbildschirm |
 | `mockups/Auto.dc.html` | Quelltext Autostatus |
 

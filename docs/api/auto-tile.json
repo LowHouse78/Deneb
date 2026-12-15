@@ -1,0 +1,41 @@
+{
+  "fetchedAt": "2026-12-15T15:41:43.4682165+00:00",
+  "vehicleReportedAt": "2026-12-14T17:18:04+00:00",
+  "charging": {
+    "batteryLevel": 69,
+    "state": "NotCharging",
+    "rawStatus": "none",
+    "lastEvent": {
+      "id": "000000000000000000000001",
+      "at": "2026-12-13T13:51:54.619+00:00",
+      "title": "Ladevorgang unterbrochen",
+      "subtitle": "Laden · Fernzugriff",
+      "kind": "Charging",
+      "icon": "charge",
+      "isRead": true,
+      "key": "vehilclestatus_notification_charge_interrupted"
+    }
+  },
+  "range": {
+    "withAcKm": 326,
+    "withoutAcKm": 351
+  },
+  "locks": {
+    "allLocked": true,
+    "allClosed": true
+  },
+  "climate": {
+    "isOn": false,
+    "rawStatus": "stopped"
+  },
+  "warnings": {
+    "count": 1,
+    "firstShortTitle": "Reifendruck"
+  },
+  "parkedSince": "2026-12-14T17:08:02+00:00",
+  "odometerKm": 491,
+  "notifications": {
+    "count": 13,
+    "unreadCount": 0
+  }
+}
