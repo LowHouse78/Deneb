@@ -1,0 +1,115 @@
+{
+  "status": {
+    "messages": [
+      {
+        "description": "Success",
+        "detailedDescription": "Request successfully completed",
+        "responseCode": "CTP-GENERIC-20001"
+      }
+    ],
+    "serviceIdentifier": "vehicle-status-service"
+  },
+  "payload": {
+    "vin": "VIN00000000000000",
+    "lastUpdateTimestamp": "2026-12-14T17:25:14Z",
+    "overallStatus": "ok",
+    "overallWarningCounts": 0,
+    "groupedWarningCount": 0,
+    "leftHandDrive": true,
+    "doors": {
+      "driver": {
+        "lockStatus": {
+          "lastUpdateTimestamp": "2026-12-14T17:12:40Z",
+          "status": "locked"
+        },
+        "openStatus": {
+          "lastUpdateTimestamp": "2026-12-14T17:12:40Z",
+          "status": "close"
+        }
+      },
+      "passenger": {
+        "lockStatus": {
+          "lastUpdateTimestamp": "2026-12-14T17:12:40Z",
+          "status": "locked"
+        },
+        "openStatus": {
+          "lastUpdateTimestamp": "2026-12-14T17:12:40Z",
+          "status": "close"
+        }
+      },
+      "rearLeft": {
+        "lockStatus": {
+          "lastUpdateTimestamp": "2026-12-14T17:12:40Z",
+          "status": "locked"
+        },
+        "openStatus": {
+          "lastUpdateTimestamp": "2026-12-14T17:12:40Z",
+          "status": "close"
+        }
+      },
+      "rearRight": {
+        "lockStatus": {
+          "lastUpdateTimestamp": "2026-12-14T17:12:40Z",
+          "status": "locked"
+        },
+        "openStatus": {
+          "lastUpdateTimestamp": "2026-12-14T17:12:40Z",
+          "status": "close"
+        }
+      },
+      "rearBack": {
+        "lockStatus": {
+          "lastUpdateTimestamp": "2026-12-14T17:12:40Z",
+          "status": "locked"
+        },
+        "openStatus": {
+          "lastUpdateTimestamp": "2026-12-14T17:12:40Z",
+          "status": "close"
+        }
+      },
+      "hood": {
+        "openStatus": {
+          "lastUpdateTimestamp": "2026-12-14T17:12:40Z",
+          "status": "close"
+        }
+      }
+    },
+    "windows": {
+      "driver": {
+        "lastUpdateTimestamp": "2026-12-14T17:12:40Z",
+        "status": "close"
+      },
+      "passenger": {
+        "lastUpdateTimestamp": "2026-12-14T17:12:40Z",
+        "status": "close"
+      },
+      "rearLeft": {
+        "lastUpdateTimestamp": "2026-12-14T17:12:40Z",
+        "status": "close"
+      },
+      "rearRight": {
+        "lastUpdateTimestamp": "2026-12-14T17:12:40Z",
+        "status": "close"
+      }
+    },
+    "lights": {
+      "hazard": {
+        "lastUpdateTimestamp": "2026-12-14T17:12:40Z",
+        "status": "off"
+      },
+      "tail": {
+        "lastUpdateTimestamp": "2026-12-14T17:12:40Z",
+        "status": "off"
+      },
+      "head": {
+        "lastUpdateTimestamp": "2026-12-14T17:12:40Z",
+        "status": "off"
+      }
+    },
+    "rearSeatReminder": {
+      "lastUpdateTimestamp": "2026-12-14T17:25:14Z",
+      "reason": "notDetected",
+      "warning": false
+    }
+  }
+}

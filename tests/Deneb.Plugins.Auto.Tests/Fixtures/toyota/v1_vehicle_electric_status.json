@@ -1,0 +1,20 @@
+{
+  "payload": {
+    "batteryLevel": 69,
+    "chargingStatus": "none",
+    "evRange": {
+      "unit": "km",
+      "value": 350.6
+    },
+    "evRangeWithAc": {
+      "unit": "km",
+      "value": 326.1
+    },
+    "totalRangeWithAc": {
+      "unit": "km",
+      "value": 326.1
+    },
+    "lastUpdateTimestamp": "2026-12-15T12:26:32Z",
+    "dcmTimestamp": "2026-12-14T17:18:04Z"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "status": {
+    "messages": [
+      {
+        "description": "Success",
+        "detailedDescription": "Request successfully completed",
+        "responseCode": "CTP-GENERIC-20001"
+      }
+    ],
+    "serviceIdentifier": "vehicle-status-service"
+  },
+  "payload": {
+    "status": "stopped"
+  }
+}

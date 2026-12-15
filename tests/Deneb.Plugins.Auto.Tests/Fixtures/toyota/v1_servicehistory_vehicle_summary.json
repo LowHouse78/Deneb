@@ -1,0 +1,30 @@
+{
+  "payload": {
+    "serviceHistories": [
+      {
+        "customerCreatedRecord": false,
+        "mileage": "10",
+        "notes": null,
+        "operationsPerformed": null,
+        "roNumber": null,
+        "serviceCategory": "RPR",
+        "serviceDate": "2026-12-07",
+        "serviceHistoryId": "100000001",
+        "serviceProvider": "Autohaus Muster GmbH",
+        "unit": "km"
+      },
+      {
+        "customerCreatedRecord": false,
+        "mileage": "0",
+        "notes": null,
+        "operationsPerformed": null,
+        "roNumber": null,
+        "serviceCategory": "VDE",
+        "serviceDate": "2026-12-03",
+        "serviceHistoryId": "100000002",
+        "serviceProvider": "Autohaus Muster GmbH",
+        "unit": "km"
+      }
+    ]
+  }
+}

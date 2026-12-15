@@ -1,0 +1,46 @@
+{
+  "status": "SUCCESS",
+  "code": 200,
+  "errors": [],
+  "payload": {
+    "vin": "VIN00000000000000",
+    "wnglastUpdTime": "2026-12-15T13:39:29.455Z",
+    "warning": [
+      {
+        "wngcode": "TIRW",
+        "wngtype": "S",
+        "wngdesc": "Tire Pressure Warning System",
+        "wngicon": [
+          {
+            "deviceName": "ipad",
+            "deviceUrl": "https://assets.tceu-ctp-prd.toyotaconnectedeurope.io/warnings/toyota/TIRW.png"
+          },
+          {
+            "deviceName": "web",
+            "deviceUrl": "https://assets.tceu-ctp-prd.toyotaconnectedeurope.io/warnings/toyota/TIRW.png"
+          },
+          {
+            "deviceName": "mobile-1",
+            "deviceUrl": "https://assets.tceu-ctp-prd.toyotaconnectedeurope.io/warnings/toyota/TIRW.png"
+          },
+          {
+            "deviceName": "mobile-2",
+            "deviceUrl": "https://assets.tceu-ctp-prd.toyotaconnectedeurope.io/warnings/toyota/TIRW.png"
+          },
+          {
+            "deviceName": "mobile-3",
+            "deviceUrl": "https://assets.tceu-ctp-prd.toyotaconnectedeurope.io/warnings/toyota/TIRW.png"
+          }
+        ],
+        "wngdcmtime": "2026-12-12T12:41:23Z",
+        "wngfilterType": "Maintenance",
+        "cta": [
+          "bookService",
+          "contactDealer",
+          "contactRsa"
+        ],
+        "severity": "4"
+      }
+    ]
+  }
+}

@@ -20,7 +20,11 @@ Mockups (Design-Referenz): https://claude.ai/artifact/WtuLJJ98UcoqEYonFj7MkH
 | `Deneb.slnx` | Solution (alle Projekte unter `src/` und `tests/`) |
 | `src/` | Backend: Host, Plugin-Abstraktionen, Plugins Auto und Astro (siehe Abschnitt 3) |
 | `tests/Deneb.Host.Tests/` | xUnit: Registry, REST-API, Polling, SignalR (Host läuft im Speicher) |
+| `tests/Deneb.Plugins.Auto.Tests/` | xUnit: Toyota-DTOs, HTTP- und Fake-Client, DI; `Fixtures/toyota/` = **anonymisierte** API-Antworten |
 | `global.json`, `Directory.Build.props` | SDK 10.0.x; gemeinsame Projekteinstellungen (net10.0, Nullable, nullable-Warnungen = Fehler) |
+
+**Grundregel: Keine persönlichen Daten ins Repository** – weder VIN (auch nicht Teile), Koordinaten, Adressen,
+Namen, E-Mail, Konto-/Fahrzeug-IDs noch Zugangsdaten. Vor jedem Commit prüfen, auch Bilder und Testdaten.
 
 **Vertraulich:** `samples/toyota/` enthält echte VIN und Parkposition. Die JSON-Dateien sind per
 `.gitignore` ausgeschlossen, nur die README wird versioniert. Was ins Repo soll (Test-Fixtures,
@@ -132,10 +136,11 @@ Deneb/
 ├─ src/
 │  ├─ Deneb.Host/                  # ASP.NET Core: Program.cs, Plugins/ (Registry, Polling, Endpunkte), Hubs/, wwwroot (Angular-Build, nicht versioniert)
 │  ├─ Deneb.Plugins.Abstractions/  # IDashboardPlugin, TileSize, AddDashboardPlugin<T>()
-│  ├─ Deneb.Plugins.Auto/          # AutoPlugin (Gerüst); folgt: ToyotaApiClient, SQLite-Logging
+│  ├─ Deneb.Plugins.Auto/          # AutoPlugin (Gerüst), Toyota/ (Client, DTOs); folgt: SQLite-Logging
 │  └─ Deneb.Plugins.Astro/         # AstroPlugin (Gerüst)
 ├─ tests/
-│  └─ Deneb.Host.Tests/            # xUnit + WebApplicationFactory + SignalR-Client
+│  ├─ Deneb.Host.Tests/            # xUnit + WebApplicationFactory + SignalR-Client
+│  └─ Deneb.Plugins.Auto.Tests/    # xUnit, Fixtures/toyota/ (anonymisiert)
 ├─ web/                            # folgt: Angular-Workspace
 │  ├─ projects/shell/
 │  ├─ projects/plugin-auto/
@@ -246,6 +251,28 @@ Base-URL, Authentifizierung (Login/Token-Refresh) und benötigte Header sind **n
 - Zeitstempel mal mit, mal ohne Millisekunden → als `DateTimeOffset` lesen.
 - Elektro-Status enthält zusätzlich `totalRangeWithAc` (bisher nicht verwendet).
 
+### Umsetzung (`src/Deneb.Plugins.Auto/Toyota/`)
+
+- `IToyotaApiClient`: eine Methode je Endpunkt, liefert typisierte DTOs (`Toyota/Dtos/`), Fehler als `ToyotaApiException`
+  (mit `Endpoint` und ggf. `StatusCode`; Meldungen enthalten nie Antwortinhalte).
+- Gelesen wird nur `payload`; die unterschiedlichen Hüllen sind damit egal. Felder sind nullable, Statuswerte
+  bleiben Strings (`"locked"`, `"close"`, `"none"` …); Zahlen in Strings werden als Zahl gelesen.
+  Benachrichtigungen kommen als flache Liste (neueste zuerst).
+- `ToyotaApiClient` (HTTP) und `FakeToyotaApiClient` (JSON-Dateien, gleiche Dateinamen wie in `samples/toyota/`)
+  teilen sich das Lesen (`ToyotaApiClientBase`).
+- Konfiguration, Abschnitt `Toyota`:
+
+| Schlüssel | Bedeutung |
+|---|---|
+| `Mode` | `Live` (Standard, `appsettings.json`) oder `Fake` (`appsettings.Development.json`) |
+| `FakeDataPath` | Ordner für `Fake`, relativ zum Content-Root. Entwicklung: die anonymisierten Fixtures; echte Daten lokal per `"../../samples/toyota"` |
+| `BaseUrl` | Basisadresse der API (noch unbekannt) |
+| `Headers:<Name>` | Header je Anfrage (Token, API-Key …) – **nur** über `dotnet user-secrets --project src/Deneb.Host` oder Umgebungsvariablen (`Toyota__Headers__Authorization`) |
+| `Paths:<Endpunkt>` | Pfade, Standard wie in der Tabelle oben; `Paths:VehicleStatus` hat keinen Standard und muss gesetzt werden |
+| `Timeout` | Standard 30 s |
+
+- Token-Erneuerung gibt es noch nicht: Header werden unverändert gesendet. Kommt, sobald der Auth-Flow bekannt ist.
+
 ---
 
 ## 7. Deployment
@@ -266,6 +293,7 @@ Base-URL, Authentifizierung (Login/Token-Refresh) und benötigte Header sind **n
 ## 8. Offene Punkte
 
 - [ ] Base-URL, Auth-Flow und Pfad des Vehicle-Status-Endpunkts der Toyota-API dokumentieren
+      (Frage an den Nutzer: Mit welchem Werkzeug wurden die Beispielantworten abgerufen? Davon hängt der Auth-Flow ab.)
 - [ ] Bedeutung von Service-Kategorie `VDE` klären
 - [ ] Kartendarstellung: Offline-Kachel / OSM-Tiles / statisches Bild? (Mockup zeigt stilisierte Karte)
 - [ ] Astro-Plugin: Datenquelle festlegen (N.I.N.A. Advanced API oder StarMessenger-Endpunkt), Detailansicht = bestehendes StarMessenger-Design auf 1920 × 1200 anpassen
@@ -277,9 +305,11 @@ Base-URL, Authentifizierung (Login/Token-Refresh) und benötigte Header sind **n
 
 1. ~~Solution + Projekte gemäß Struktur anlegen, `IDashboardPlugin` + Registry + SignalR-Hub~~ – erledigt 15.12.2026
    (Git-Repo, `.gitignore`, Polling im Host, REST + SignalR, 29 Tests grün)
-2. `ToyotaApiClient` mit typisierten DTOs für die Endpunkte aus Abschnitt 6; DTOs aus `samples/toyota/*.json` ableiten.
-   `FakeToyotaApiClient` liest die echten Dateien aus einem konfigurierbaren Ordner (lokal `samples/toyota/`);
-   Unit-Tests nutzen **anonymisierte** Kopien als versionierte Fixtures (die Originale sind per `.gitignore` ausgeschlossen)
-3. `AutoPlugin.RefreshAsync` (Polling übernimmt der Host, kein eigener BackgroundService) + SQLite-Snapshot-Logging
+2. ~~`ToyotaApiClient` mit typisierten DTOs, `FakeToyotaApiClient`, anonymisierte Fixtures~~ – erledigt 15.12.2026
+   (43 Tests; `ToyotaFixturesTests` schlägt an, sobald eine gültige VIN oder echte Koordinaten in den Fixtures landen)
+3. `AutoPlugin.RefreshAsync` (Polling übernimmt der Host, kein eigener BackgroundService) + SQLite-Snapshot-Logging.
+   Endpunkte einzeln abrufen und Teilausfälle tolerieren (z. B. Vehicle-Status ohne konfigurierten Pfad):
+   Kachel/Detail zeigen, was da ist; nur wenn nichts geht, schlägt der Refresh fehl.
+   Aufbereitung für die UI hier: `messageKey`-Mapping, VIN-Präfix aus `message` entfernen, Hinweis-Zähler aus `vehiclehealth`
 4. Angular-Workspace: Shell mit `docs/design/tokens.css`, Startbildschirm, Auto-Kachel + Auto-Detail nach `docs/design/screenshots/` und `docs/design/mockups/`
 5. Kiosk-/systemd-Dateien unter `deploy/`

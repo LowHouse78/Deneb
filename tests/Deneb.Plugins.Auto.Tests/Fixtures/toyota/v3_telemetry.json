@@ -1,0 +1,20 @@
+{
+  "payload": {
+    "fuelType": "E",
+    "odometer": {
+      "value": 491,
+      "unit": "km"
+    },
+    "batteryLevel": 69,
+    "distanceToEmpty": {
+      "value": 326,
+      "unit": "km"
+    },
+    "timestamp": "2026-12-14T17:18:04Z",
+    "chargingStatus": "none"
+  },
+  "status": "SUCCESS",
+  "code": 200,
+  "message": "Ok",
+  "errors": []
+}

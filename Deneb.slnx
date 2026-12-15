@@ -7,5 +7,6 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Deneb.Host.Tests/Deneb.Host.Tests.csproj" />
+    <Project Path="tests/Deneb.Plugins.Auto.Tests/Deneb.Plugins.Auto.Tests.csproj" />
   </Folder>
 </Solution>

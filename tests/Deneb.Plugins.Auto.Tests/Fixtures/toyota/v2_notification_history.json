@@ -1,0 +1,286 @@
+{
+  "statusCode": 200,
+  "headers": {
+    "Content-Type": "text/plain"
+  },
+  "body": "Success",
+  "payload": [
+    {
+      "notifications": [
+        {
+          "title": "Fernzugriff",
+          "message": "VIN00000000000000: Der Ladevorgang Ihres Fahrzeugs wurde unterbrochen.",
+          "messageKey": "vehilclestatus_notification_charge_interrupted",
+          "placeholders": [
+            "VIN00000000000000"
+          ],
+          "isRead": true,
+          "notificationGroupId": "00000000-0000-4000-8000-000000000001",
+          "notificationDate": "2026-12-13T13:51:54.619Z",
+          "category": "ChargingAlert",
+          "classificationId": null,
+          "classificationValue": null,
+          "readTimestamp": "2026-12-15T09:28:27.927Z",
+          "displayCategory": "General",
+          "messageId": "000000000000000000000001",
+          "vin": "VIN00000000000000",
+          "iconUrl": "https://assets.preprod.ctdevops.com/assets/notification/icons/general.png",
+          "type": "alert",
+          "status": null
+        },
+        {
+          "title": "Fahrzeugstatus",
+          "message": "VIN00000000000000: Ihr Fahrzeug ist nicht verriegelt.",
+          "messageKey": "vehiclestatus_alert_door_unlocked_multiple",
+          "placeholders": [
+            "VIN00000000000000"
+          ],
+          "isRead": true,
+          "notificationGroupId": "00000000-0000-4000-8000-000000000002",
+          "notificationDate": "2026-12-12T14:19:34.772Z",
+          "category": "VehicleStatusAlert",
+          "classificationId": null,
+          "classificationValue": null,
+          "readTimestamp": "2026-12-13T09:08:32.095Z",
+          "displayCategory": "Vehicle Alerts",
+          "messageId": "000000000000000000000002",
+          "vin": null,
+          "iconUrl": "https://assets.preprod.ctdevops.com/assets/notification/icons/critical_alert.png",
+          "type": "alert",
+          "status": null
+        },
+        {
+          "title": "Fahrzeugstatus",
+          "message": "VIN00000000000000: Die Heckklappe ist geöffnet.",
+          "messageKey": "vehiclestatus_alert_door_open_rear_back",
+          "placeholders": [
+            "VIN00000000000000"
+          ],
+          "isRead": true,
+          "notificationGroupId": "00000000-0000-4000-8000-000000000003",
+          "notificationDate": "2026-12-12T13:10:51.148Z",
+          "category": "VehicleStatusAlert",
+          "classificationId": null,
+          "classificationValue": null,
+          "readTimestamp": "2026-12-13T09:08:32.095Z",
+          "displayCategory": "Vehicle Alerts",
+          "messageId": "000000000000000000000003",
+          "vin": null,
+          "iconUrl": "https://assets.preprod.ctdevops.com/assets/notification/icons/critical_alert.png",
+          "type": "alert",
+          "status": null
+        },
+        {
+          "title": "Fahrzeugstatus",
+          "message": "VIN00000000000000: Ihr Fahrzeug ist nicht verriegelt.",
+          "messageKey": "vehiclestatus_alert_door_unlocked_multiple",
+          "placeholders": [
+            "VIN00000000000000"
+          ],
+          "isRead": true,
+          "notificationGroupId": "00000000-0000-4000-8000-000000000004",
+          "notificationDate": "2026-12-12T11:52:45.129Z",
+          "category": "VehicleStatusAlert",
+          "classificationId": null,
+          "classificationValue": null,
+          "readTimestamp": "2026-12-13T09:08:32.095Z",
+          "displayCategory": "Vehicle Alerts",
+          "messageId": "000000000000000000000004",
+          "vin": null,
+          "iconUrl": "https://assets.preprod.ctdevops.com/assets/notification/icons/critical_alert.png",
+          "type": "alert",
+          "status": null
+        },
+        {
+          "title": "Fernzugriff",
+          "message": "VIN00000000000000: Der Ladevorgang Ihres Fahrzeugs wurde unterbrochen.",
+          "messageKey": "vehilclestatus_notification_charge_interrupted",
+          "placeholders": [
+            "VIN00000000000000"
+          ],
+          "isRead": true,
+          "notificationGroupId": "00000000-0000-4000-8000-000000000005",
+          "notificationDate": "2026-12-12T11:03:57.372Z",
+          "category": "ChargingAlert",
+          "classificationId": null,
+          "classificationValue": null,
+          "readTimestamp": "2026-12-13T09:08:32.095Z",
+          "displayCategory": "General",
+          "messageId": "000000000000000000000005",
+          "vin": "VIN00000000000000",
+          "iconUrl": "https://assets.preprod.ctdevops.com/assets/notification/icons/general.png",
+          "type": "alert",
+          "status": null
+        },
+        {
+          "title": "Fahrzeugstatus",
+          "message": "VIN00000000000000: Ihr Fahrzeug ist nicht verriegelt.",
+          "messageKey": "vehiclestatus_alert_door_unlocked_multiple",
+          "placeholders": [
+            "VIN00000000000000"
+          ],
+          "isRead": true,
+          "notificationGroupId": "00000000-0000-4000-8000-000000000006",
+          "notificationDate": "2026-12-12T10:38:19.936Z",
+          "category": "VehicleStatusAlert",
+          "classificationId": null,
+          "classificationValue": null,
+          "readTimestamp": "2026-12-13T09:08:32.095Z",
+          "displayCategory": "Vehicle Alerts",
+          "messageId": "000000000000000000000006",
+          "vin": null,
+          "iconUrl": "https://assets.preprod.ctdevops.com/assets/notification/icons/critical_alert.png",
+          "type": "alert",
+          "status": null
+        },
+        {
+          "title": "Fahrzeugstatus",
+          "message": "VIN00000000000000: Ihr Fahrzeug ist nicht verriegelt.",
+          "messageKey": "vehiclestatus_alert_door_unlocked_multiple",
+          "placeholders": [
+            "VIN00000000000000"
+          ],
+          "isRead": true,
+          "notificationGroupId": "00000000-0000-4000-8000-000000000007",
+          "notificationDate": "2026-12-12T09:44:53.437Z",
+          "category": "VehicleStatusAlert",
+          "classificationId": null,
+          "classificationValue": null,
+          "readTimestamp": "2026-12-13T09:08:32.095Z",
+          "displayCategory": "Vehicle Alerts",
+          "messageId": "000000000000000000000007",
+          "vin": null,
+          "iconUrl": "https://assets.preprod.ctdevops.com/assets/notification/icons/critical_alert.png",
+          "type": "alert",
+          "status": null
+        },
+        {
+          "title": "Fahrzeugstatus",
+          "message": "VIN00000000000000: Ihr Fahrzeug hat mehrere Fahrzeugwarnungen. Bitte öffnen Sie die App für weitere Details.",
+          "messageKey": "vehiclestatus_alert_multipleitems",
+          "placeholders": [
+            "VIN00000000000000"
+          ],
+          "isRead": true,
+          "notificationGroupId": "00000000-0000-4000-8000-000000000008",
+          "notificationDate": "2026-12-12T08:15:28.925Z",
+          "category": "VehicleStatusAlert",
+          "classificationId": null,
+          "classificationValue": null,
+          "readTimestamp": "2026-12-12T08:16:22.882Z",
+          "displayCategory": "Vehicle Alerts",
+          "messageId": "000000000000000000000008",
+          "vin": null,
+          "iconUrl": "https://assets.preprod.ctdevops.com/assets/notification/icons/critical_alert.png",
+          "type": "alert",
+          "status": null
+        },
+        {
+          "title": "Fahrzeugstatus",
+          "message": "VIN00000000000000: Ihr Fahrzeug ist nicht verriegelt.",
+          "messageKey": "vehiclestatus_alert_door_unlocked_multiple",
+          "placeholders": [
+            "VIN00000000000000"
+          ],
+          "isRead": true,
+          "notificationGroupId": "00000000-0000-4000-8000-000000000009",
+          "notificationDate": "2026-12-07T17:01:19.612Z",
+          "category": "VehicleStatusAlert",
+          "classificationId": null,
+          "classificationValue": null,
+          "readTimestamp": "2026-12-07T20:32:05.795Z",
+          "displayCategory": "Vehicle Alerts",
+          "messageId": "000000000000000000000009",
+          "vin": null,
+          "iconUrl": "https://assets.preprod.ctdevops.com/assets/notification/icons/critical_alert.png",
+          "type": "alert",
+          "status": null
+        },
+        {
+          "title": "Fernzugriff",
+          "message": "VIN00000000000000: Der Ladevorgang Ihres Fahrzeugs wurde unterbrochen.",
+          "messageKey": "vehilclestatus_notification_charge_interrupted",
+          "placeholders": [
+            "VIN00000000000000"
+          ],
+          "isRead": true,
+          "notificationGroupId": "00000000-0000-4000-8000-000000000010",
+          "notificationDate": "2026-12-06T23:04:50.579Z",
+          "category": "ChargingAlert",
+          "classificationId": null,
+          "classificationValue": null,
+          "readTimestamp": "2026-12-06T23:05:16.016Z",
+          "displayCategory": "General",
+          "messageId": "000000000000000000000010",
+          "vin": "VIN00000000000000",
+          "iconUrl": "https://assets.preprod.ctdevops.com/assets/notification/icons/general.png",
+          "type": "alert",
+          "status": null
+        },
+        {
+          "title": "Fernzugriff",
+          "message": "VIN00000000000000: Der Ladevorgang Ihres Fahrzeugs wurde unterbrochen.",
+          "messageKey": "vehilclestatus_notification_charge_interrupted",
+          "placeholders": [
+            "VIN00000000000000"
+          ],
+          "isRead": true,
+          "notificationGroupId": "00000000-0000-4000-8000-000000000011",
+          "notificationDate": "2026-12-06T22:06:56.289Z",
+          "category": "ChargingAlert",
+          "classificationId": null,
+          "classificationValue": null,
+          "readTimestamp": "2026-12-06T22:15:04.789Z",
+          "displayCategory": "General",
+          "messageId": "000000000000000000000011",
+          "vin": "VIN00000000000000",
+          "iconUrl": "https://assets.preprod.ctdevops.com/assets/notification/icons/general.png",
+          "type": "alert",
+          "status": null
+        },
+        {
+          "title": "Fernzugriff",
+          "message": "VIN00000000000000: Der Ladevorgang Ihres Fahrzeugs wurde unterbrochen.",
+          "messageKey": "vehilclestatus_notification_charge_interrupted",
+          "placeholders": [
+            "VIN00000000000000"
+          ],
+          "isRead": true,
+          "notificationGroupId": "00000000-0000-4000-8000-000000000012",
+          "notificationDate": "2026-12-06T21:40:37.746Z",
+          "category": "ChargingAlert",
+          "classificationId": null,
+          "classificationValue": null,
+          "readTimestamp": "2026-12-06T21:40:53.503Z",
+          "displayCategory": "General",
+          "messageId": "000000000000000000000012",
+          "vin": "VIN00000000000000",
+          "iconUrl": "https://assets.preprod.ctdevops.com/assets/notification/icons/general.png",
+          "type": "alert",
+          "status": null
+        },
+        {
+          "title": "Fahrzeugstatus",
+          "message": "VIN00000000000000: Die Fahrertür ist geöffnet.",
+          "messageKey": "vehiclestatus_alert_door_open_driver",
+          "placeholders": [
+            "VIN00000000000000"
+          ],
+          "isRead": true,
+          "notificationGroupId": "00000000-0000-4000-8000-000000000013",
+          "notificationDate": "2026-12-06T12:41:24.781Z",
+          "category": "VehicleStatusAlert",
+          "classificationId": null,
+          "classificationValue": null,
+          "readTimestamp": "2026-12-06T21:40:53.503Z",
+          "displayCategory": "Vehicle Alerts",
+          "messageId": "000000000000000000000013",
+          "vin": null,
+          "iconUrl": "https://assets.preprod.ctdevops.com/assets/notification/icons/critical_alert.png",
+          "type": "alert",
+          "status": null
+        }
+      ]
+    }
+  ]
+}

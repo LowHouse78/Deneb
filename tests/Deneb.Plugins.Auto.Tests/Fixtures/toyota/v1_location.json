@@ -1,0 +1,16 @@
+{
+  "payload": {
+    "vin": "VIN00000000000000",
+    "lastTimestamp": "2026-12-14T17:09:02Z",
+    "vehicleLocation": {
+      "displayName": "Last Parked",
+      "latitude": 50.0,
+      "longitude": 8.0,
+      "locationAcquisitionDatetime": "2026-12-14T17:08:02Z"
+    }
+  },
+  "status": "SUCCESS",
+  "code": 200,
+  "message": "Ok",
+  "errors": []
+}
