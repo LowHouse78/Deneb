@@ -1,0 +1,81 @@
+/* Deneb – Design-Tokens (aus den Mockups, verbindlich)
+   Display: 1920 × 1200, Touch, ~224 ppi
+   Nachtmodus: Klasse .night am Root-Element (nur Rottöne, für Astro-Nächte) */
+
+:root {
+  /* Farben – Tag */
+  --bg: #0A0E15;
+  --panel: #111723;
+  --panel2: #161E2C;
+  --line: #243047;
+  --grid: #1A2333;
+  --text: #E7ECF4;
+  --muted: #9AA6B8;
+  --c1: #6CB4FF;       /* Akzent, Links, Icons */
+  --c2: #F6A04D;       /* Laden, Datenalter-Hinweis */
+  --ok: #5FD39A;       /* Ladebalken, OK-Status */
+  --warn: #FF7A6B;     /* Warnungen */
+  --track: #1A2231;    /* leere Balken */
+  --onAccent: #0A0E15; /* Text auf --c1 / --ok */
+
+  /* Schrift */
+  --font-display: 'Space Grotesk', Inter, system-ui, sans-serif;
+  --font-body: Inter, system-ui, sans-serif;
+  --fs-min: 22px;      /* kleinste zulässige Schrift */
+  --fs-body: 26px;
+  --fs-title: 30px;
+  --fs-h1: 44px;
+  --fs-clock: 88px;
+  --fs-hero: 190px;    /* Ladestand, Reichweite */
+
+  /* Maße */
+  --touch-min: 88px;   /* kleinste Touch-Fläche */
+  --radius-card: 28px;
+  --radius-field: 18px;
+  --radius-button: 22px;
+  --gap-grid: 32px;    /* Kachel-Grid */
+  --gap-panels: 24px;  /* Detailansicht */
+  --header-h: 96px;
+}
+
+:root.night,
+.night {
+  --bg: #000000;
+  --panel: #0C0303;
+  --panel2: #150505;
+  --line: #3A1010;
+  --grid: #240909;
+  --text: #FF7466;
+  --muted: #D45A4C;
+  --c1: #FF7466;
+  --c2: #B23A2F;
+  --ok: #FF7466;
+  --warn: #FFD0C8;
+  --track: #1E0707;
+  --onAccent: #000000;
+}
+
+html, body {
+  margin: 0;
+  width: 1920px;
+  height: 1200px;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+:focus-visible { outline: 3px solid var(--c1); outline-offset: 4px; }
+
+/* scrollbare Bereiche (z. B. Verlauf) */
+.scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.scroll::-webkit-scrollbar { width: 10px; }
+.scroll::-webkit-scrollbar-thumb { background: var(--line); border-radius: 5px; }

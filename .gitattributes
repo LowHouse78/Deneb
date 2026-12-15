@@ -1,0 +1,11 @@
+* text=auto
+
+# Läuft auf dem Raspberry Pi: immer LF
+*.sh       text eol=lf
+*.service  text eol=lf
+deploy/**  text eol=lf
+
+*.png binary
+*.jpg binary
+*.woff binary
+*.woff2 binary

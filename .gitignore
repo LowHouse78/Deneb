@@ -1,0 +1,52 @@
+# --- Vertrauliche Daten ---------------------------------------------------
+# Echte Toyota-API-Antworten (VIN, Parkposition). Nur die README wird versioniert.
+samples/toyota/*
+!samples/toyota/README.md
+
+# Lokale Konfiguration / Zugangsdaten
+appsettings.*.local.json
+*.local.json
+.env
+.env.*
+secrets/
+
+# Laufzeitdaten (SQLite-Verlauf)
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+
+# --- .NET ------------------------------------------------------------------
+bin/
+obj/
+artifacts/
+publish/
+TestResults/
+*.user
+*.suo
+*.rsuser
+.vs/
+*.binlog
+
+# Angular-Build-Ausgabe landet in wwwroot des Hosts
+src/Deneb.Host/wwwroot/
+
+# --- Node / Angular --------------------------------------------------------
+node_modules/
+web/dist/
+web/.angular/
+web/coverage/
+npm-debug.log*
+
+# --- Editoren / OS ---------------------------------------------------------
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/launch.json
+!.vscode/tasks.json
+Thumbs.db
+.DS_Store
+
+# Claude Code: persönliche Einstellungen
+.claude/settings.local.json

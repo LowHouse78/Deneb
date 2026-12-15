@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Deneb.Plugins.Abstractions\Deneb.Plugins.Abstractions.csproj" />
+    <ProjectReference Include="..\Deneb.Plugins.Auto\Deneb.Plugins.Auto.csproj" />
+    <ProjectReference Include="..\Deneb.Plugins.Astro\Deneb.Plugins.Astro.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Deneb.Host.Tests" />
+  </ItemGroup>
+
+</Project>

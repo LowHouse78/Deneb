@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Deneb.Host/Deneb.Host.csproj" />
+    <Project Path="src/Deneb.Plugins.Abstractions/Deneb.Plugins.Abstractions.csproj" />
+    <Project Path="src/Deneb.Plugins.Astro/Deneb.Plugins.Astro.csproj" />
+    <Project Path="src/Deneb.Plugins.Auto/Deneb.Plugins.Auto.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Deneb.Host.Tests/Deneb.Host.Tests.csproj" />
+  </Folder>
+</Solution>
