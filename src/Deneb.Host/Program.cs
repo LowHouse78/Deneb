@@ -3,6 +3,7 @@ using Deneb.Host.Hubs;
 using Deneb.Host.Plugins;
 using Deneb.Plugins.Astro;
 using Deneb.Plugins.Auto;
+using Deneb.Plugins.Pv;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,6 +11,7 @@ builder.Services.AddDashboardHost();
 
 // Reihenfolge = Reihenfolge der Kacheln auf dem Startbildschirm.
 builder.Services.AddAutoPlugin();
+builder.Services.AddPvPlugin();
 builder.Services.AddAstroPlugin();
 
 var app = builder.Build();

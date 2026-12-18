@@ -141,7 +141,6 @@ public class AutoMappingTests
         Assert.True(v.HoodOpen);
         Assert.Equal(["hazard"], v.Lights.On);
         Assert.Equal(new RearSeatInfo(true, "detected"), v.RearSeat);
-        Assert.Equal(new LockSummary(false, false), AutoViewBuilder.LockSummary(v));
     }
 
     [Fact]
@@ -158,7 +157,10 @@ public class AutoMappingTests
 
         var v = AutoViewBuilder.Vehicle(status)!;
 
-        Assert.Equal(new LockSummary(AllLocked: true, AllClosed: false), AutoViewBuilder.LockSummary(v));
+        Assert.True(v.Doors.AllLocked);
+        Assert.True(v.Doors.AllClosed);
+        Assert.Equal(["rearLeft"], v.Windows.Open);
+        Assert.False(v.Windows.AllClosed);
         Assert.Equal(0, v.Lights.Count);
         Assert.False(v.Lights.AllOff);
         Assert.Null(v.RearSeat);

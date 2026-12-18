@@ -72,6 +72,7 @@ export class AstroDetail {
 /** Oberfläche des Backend-Plugins „astro“. */
 export const ASTRO_PLUGIN: DashboardPluginUi = {
   id: 'astro',
+  icon: 'star',
   tile: AstroTile,
   detail: AstroDetail,
 };

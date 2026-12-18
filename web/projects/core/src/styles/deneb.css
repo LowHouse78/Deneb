@@ -55,11 +55,12 @@
   --onAccent: #000000;
 }
 
+/* Fenster beliebiger Größe; die Shell skaliert die 1920 × 1200 große Oberfläche hinein, der Rand bleibt --bg. */
 html,
 body {
   margin: 0;
-  width: 1920px;
-  height: 1200px;
+  width: 100%;
+  height: 100%;
   overflow: hidden;
   background: var(--bg);
   color: var(--text);

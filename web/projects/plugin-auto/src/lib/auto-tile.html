@@ -33,19 +33,25 @@
     </div>
   </div>
 
-  <div class="rule"></div>
+  @if (mileage(); as m) {
+    <div class="rule"></div>
 
-  <div class="facts">
-    @for (fact of facts(); track $index) {
-      <div class="fact" [class]="'tone-' + fact.tone">
-        <dn-icon [name]="fact.icon" [size]="34" [stroke]="1.8" />
-        <div>
-          <div class="fact-value">{{ fact.value }}</div>
-          <div class="fact-detail">{{ fact.detail }}</div>
-        </div>
+    <section class="mileage" aria-label="Laufleistung">
+      <div class="mileage-head">
+        <span class="label">Laufleistung</span>
+        <span class="mileage-range">{{ m.subtitle }}</span>
       </div>
-    }
-  </div>
+      @if (m.startsOn; as startsOn) {
+        <div class="mileage-wait">Beginnt am {{ startsOn }}</div>
+      } @else {
+        <div class="periods">
+          @for (row of m.rows; track $index) {
+            <dn-auto-mileage-period [row]="row" stacked />
+          }
+        </div>
+      }
+    </section>
+  }
 } @else {
   <div class="empty">
     @if (info().lastError) {

@@ -4,8 +4,17 @@
     "name": "Toyota C-HR+",
     "tileSize": "Large2x2",
     "pollIntervalSeconds": 900,
-    "lastRefresh": "2026-12-15T15:41:43.8125031+00:00",
-    "lastAttempt": "2026-12-15T15:41:43.8125031+00:00",
+    "lastRefresh": "2026-12-17T09:10:54.5135226+00:00",
+    "lastAttempt": "2026-12-17T09:10:54.5135226+00:00",
+    "lastError": null
+  },
+  {
+    "id": "pv",
+    "name": "Photovoltaik",
+    "tileSize": "Wide2x1",
+    "pollIntervalSeconds": 15,
+    "lastRefresh": "2026-12-17T09:10:54.5377866+00:00",
+    "lastAttempt": "2026-12-17T09:10:54.5377866+00:00",
     "lastError": null
   },
   {
@@ -13,8 +22,8 @@
     "name": "Astrosession",
     "tileSize": "Wide2x1",
     "pollIntervalSeconds": 60,
-    "lastRefresh": "2026-12-15T15:41:43.3816934+00:00",
-    "lastAttempt": "2026-12-15T15:41:43.3816934+00:00",
+    "lastRefresh": "2026-12-17T09:10:54.3106099+00:00",
+    "lastAttempt": "2026-12-17T09:10:54.3106099+00:00",
     "lastError": null
   }
 ]

@@ -56,12 +56,7 @@ public class AutoPluginTests
         Assert.Equal(69, tile.Charging!.BatteryLevel);
         Assert.Equal(ChargingState.NotCharging, tile.Charging.State);
         Assert.Equal(new RangeInfo(326, 351), tile.Range);
-        Assert.Equal(new LockSummary(AllLocked: true, AllClosed: true), tile.Locks);
-        Assert.Equal(new ClimateInfo(false, "stopped"), tile.Climate);
-        Assert.Equal(new WarningSummary(1, "Reifendruck"), tile.Warnings);
-        Assert.Equal(Utc("2026-12-14T17:08:02Z"), tile.ParkedSince);
-        Assert.Equal(491, tile.OdometerKm);
-        Assert.Equal(new NotificationSummary(13, 0), tile.Notifications);
+        Assert.Null(tile.Mileage);
     }
 
     [Fact]
@@ -118,7 +113,6 @@ public class AutoPluginTests
         var tile = await Tile(plugin);
         var detail = await Detail(plugin);
 
-        Assert.Null(tile.Locks);
         Assert.Null(detail.Vehicle);
         Assert.Equal(69, tile.Charging!.BatteryLevel);
         var source = Assert.Single(detail.Sources, s => s.Endpoint == ToyotaEndpoint.VehicleStatus);

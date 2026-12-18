@@ -20,22 +20,27 @@
     "withAcKm": 326,
     "withoutAcKm": 351
   },
-  "locks": {
-    "allLocked": true,
-    "allClosed": true
-  },
-  "climate": {
-    "isOn": false,
-    "rawStatus": "stopped"
-  },
-  "warnings": {
-    "count": 1,
-    "firstShortTitle": "Reifendruck"
-  },
-  "parkedSince": "2026-12-14T17:08:02+00:00",
-  "odometerKm": 491,
-  "notifications": {
-    "count": 13,
-    "unreadCount": 0
+  "mileage": {
+    "startDate": "2026-12-01",
+    "annualLimitKm": 15000,
+    "warnAtPercent": 80,
+    "year": {
+      "start": "2026-12-01",
+      "end": "2027-11-30",
+      "limitKm": 15000,
+      "drivenKm": 491,
+      "percent": 3,
+      "warning": false,
+      "countedFrom": "2026-12-01"
+    },
+    "month": {
+      "start": "2026-12-01",
+      "end": "2026-12-31",
+      "limitKm": 1250,
+      "drivenKm": 491,
+      "percent": 39,
+      "warning": false,
+      "countedFrom": "2026-12-01"
+    }
   }
 }

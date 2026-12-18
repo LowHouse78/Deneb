@@ -7,6 +7,7 @@ Angular-Workspace für das Kiosk-Display (1920 × 1200, Touch). Überblick, Desi
 | `projects/shell` | App: Startbildschirm (`/`), Detailansicht (`/plugin/:id`), Registrierung der Plugins in `app.config.ts` |
 | `projects/core` | `@deneb/core`: Datenzugriff (REST + SignalR), Store, Formate (Europe/Berlin), UI-Bausteine, `styles/deneb.css` |
 | `projects/plugin-auto` | `@deneb/plugin-auto`: Kachel und Detailansicht Toyota C-HR+ |
+| `projects/plugin-pv` | `@deneb/plugin-pv`: Kachel und Detailansicht Photovoltaik (Fronius), Tageskurve als SVG |
 | `projects/plugin-astro` | `@deneb/plugin-astro`: Gerüst |
 
 Die Libraries werden nicht einzeln gebaut, sondern über die Pfade in `tsconfig.json` direkt in die Shell kompiliert.
@@ -16,11 +17,13 @@ Die Libraries werden nicht einzeln gebaut, sondern über die Pfade in `tsconfig.
 ```bash
 npm ci            # einmalig
 npm start         # http://localhost:4200, /api und /hubs gehen an das Backend auf Port 5000
-npm test          # Vitest für alle vier Projekte
+npm test          # Vitest für alle fünf Projekte
 npm run build     # Produktions-Build nach ../src/Deneb.Host/wwwroot
 ```
 
-Zum Ansehen im Browser den Viewport auf 1920 × 1200 stellen – die Seite hat eine feste Größe und scrollt nicht.
+Die Oberfläche hat eine feste Größe von 1920 × 1200 und scrollt nicht. In anderen Fenstergrößen skaliert die Shell
+sie passend (`projects/shell/src/app/stage.ts`); zum Prüfen von Abständen und Schriftgrößen den Viewport auf
+1920 × 1200 stellen.
 
 ## Visual Studio
 
@@ -37,4 +40,7 @@ Mehrere Startprojekte → `Deneb.Host` und `Deneb.Web`.
    entfernen, `test.options.buildTarget` auf `shell:build:development`, Pfad `@deneb/plugin-<name>` in `tsconfig.json`
    auf `./projects/plugin-<name>/src/public-api.ts`.
 3. Kachel- und Detail-Komponente mit den Inputs `info` und `data` schreiben, als `DashboardPluginUi` exportieren und in
-   `projects/shell/src/app/app.config.ts` bei `provideDashboardPlugins(…)` eintragen.
+   `projects/shell/src/app/app.config.ts` bei `provideDashboardPlugins(…)` eintragen. `icon` setzen (wie in der Kachel),
+   damit das Plugin in den Einstellungen sein Symbol zeigt.
+4. Optional eine Einstellungen-Komponente (Input `info`) als `settings` angeben. Sie erscheint unter `/settings/<id>` im
+   Bereich „Plugin-Einstellungen“; Kopfzeile, Plugin-Liste und allgemeine Angaben liefert die Shell.

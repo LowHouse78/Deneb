@@ -1,0 +1,74 @@
+<header>
+  <div class="titles">
+    <h2>Tagesverlauf</h2>
+    <div class="sub">{{ subtitle() }}</div>
+  </div>
+  <ul class="legend" aria-label="Legende">
+    <li><span class="key key-pv"></span>Erzeugung</li>
+    <li><span class="key key-load"></span>Hausverbrauch</li>
+  </ul>
+</header>
+
+<dl class="stats">
+  @for (stat of stats(); track stat.label) {
+    <div class="stat">
+      <dt>{{ stat.label }}</dt>
+      <dd>{{ stat.value }}</dd>
+    </div>
+  }
+</dl>
+
+<div class="chart">
+  <div class="y-axis" aria-hidden="true">
+    @for (tick of geometry().yTicks; track tick.label) {
+      <span [style.top.%]="tick.pos">{{ tick.label }}</span>
+    }
+  </div>
+  <div
+    class="plot"
+    role="img"
+    [attr.aria-label]="summary()"
+    (pointerdown)="point($event)"
+    (pointermove)="point($event)"
+    (pointerleave)="leave($event)"
+  >
+    @for (tick of geometry().yTicks; track tick.label) {
+      <div class="gridline" [class.base]="tick.pos === 100" [style.top.%]="tick.pos"></div>
+    }
+    <svg [attr.viewBox]="'0 0 ' + VIEW + ' ' + VIEW" preserveAspectRatio="none" aria-hidden="true">
+      <svg:path class="pv-area" [attr.d]="geometry().pv.area" />
+      <svg:path class="pv-line" [attr.d]="geometry().pv.line" vector-effect="non-scaling-stroke" />
+      <svg:path class="load-line" [attr.d]="geometry().load.line" vector-effect="non-scaling-stroke" />
+    </svg>
+    @for (dot of geometry().pv.dots; track dot.x) {
+      <div class="mark mark-pv" [style.left.%]="dot.x" [style.top.%]="dot.y"></div>
+    }
+    @for (dot of geometry().load.dots; track dot.x) {
+      <div class="mark mark-load" [style.left.%]="dot.x" [style.top.%]="dot.y"></div>
+    }
+    @if (selected(); as s) {
+      <div class="crosshair" [style.left.%]="s.x"></div>
+      @if (s.pvY !== null) {
+        <div class="dot dot-pv" [style.left.%]="s.x" [style.top.%]="s.pvY"></div>
+      }
+      @if (s.loadY !== null) {
+        <div class="dot dot-load" [style.left.%]="s.x" [style.top.%]="s.loadY"></div>
+      }
+      <div class="tooltip" [class.flip]="s.flip" [style.left.%]="s.x" role="status">
+        <div class="tip-time">{{ s.time }}</div>
+        @for (row of s.rows; track row.key) {
+          <div class="tip-row">
+            <span class="tip-label"><span class="key" [class]="'key key-' + row.key"></span>{{ row.label }}</span>
+            <span class="tip-value">{{ row.value }}</span>
+          </div>
+        }
+      </div>
+    }
+  </div>
+  <div></div>
+  <div class="x-axis" aria-hidden="true">
+    @for (tick of geometry().xTicks; track tick.label) {
+      <span [style.left.%]="tick.pos" [class.first]="$first" [class.last]="$last">{{ tick.label }}</span>
+    }
+  </div>
+</div>

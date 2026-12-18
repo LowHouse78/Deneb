@@ -38,6 +38,14 @@ describe('Home', () => {
     expect(tiles[1].textContent).toContain('Keine Kachel für dieses Plugin installiert');
   });
 
+  it('führt über den Button im Header zu den Einstellungen', () => {
+    const actions = render().querySelector('header .actions')!;
+    const settings = actions.querySelector('a[aria-label="Einstellungen"]');
+
+    expect(settings?.getAttribute('href')).toBe('/settings');
+    expect(actions.lastElementChild).toBe(settings);
+  });
+
   it('füllt freie Rasterzellen mit dem Platzhalter', () => {
     expect(render().querySelector('.placeholder')).not.toBeNull();
   });

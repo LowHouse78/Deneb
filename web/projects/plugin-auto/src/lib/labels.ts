@@ -1,11 +1,12 @@
-import { IconName, Tone, formatNumber } from '@deneb/core';
+import { IconName, Tone, formatDate, formatNumber } from '@deneb/core';
 import {
   ChargingInfo,
   ClimateInfo,
   DoorsInfo,
   LightsInfo,
+  MileageInfo,
+  MileagePeriod,
   NotificationItem,
-  NotificationSummary,
   RearSeatInfo,
   WindowsInfo,
 } from './models';
@@ -55,18 +56,6 @@ export function chargingChip(charging: ChargingInfo | null): { label: string; to
     default:
       return { label: charging?.rawStatus ? `Status: ${charging.rawStatus}` : 'Ladestatus unbekannt', tone: 'muted' };
   }
-}
-
-/** Kachel: „Verriegelt / alles zu“. */
-export function lockText(locks: { allLocked: boolean; allClosed: boolean } | null): StatusText {
-  if (!locks) {
-    return { value: 'Türen', detail: 'keine Daten', tone: 'muted' };
-  }
-  return {
-    value: locks.allLocked ? 'Verriegelt' : 'Nicht verriegelt',
-    detail: locks.allClosed ? 'alles zu' : 'etwas ist offen',
-    tone: locks.allLocked && locks.allClosed ? 'ok' : 'warn',
-  };
 }
 
 /** Detail: Feld „Türen“. */
@@ -139,16 +128,6 @@ export function rearSeatText(rearSeat: RearSeatInfo | null): string | null {
     : `Rücksitz-Erinnerung: ${rearSeat.reason}`;
 }
 
-export function notificationsText(summary: NotificationSummary | null): StatusText {
-  if (!summary) {
-    return { value: 'Meldungen', detail: 'keine Daten', tone: 'muted' };
-  }
-  const value = summary.count === 1 ? '1 Meldung' : `${formatNumber(summary.count)} Meldungen`;
-  return summary.unreadCount === 0
-    ? { value, detail: summary.count === 0 ? 'keine' : 'alle gelesen', tone: 'muted' }
-    : { value, detail: `${summary.unreadCount} ungelesen`, tone: 'accent' };
-}
-
 export function notificationIcon(item: NotificationItem): IconName {
   switch (item.icon) {
     case 'charge':
@@ -182,4 +161,79 @@ const PARKING_LABELS: Record<string, string> = {
 
 export function parkingLabel(raw: string | null): string {
   return raw ? (PARKING_LABELS[raw] ?? raw) : 'Standort';
+}
+
+const MONTH_NAMES = [
+  'Januar',
+  'Februar',
+  'März',
+  'April',
+  'Mai',
+  'Juni',
+  'Juli',
+  'August',
+  'September',
+  'Oktober',
+  'November',
+  'Dezember',
+];
+
+/** Ein Abschnitt der Laufleistungs-Karte (Vertragsjahr oder -monat). */
+export interface MileageRow {
+  /** „Jahr“, „Dezember“ oder „15.01. – 14.02.“ */
+  readonly label: string;
+  readonly percent: number | null;
+  readonly warning: boolean;
+  /** „491 von 1.250 km“ */
+  readonly driven: string;
+  /** „noch 759 km“ oder „150 km zu viel“ */
+  readonly rest: string;
+  /** „gezählt ab 14.12.“, wenn der Kilometerstand zu Beginn fehlt (Wert dann zu niedrig). */
+  readonly note: string | null;
+}
+
+/** „01.12.“ aus „2026-12-01“ */
+function dayMonth(day: string): string {
+  return formatDate(day).slice(0, 6);
+}
+
+/** Monatsname, wenn der Zeitraum genau ein Kalendermonat ist, sonst „15.01. – 14.02.“ */
+function monthLabel(p: MileagePeriod): string {
+  const [y, m, d] = p.start.split('-').map(Number);
+  const lastDay = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const endsWithMonth = p.end === `${p.start.slice(0, 8)}${lastDay.toString().padStart(2, '0')}`;
+  return d === 1 && endsWithMonth ? MONTH_NAMES[m - 1] : `${dayMonth(p.start)} – ${dayMonth(p.end)}`;
+}
+
+export function mileageRow(kind: 'year' | 'month', period: MileagePeriod | null): MileageRow {
+  if (!period) {
+    return {
+      label: kind === 'year' ? 'Jahr' : 'Monat',
+      percent: null,
+      warning: false,
+      driven: 'Kilometerstand zu Beginn',
+      rest: 'nicht bekannt',
+      note: null,
+    };
+  }
+  const left = period.limitKm - period.drivenKm;
+  return {
+    label: kind === 'year' ? 'Jahr' : monthLabel(period),
+    percent: period.percent,
+    warning: period.warning,
+    driven: `${formatNumber(period.drivenKm)} von ${formatNumber(period.limitKm)} km`,
+    rest: left >= 0 ? `noch ${formatNumber(left)} km` : `${formatNumber(-left)} km zu viel`,
+    note: period.countedFrom !== period.start ? `gezählt ab ${dayMonth(period.countedFrom)}` : null,
+  };
+}
+
+/** Vertragsjahr, dann Vertragsmonat. */
+export function mileageRows(mileage: MileageInfo): MileageRow[] {
+  return [mileageRow('year', mileage.year), mileageRow('month', mileage.month)];
+}
+
+/** Laufendes Vertragsjahr („01.12.2026 – 30.11.2027“), vor dem Start das Kontingent („15.000 km pro Jahr“). */
+export function mileageSubtitle(mileage: MileageInfo): string {
+  const year = mileage.year;
+  return year ? `${formatDate(year.start)} – ${formatDate(year.end)}` : `${formatNumber(mileage.annualLimitKm)} km pro Jahr`;
 }

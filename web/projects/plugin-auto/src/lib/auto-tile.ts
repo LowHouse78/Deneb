@@ -2,31 +2,23 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import {
   Chip,
   Clock,
-  Icon,
-  IconName,
   PluginInfo,
   ProgressBar,
   TileHeader,
   TileMore,
-  Tone,
+  dayKey,
+  formatDate,
   formatDayTime,
-  formatNumber,
   formatTimeOrDay,
 } from '@deneb/core';
-import { chargingChip, climateText, lockText, notificationsText } from './labels';
+import { chargingChip, mileageRows, mileageSubtitle } from './labels';
+import { MileagePeriodView } from './mileage-period';
 import { AutoTileData } from './models';
 
-interface Fact {
-  readonly icon: IconName;
-  readonly value: string;
-  readonly detail: string;
-  readonly tone: Tone;
-}
-
-/** Kachel 2 × 2 auf dem Startbildschirm: Ladestand, Reichweite, sechs Statusfelder. */
+/** Kachel 2 × 2 auf dem Startbildschirm: Ladestand, Reichweite und Laufleistung (Vertragsjahr und -monat). */
 @Component({
   selector: 'dn-auto-tile',
-  imports: [Chip, Icon, ProgressBar, TileHeader, TileMore],
+  imports: [Chip, MileagePeriodView, ProgressBar, TileHeader, TileMore],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './auto-tile.html',
   styleUrl: './auto-tile.css',
@@ -53,42 +45,16 @@ export class AutoTile {
 
   protected readonly battery = computed(() => this.data()?.charging?.batteryLevel ?? null);
 
-  protected readonly facts = computed<Fact[]>(() => {
-    const d = this.data();
-    if (!d) {
-      return [];
-    }
-    const now = this.clock.now();
-    const lock = lockText(d.locks);
-    const climate = climateText(d.climate);
-    const notes = notificationsText(d.notifications);
-    return [
-      { icon: d.locks?.allLocked === false ? 'unlock' : 'lock', ...lock },
-      { icon: 'thermometer', ...climate },
-      this.warningFact(d),
-      d.parkedSince
-        ? { icon: 'pin', value: 'Geparkt', detail: `seit ${formatDayTime(d.parkedSince, now)}`, tone: 'accent' }
-        : { icon: 'pin', value: 'Standort', detail: 'keine Daten', tone: 'muted' },
-      d.odometerKm !== null
-        ? { icon: 'gauge', value: `${formatNumber(d.odometerKm)} km`, detail: 'Kilometerstand', tone: 'muted' }
-        : { icon: 'gauge', value: 'Kilometer', detail: 'keine Daten', tone: 'muted' },
-      { icon: 'bell', ...notes },
-    ];
-  });
-
-  private warningFact(d: AutoTileData): Fact {
-    const w = d.warnings;
-    if (!w) {
-      return { icon: 'warning', value: 'Hinweise', detail: 'keine Daten', tone: 'muted' };
-    }
-    if (w.count === 0) {
-      return { icon: 'warning', value: 'Keine Hinweise', detail: 'alles in Ordnung', tone: 'ok' };
+  /** Laufleistung; null = nicht konfiguriert (Abschnitt entfällt). */
+  protected readonly mileage = computed(() => {
+    const m = this.data()?.mileage;
+    if (!m) {
+      return null;
     }
     return {
-      icon: 'warning',
-      value: w.count === 1 ? '1 Hinweis' : `${w.count} Hinweise`,
-      detail: w.firstShortTitle ?? '',
-      tone: 'warn',
+      subtitle: mileageSubtitle(m),
+      startsOn: dayKey(this.clock.now()) < m.startDate ? formatDate(m.startDate) : null,
+      rows: mileageRows(m),
     };
-  }
+  });
 }

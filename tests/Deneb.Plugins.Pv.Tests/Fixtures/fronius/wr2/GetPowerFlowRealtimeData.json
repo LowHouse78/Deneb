@@ -1,0 +1,38 @@
+{
+  "Body": {
+    "Data": {
+      "Inverters": {
+        "1": {
+          "DT": 126,
+          "E_Day": 551.9000244140625,
+          "E_Total": 38772000,
+          "E_Year": 5043597.5,
+          "P": 884
+        }
+      },
+      "Site": {
+        "E_Day": 551.9000244140625,
+        "E_Total": 38772000,
+        "E_Year": 5043597.5,
+        "Meter_Location": "unknown",
+        "Mode": "produce-only",
+        "P_Akku": null,
+        "P_Grid": null,
+        "P_Load": null,
+        "P_PV": 884,
+        "rel_Autonomy": null,
+        "rel_SelfConsumption": null
+      },
+      "Version": "12"
+    }
+  },
+  "Head": {
+    "RequestArguments": {},
+    "Status": {
+      "Code": 0,
+      "Reason": "",
+      "UserMessage": ""
+    },
+    "Timestamp": "2026-12-17T09:58:45+01:00"
+  }
+}

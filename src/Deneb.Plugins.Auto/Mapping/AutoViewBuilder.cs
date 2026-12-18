@@ -6,25 +6,12 @@ namespace Deneb.Plugins.Auto.Mapping;
 /// <summary>Baut aus dem Stand der Endpunkte die Daten für Kachel und Detailansicht (reine Funktionen).</summary>
 internal static class AutoViewBuilder
 {
-    public static AutoTileData Tile(AutoSourceData s, DateTimeOffset fetchedAt)
-    {
-        var notifications = Notifications(s);
-        var warnings = Warnings(s);
-        var vehicle = Vehicle(s.VehicleStatus.Value);
-        return new AutoTileData(
-            fetchedAt,
-            s.VehicleReportedAt,
-            Charging(s, notifications),
-            Range(s),
-            vehicle is null ? null : LockSummary(vehicle),
-            Climate(s.Climate.Value),
-            warnings is null ? null : new WarningSummary(warnings.Count, warnings.FirstOrDefault()?.ShortTitle),
-            s.Location.Value?.VehicleLocation?.LocationAcquisitionDatetime,
-            Odometer(s),
-            NotificationSummary(notifications));
-    }
+    /// <param name="mileage">Laufleistung; braucht den Verlauf und wird deshalb vom Plugin berechnet.</param>
+    public static AutoTileData Tile(AutoSourceData s, DateTimeOffset fetchedAt, MileageInfo? mileage = null) =>
+        new(fetchedAt, s.VehicleReportedAt, Charging(s, Notifications(s)), Range(s), mileage);
 
-    public static AutoDetailData Detail(AutoSourceData s, DateTimeOffset fetchedAt)
+    /// <param name="mileage">Laufleistung; braucht den Verlauf und wird deshalb vom Plugin berechnet.</param>
+    public static AutoDetailData Detail(AutoSourceData s, DateTimeOffset fetchedAt, MileageInfo? mileage = null)
     {
         var notifications = Notifications(s);
         return new AutoDetailData(
@@ -37,6 +24,7 @@ internal static class AutoViewBuilder
             Vehicle(s.VehicleStatus.Value),
             Climate(s.Climate.Value),
             Odometer(s),
+            mileage,
             Warnings(s),
             NotificationSummary(notifications),
             notifications,
@@ -105,10 +93,6 @@ internal static class AutoViewBuilder
             new LightsInfo(lights.Count, [.. lights.Where(x => !Is(x.Value.Status, "off")).Select(x => x.Name)]),
             v.RearSeatReminder is { } r ? new RearSeatInfo(r.Warning ?? false, r.Reason) : null);
     }
-
-    internal static LockSummary LockSummary(VehicleInfo v) => new(
-        AllLocked: v.Doors.AllLocked,
-        AllClosed: v.Doors.AllClosed && v.Windows.Open.Count == 0 && v.HoodOpen != true);
 
     internal static IReadOnlyList<WarningItem>? Warnings(AutoSourceData s) =>
         s.Health.Value is { } h ? [.. (h.Warning ?? []).Select(AutoLabels.Warning)] : null;

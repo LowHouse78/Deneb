@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { Chip, Clock, DashboardStore, Icon, NightToggle, formatLongDate, formatTime, tileCells } from '@deneb/core';
 import { ConnectionStatus } from '../connection-status';
 import { PluginTile } from './plugin-tile';
@@ -8,7 +9,7 @@ const GRID_CELLS = 8;
 
 @Component({
   selector: 'dn-home',
-  imports: [Chip, Icon, NightToggle, PluginTile],
+  imports: [Chip, Icon, NightToggle, PluginTile, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './home.html',
   styleUrl: './home.css',

@@ -85,52 +85,31 @@
   background: var(--line);
 }
 
-.facts {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 36px 24px;
-}
-
-.fact {
+.mileage {
   display: flex;
+  flex-direction: column;
+  gap: 28px;
+  --mileage-percent-size: 72px;
+}
+
+/* Jahr | Monat nebeneinander, sonst passt die Kachel nicht in die Höhe */
+.periods {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 40px;
+}
+
+.mileage-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
   gap: 16px;
-  align-items: flex-start;
-  min-width: 0;
 }
 
-.fact dn-icon {
+.mileage-range,
+.mileage-wait {
+  font-size: 24px;
   color: var(--muted);
-}
-
-.fact.tone-ok dn-icon {
-  color: var(--ok);
-}
-
-.fact.tone-accent dn-icon {
-  color: var(--c1);
-}
-
-.fact.tone-charge dn-icon {
-  color: var(--c2);
-}
-
-.fact.tone-warn dn-icon,
-.fact.tone-warn .fact-value {
-  color: var(--warn);
-}
-
-.fact-value {
-  font-size: 28px;
-  font-weight: 600;
-}
-
-.fact-detail {
-  font-size: 22px;
-  color: var(--muted);
-  margin-top: 2px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .empty {

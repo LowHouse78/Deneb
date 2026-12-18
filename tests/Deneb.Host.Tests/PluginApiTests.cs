@@ -8,15 +8,14 @@ namespace Deneb.Host.Tests;
 public class PluginApiTests
 {
     [Fact]
-    public async Task Program_registers_auto_and_astro_in_tile_order()
+    public async Task Program_registers_auto_pv_and_astro_in_tile_order()
     {
         await using var host = TestHost.WithDefaultPlugins();
 
         var plugins = await host.Client.GetFromJsonAsync<JsonElement>("/api/plugins");
 
-        Assert.Equal(["auto", "astro"], plugins.EnumerateArray().Select(p => p.GetProperty("id").GetString()));
-        Assert.Equal("Large2x2", plugins[0].GetProperty("tileSize").GetString());
-        Assert.Equal("Wide2x1", plugins[1].GetProperty("tileSize").GetString());
+        Assert.Equal(["auto", "pv", "astro"], plugins.EnumerateArray().Select(p => p.GetProperty("id").GetString()));
+        Assert.Equal(["Large2x2", "Wide2x1", "Wide2x1"], plugins.EnumerateArray().Select(p => p.GetProperty("tileSize").GetString()));
     }
 
     [Fact]

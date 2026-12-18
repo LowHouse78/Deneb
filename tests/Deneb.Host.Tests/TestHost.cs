@@ -44,7 +44,8 @@ internal sealed class TestHost : IAsyncDisposable
 
     private static TestHost Create(Action<IServiceCollection>? configureServices)
     {
-        // Verlauf in einen temporären Ordner statt nach src/Deneb.Host/data.
+        // Verlauf in einen temporären Ordner statt nach src/Deneb.Host/data. Toyota und Fronius immer mit den
+        // Testdaten, auch wenn die Entwicklungs-Konfiguration das echte Fahrzeug und die echten Anlagen abfragt.
         var dataDir = Path.Combine(Path.GetTempPath(), "deneb-tests", Guid.NewGuid().ToString("N"));
         var root = new WebApplicationFactory<Program>();
         var factory = root.WithWebHostBuilder(b =>
@@ -52,6 +53,11 @@ internal sealed class TestHost : IAsyncDisposable
             b.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(new Dictionary<string, string?>
             {
                 ["Auto:DatabasePath"] = Path.Combine(dataDir, "auto.db"),
+                ["Pv:DatabasePath"] = Path.Combine(dataDir, "pv.db"),
+                ["Toyota:Mode"] = "Fake",
+                ["Toyota:FakeDataPath"] = "../../tests/Deneb.Plugins.Auto.Tests/Fixtures/toyota",
+                ["Fronius:Mode"] = "Fake",
+                ["Fronius:FakeDataPath"] = "../../tests/Deneb.Plugins.Pv.Tests/Fixtures/fronius",
             }));
             if (configureServices is not null)
             {

@@ -64,6 +64,44 @@ describe('AutoDetail', () => {
     ]);
   });
 
+  it('zeigt die Laufleistung im Vertragsjahr und im Monat', () => {
+    const { el } = render(sample);
+    const card = el.querySelector('dn-auto-mileage-card')!;
+
+    expect(el.querySelector('.row.bottom')!.classList).toContain('with-mileage');
+    expect(text(card.querySelector('header')!)).toBe('Laufleistung 01.12.2026 – 30.11.2027');
+    expect([...card.querySelectorAll('.period')].map((p) => text(p as HTMLElement))).toEqual([
+      'Jahr 3 % 491 von 15.000 km noch 14.509 km',
+      'Dezember 39 % 491 von 1.250 km noch 759 km',
+    ]);
+    expect(card.querySelectorAll('dn-progress-bar')[1].getAttribute('aria-valuenow')).toBe('39');
+    expect(card.querySelector('.fill.warn')).toBeNull();
+  });
+
+  it('färbt die Laufleistung ab der Warnschwelle rot', () => {
+    const month = { ...sample.mileage!.month!, drivenKm: 1000, percent: 80, warning: true };
+    const { el } = render({ ...sample, mileage: { ...sample.mileage!, month } });
+    const periods = el.querySelectorAll('dn-auto-mileage-card .period');
+
+    expect(periods[0].classList).not.toContain('warning');
+    expect(periods[1].classList).toContain('warning');
+    expect(periods[1].querySelector('.fill')!.classList).toContain('warn');
+    expect(text(periods[1] as HTMLElement)).toBe('Dezember 80 % 1.000 von 1.250 km noch 250 km');
+  });
+
+  it('zeigt vor dem Vertragsbeginn nur das Startdatum', () => {
+    const { el } = render({ ...sample, mileage: { ...sample.mileage!, startDate: '2027-01-01', year: null, month: null } });
+
+    expect(text(el.querySelector('dn-auto-mileage-card')!)).toBe('Laufleistung 15.000 km pro Jahr Beginnt am 01.01.2027');
+  });
+
+  it('lässt die Laufleistung ohne Konfiguration weg', () => {
+    const { el } = render({ ...sample, mileage: null });
+
+    expect(el.querySelector('dn-auto-mileage-card')).toBeNull();
+    expect(el.querySelector('.row.bottom')!.classList).not.toContain('with-mileage');
+  });
+
   it('weist auf nicht erreichbare Quellen hin und zeigt fehlende Abschnitte als leer', () => {
     const { el } = render({
       ...sample,

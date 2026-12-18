@@ -1,0 +1,17 @@
+{
+  "fetchedAt": "2026-12-17T09:10:54.411243+00:00",
+  "now": {
+    "measuredAt": "2026-12-17T09:10:54.4091407+00:00",
+    "pvW": 1259,
+    "loadW": 500,
+    "gridW": -6,
+    "batteryW": -703,
+    "batterySoc": 14.5,
+    "autarkyPercent": 100,
+    "selfConsumptionPercent": 100,
+    "complete": true
+  },
+  "energyTodayWh": 625,
+  "systemCount": 2,
+  "systemsReachable": 2
+}

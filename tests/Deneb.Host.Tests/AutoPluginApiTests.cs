@@ -26,8 +26,8 @@ public class AutoPluginApiTests
         Assert.Equal(69, tile.GetProperty("charging").GetProperty("batteryLevel").GetInt32());
         Assert.Equal("NotCharging", tile.GetProperty("charging").GetProperty("state").GetString());
         Assert.Equal(326, tile.GetProperty("range").GetProperty("withAcKm").GetInt32());
-        Assert.True(tile.GetProperty("locks").GetProperty("allLocked").GetBoolean());
-        Assert.Equal("Reifendruck", tile.GetProperty("warnings").GetProperty("firstShortTitle").GetString());
+        Assert.Equal(39, tile.GetProperty("mileage").GetProperty("month").GetProperty("percent").GetInt32());
+        Assert.Equal("2026-12-01", tile.GetProperty("mileage").GetProperty("startDate").GetString());
         Assert.Equal("2026-12-14T17:18:04+00:00", tile.GetProperty("vehicleReportedAt").GetString());
     }
 

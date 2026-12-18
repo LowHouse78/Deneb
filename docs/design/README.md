@@ -25,10 +25,14 @@ Beim Umsetzen in Angular-Komponenten:
 - Daten im `renderVals()`-Script sind Beispieldaten aus den echten API-Antworten (`samples/toyota/`).
   Anonymisiert (auch im Screenshot): VIN-Endung `…000000`, Standort `50,00000° N · 8,00000° O`,
   Händler „Autohaus Muster GmbH“. Die übrigen Werte (Ladestand, Reichweite, Meldungen …) sind echt.
+- Nicht im Mockup: Karte „Laufleistung“ im Autostatus (zwischen Fahrzeug und Verlauf, 350 px breit, Verlauf entsprechend
+  schmaler). Gleicher Kartenstil wie „Fahrzeug“, Balken wie `dn-progress-bar`, ab der Warnschwelle in `--warn`.
+- Abweichend vom Mockup: Der Einstellungen-Button zeigt ein Zahnrad mit 8 Zähnen (`dn-icon name="settings"`) statt des
+  Kreises mit Strahlen, der zu sehr nach Sonne aussah. Die Einstellungen-Ansicht selbst ist nicht im Mockup (CLAUDE.md 5.4).
 
 ## Regeln
 
-- Feste Fläche 1920 × 1200, die Seite scrollt nie – nur der Verlauf-Bereich (`.scroll`)
+- Feste Fläche 1920 × 1200, die Seite scrollt nie – nur der Verlauf-Bereich (`.scroll`); andere Bildschirme zeigen sie skaliert
 - Schrift ≥ 22 px, Touch-Flächen ≥ 88 px
 - Echte `<button>` / `<a>` für alles Antippbare, `aria-label` bei Icon-Buttons
 - Icons als Inline-Stroke-SVG (24er viewBox, stroke-width 1.8–2.2), keine Emojis

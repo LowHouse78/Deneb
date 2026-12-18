@@ -109,6 +109,21 @@
         }
       }
     },
+    "plugin-pv": {
+      "projectType": "library",
+      "root": "projects/plugin-pv",
+      "sourceRoot": "projects/plugin-pv/src",
+      "prefix": "dn",
+      "architect": {
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/plugin-pv/tsconfig.spec.json",
+            "buildTarget": "shell:build:development"
+          }
+        }
+      }
+    },
     "plugin-astro": {
       "projectType": "library",
       "root": "projects/plugin-astro",

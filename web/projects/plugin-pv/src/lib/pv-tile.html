@@ -1,0 +1,39 @@
+<dn-tile-header icon="sun" [title]="info().name">
+  {{ subtitle() }}@if (problem(); as problem) { · <span class="warn">{{ problem }}</span>}
+  @if (data()) {
+    <dn-chip [tone]="chip().tone">{{ chip().label }}</dn-chip>
+  }
+</dn-tile-header>
+
+@if (data()) {
+  <div class="body">
+    <div class="hero">
+      <div class="label">PV-Leistung</div>
+      <div class="value">
+        <span class="num">{{ pv().value }}</span>
+        <span class="unit">{{ pv().unit }}</span>
+      </div>
+    </div>
+    <div class="facts">
+      @for (fact of facts(); track fact.icon) {
+        <div class="fact" [class]="'tone-' + fact.tone">
+          <dn-icon [name]="fact.icon" [size]="34" [stroke]="1.8" />
+          <div class="fact-text">
+            <span class="fact-value">{{ fact.value }}</span>
+            <span class="fact-detail">{{ fact.detail }}</span>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+} @else {
+  <div class="empty">
+    @if (info().lastError) {
+      <span class="warn">Keine PV-Daten – {{ info().lastError }}</span>
+    } @else {
+      Warte auf die ersten Messwerte …
+    }
+  </div>
+}
+
+<dn-tile-more />

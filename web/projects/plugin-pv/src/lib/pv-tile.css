@@ -1,0 +1,115 @@
+:host {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.warn {
+  color: var(--warn);
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+}
+
+.label {
+  font-size: 24px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.value {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 4px;
+  white-space: nowrap;
+}
+
+.num {
+  font-family: var(--font-display);
+  font-size: 128px;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+}
+
+.unit {
+  font-family: var(--font-display);
+  font-size: 52px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.fact {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.fact dn-icon {
+  color: var(--muted);
+}
+
+.fact.tone-ok dn-icon {
+  color: var(--ok);
+}
+
+.fact.tone-accent dn-icon {
+  color: var(--c1);
+}
+
+.fact.tone-charge dn-icon {
+  color: var(--c2);
+}
+
+.fact.tone-warn dn-icon,
+.fact.tone-warn .fact-detail {
+  color: var(--warn);
+}
+
+.fact-text {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+}
+
+.fact-value {
+  font-size: 28px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.fact-detail {
+  font-size: 22px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.empty {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: var(--fs-body);
+  color: var(--muted);
+}

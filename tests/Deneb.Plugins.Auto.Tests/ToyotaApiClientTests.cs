@@ -13,17 +13,17 @@ public class ToyotaApiClientTests
         var o = new ToyotaApiOptions
         {
             BaseUrl = new Uri("https://api.example.test/base/"),
-            Headers = { ["Authorization"] = "Bearer test-token", ["x-api-key"] = "test-key" },
+            ApiKey = "test-key",
         };
         configure?.Invoke(o);
         return o;
     }
 
-    private static ToyotaApiClient Client(StubHttp http, ToyotaApiOptions? options = null) =>
-        new(http, new TestOptionsMonitor<ToyotaApiOptions>(options ?? Options()));
+    private static ToyotaApiClient Client(StubHttp http, ToyotaApiOptions? options = null, FakeToyotaSession? session = null) =>
+        new(http, new TestOptionsMonitor<ToyotaApiOptions>(options ?? Options()), session ?? new FakeToyotaSession());
 
     [Fact]
-    public async Task Sends_GET_to_base_url_plus_path_with_configured_headers()
+    public async Task Sends_GET_to_base_url_plus_path_with_session_headers()
     {
         var http = StubHttp.Json(Fixtures.Read(ToyotaEndpoint.Telemetry));
 
@@ -32,9 +32,52 @@ public class ToyotaApiClientTests
         var request = Assert.Single(http.Requests);
         Assert.Equal(HttpMethod.Get, request.Method);
         Assert.Equal("https://api.example.test/base/v3/telemetry", request.Uri.ToString());
-        Assert.Equal("Bearer test-token", request.Headers["Authorization"]);
+        Assert.Equal("Bearer token-1", request.Headers["Authorization"]);
         Assert.Equal("test-key", request.Headers["x-api-key"]);
+        Assert.Equal("uuid-1", request.Headers["x-guid"]);
+        Assert.Equal("VIN-TEST", request.Headers["vin"]);
+        Assert.Equal(ToyotaHeaders.ClientRef("2.26.1", "uuid-1"), request.Headers["x-client-ref"]);
+        Assert.Equal(("2.26.1", "Android", "14"), (request.Headers["x-appversion"], request.Headers["x-osname"], request.Headers["x-osversion"]));
+        Assert.Equal(("ONEAPP", "T", "EU"), (request.Headers["x-channel"], request.Headers["x-brand"], request.Headers["x-region"]));
         Assert.Equal(491, telemetry.Odometer!.Value);
+    }
+
+    [Fact]
+    public async Task Configured_headers_override_the_defaults()
+    {
+        var http = StubHttp.Json(Fixtures.Read(ToyotaEndpoint.Telemetry));
+
+        await Client(http, Options(o => o.Headers["x-appversion"] = "9.9.9")).GetTelemetryAsync(_ct);
+
+        Assert.Equal("9.9.9", Assert.Single(http.Requests).Headers["x-appversion"]);
+    }
+
+    [Fact]
+    public async Task Rejected_token_is_renewed_once()
+    {
+        var calls = 0;
+        var http = new StubHttp(_ => ++calls == 1
+            ? new HttpResponseMessage(HttpStatusCode.Unauthorized)
+            : new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(Fixtures.Read(ToyotaEndpoint.Telemetry)) });
+        var session = new FakeToyotaSession();
+
+        await Client(http, session: session).GetTelemetryAsync(_ct);
+
+        Assert.Equal(["Bearer token-1", "Bearer token-2"], http.Requests.Select(r => r.Headers["Authorization"]));
+        Assert.Equal("token-1", Assert.Single(session.Invalidated).AccessToken);
+    }
+
+    [Fact]
+    public async Task Failed_login_becomes_ToyotaApiException_without_request()
+    {
+        var http = StubHttp.Json("{}");
+        var session = new FakeToyotaSession { Error = new ToyotaSessionException("Anmeldung abgelehnt (HTTP 401)", statusCode: HttpStatusCode.Unauthorized) };
+
+        var ex = await Assert.ThrowsAsync<ToyotaApiException>(() => Client(http, session: session).GetLocationAsync(_ct));
+
+        Assert.Equal("Toyota-API Location: Anmeldung abgelehnt (HTTP 401)", ex.Message);
+        Assert.Equal(HttpStatusCode.Unauthorized, ex.StatusCode);
+        Assert.Empty(http.Requests);
     }
 
     [Theory]
@@ -65,6 +108,7 @@ public class ToyotaApiClientTests
         Assert.Equal(ToyotaEndpoint.Telemetry, ex.Endpoint);
         Assert.Equal(HttpStatusCode.Unauthorized, ex.StatusCode);
         Assert.Contains("401", ex.Message);
+        Assert.Equal(2, http.Requests.Count); // ein neuer Versuch mit erneuertem Token
     }
 
     [Fact]
@@ -79,29 +123,31 @@ public class ToyotaApiClientTests
     }
 
     [Fact]
-    public async Task Missing_base_url_fails_without_request()
+    public async Task Missing_base_url_or_path_fails_without_login_or_request()
     {
         var http = StubHttp.Json("{}");
+        var session = new FakeToyotaSession();
 
         var ex = await Assert.ThrowsAsync<ToyotaApiException>(() =>
-            Client(http, Options(o => o.BaseUrl = null)).GetTelemetryAsync(_ct));
+            Client(http, Options(o => o.BaseUrl = null), session).GetTelemetryAsync(_ct));
+        var ex2 = await Assert.ThrowsAsync<ToyotaApiException>(() =>
+            Client(http, Options(o => o.Paths.VehicleStatus = null), session).GetVehicleStatusAsync(_ct));
 
         Assert.Contains("Toyota:BaseUrl", ex.Message);
+        Assert.Contains("Toyota:Paths:VehicleStatus", ex2.Message);
         Assert.Empty(http.Requests);
+        Assert.Equal(0, session.Calls);
     }
 
     [Fact]
-    public async Task Vehicle_status_path_is_unknown_until_configured()
+    public async Task Vehicle_status_uses_the_path_of_the_app()
     {
         var http = StubHttp.Json(Fixtures.Read(ToyotaEndpoint.VehicleStatus));
 
-        var ex = await Assert.ThrowsAsync<ToyotaApiException>(() => Client(http).GetVehicleStatusAsync(_ct));
-        Assert.Contains("Toyota:Paths:VehicleStatus", ex.Message);
-        Assert.Empty(http.Requests);
+        var status = await Client(http).GetVehicleStatusAsync(_ct);
 
-        var status = await Client(http, Options(o => o.Paths.VehicleStatus = "/v1/test/vehicle-status")).GetVehicleStatusAsync(_ct);
         Assert.Equal("ok", status.OverallStatus);
-        Assert.EndsWith("/v1/test/vehicle-status", Assert.Single(http.Requests).Uri.ToString());
+        Assert.EndsWith("/v1/vehicle/status", Assert.Single(http.Requests).Uri.ToString());
     }
 
     [Theory]

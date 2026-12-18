@@ -4,6 +4,7 @@
     <Project Path="src/Deneb.Plugins.Abstractions/Deneb.Plugins.Abstractions.csproj" />
     <Project Path="src/Deneb.Plugins.Astro/Deneb.Plugins.Astro.csproj" />
     <Project Path="src/Deneb.Plugins.Auto/Deneb.Plugins.Auto.csproj" />
+    <Project Path="src/Deneb.Plugins.Pv/Deneb.Plugins.Pv.csproj" />
   </Folder>
   <Folder Name="/web/">
     <Project Path="web/Deneb.Web.esproj">
@@ -14,5 +15,6 @@
   <Folder Name="/tests/">
     <Project Path="tests/Deneb.Host.Tests/Deneb.Host.Tests.csproj" />
     <Project Path="tests/Deneb.Plugins.Auto.Tests/Deneb.Plugins.Auto.Tests.csproj" />
+    <Project Path="tests/Deneb.Plugins.Pv.Tests/Deneb.Plugins.Pv.Tests.csproj" />
   </Folder>
 </Solution>

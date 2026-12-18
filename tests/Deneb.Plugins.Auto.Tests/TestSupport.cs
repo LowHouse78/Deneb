@@ -60,12 +60,38 @@ internal sealed class StubHttp : HttpMessageHandler, IHttpClientFactory
         Requests.Add(new SentRequest(
             request.Method,
             request.RequestUri!,
-            request.Headers.ToDictionary(h => h.Key, h => string.Join(",", h.Value), StringComparer.OrdinalIgnoreCase)));
+            request.Headers.ToDictionary(h => h.Key, h => string.Join(",", h.Value), StringComparer.OrdinalIgnoreCase),
+            request.Content?.ReadAsStringAsync(cancellationToken).GetAwaiter().GetResult()));
         return Task.FromResult(_respond(request));
     }
 }
 
-internal sealed record SentRequest(HttpMethod Method, Uri Uri, Dictionary<string, string> Headers);
+internal sealed record SentRequest(HttpMethod Method, Uri Uri, Dictionary<string, string> Headers, string? Body = null);
+
+/// <summary>Sitzung ohne Anmeldung: feste Werte, zählt Abrufe und Invalidierungen.</summary>
+internal sealed class FakeToyotaSession : IToyotaSession
+{
+    public ToyotaSessionInfo Current { get; set; } = new("token-1", "uuid-1", "VIN-TEST");
+
+    public ToyotaSessionException? Error { get; set; }
+
+    public int Calls { get; private set; }
+
+    public List<ToyotaSessionInfo> Invalidated { get; } = [];
+
+    public Task<ToyotaSessionInfo> GetAsync(CancellationToken ct)
+    {
+        Calls++;
+        return Error is null ? Task.FromResult(Current) : Task.FromException<ToyotaSessionInfo>(Error);
+    }
+
+    /// <summary>Wie die echte Sitzung: Danach gibt es ein neues Token.</summary>
+    public void Invalidate(ToyotaSessionInfo session)
+    {
+        Invalidated.Add(session);
+        Current = Current with { AccessToken = "token-2" };
+    }
+}
 
 /// <summary>Liefert die Fixtures, lässt aber ausgewählte Endpunkte fehlschlagen.</summary>
 internal sealed class ControllableToyotaClient : IToyotaApiClient
@@ -123,6 +149,18 @@ internal sealed class InMemorySnapshotStore : History.ITelemetrySnapshotStore
 
     public Task<IReadOnlyList<History.TelemetrySnapshot>> GetSinceAsync(DateTimeOffset since, CancellationToken ct) =>
         Task.FromResult<IReadOnlyList<History.TelemetrySnapshot>>([.. Items.Where(i => i.VehicleTimestamp >= since).OrderBy(i => i.VehicleTimestamp)]);
+
+    public bool ThrowOnFind { get; set; }
+
+    public Task<History.TelemetrySnapshot?> FindOdometerAsync(DateTimeOffset at, CancellationToken ct)
+    {
+        if (ThrowOnFind)
+        {
+            throw new IOException("Datei gesperrt");
+        }
+        var withKm = Items.Where(i => i.OdometerKm is not null).OrderBy(i => i.VehicleTimestamp).ToList();
+        return Task.FromResult(withKm.LastOrDefault(i => i.VehicleTimestamp < at) ?? withKm.FirstOrDefault(i => i.VehicleTimestamp >= at));
+    }
 }
 
 internal sealed class ManualTimeProvider(DateTimeOffset now) : TimeProvider

@@ -92,6 +92,24 @@ export function dayKey(value: DateInput): string {
   return partsFmt.format(toDate(value));
 }
 
+/** Abrufintervall: „15 s“, „15 min“, „1 h 30 min“, „1 Tag“ */
+export function formatInterval(seconds: number): string {
+  if (seconds < 60) {
+    return `${seconds} s`;
+  }
+  if (seconds >= 86_400 && seconds % 86_400 === 0) {
+    const days = seconds / 86_400;
+    return days === 1 ? '1 Tag' : `${days} Tage`;
+  }
+  const minutes = Math.round(seconds / 60);
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  if (h === 0) {
+    return `${m} min`;
+  }
+  return m === 0 ? `${h} h` : `${h} h ${m} min`;
+}
+
 const numberFmt = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 });
 
 /** „12.345“ */

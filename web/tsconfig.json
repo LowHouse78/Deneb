@@ -12,6 +12,9 @@
       ],
       "@deneb/plugin-astro": [
         "./projects/plugin-astro/src/public-api.ts"
+      ],
+      "@deneb/plugin-pv": [
+        "./projects/plugin-pv/src/public-api.ts"
       ]
     },
     "strict": true,
@@ -58,6 +61,12 @@
     },
     {
       "path": "./projects/plugin-astro/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/plugin-pv/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/plugin-pv/tsconfig.spec.json"
     }
   ]
 }

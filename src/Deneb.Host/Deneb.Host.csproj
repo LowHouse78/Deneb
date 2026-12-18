@@ -9,6 +9,7 @@
     <ProjectReference Include="..\Deneb.Plugins.Abstractions\Deneb.Plugins.Abstractions.csproj" />
     <ProjectReference Include="..\Deneb.Plugins.Auto\Deneb.Plugins.Auto.csproj" />
     <ProjectReference Include="..\Deneb.Plugins.Astro\Deneb.Plugins.Astro.csproj" />
+    <ProjectReference Include="..\Deneb.Plugins.Pv\Deneb.Plugins.Pv.csproj" />
   </ItemGroup>
 
   <ItemGroup>

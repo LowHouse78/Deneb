@@ -14,7 +14,8 @@ namespace Deneb.Plugins.Auto;
 /// <remarks>
 /// Ein Refresh ruft alle Toyota-Endpunkte parallel ab. Fällt einer aus, bleibt sein letzter Stand erhalten
 /// und der Fehler steht in <see cref="AutoDetailData.Sources"/>; nur wenn alle ausfallen, schlägt der Refresh fehl.
-/// Danach werden Kachel- und Detaildaten neu berechnet und – bei neuer Fahrzeugmeldung – ein Verlaufseintrag geschrieben.
+/// Danach wird – bei neuer Fahrzeugmeldung – ein Verlaufseintrag geschrieben, die Laufleistung im Vertragsjahr und
+/// -monat aus dem Verlauf bestimmt und Kachel- und Detaildaten neu berechnet.
 /// </remarks>
 public sealed partial class AutoPlugin(
     IToyotaApiClient client,
@@ -79,14 +80,15 @@ public sealed partial class AutoPlugin(
             previous.Notifications.Apply(notifications.Result, now));
         _sources = next;
 
-        if (next.LastSuccess is { } fetchedAt)
-        {
-            _views = new Views(AutoViewBuilder.Tile(next, fetchedAt), AutoViewBuilder.Detail(next, fetchedAt));
-        }
-
         if (electric.Result.Succeeded || telemetry.Result.Succeeded)
         {
             await RecordHistoryAsync(next, now, ct);
+        }
+
+        if (next.LastSuccess is { } fetchedAt)
+        {
+            var mileage = await MileageAsync(next, now, ct);
+            _views = new Views(AutoViewBuilder.Tile(next, fetchedAt, mileage), AutoViewBuilder.Detail(next, fetchedAt, mileage));
         }
 
         var failed = next.Sources.Where(s => s.LastError is not null).ToList();
@@ -140,6 +142,61 @@ public sealed partial class AutoPlugin(
         }
     }
 
+    /// <summary>Laufleistung im aktuellen Vertragsjahr und -monat; <c>null</c>, wenn kein Starttag konfiguriert ist.</summary>
+    private async Task<MileageInfo?> MileageAsync(AutoSourceData s, DateTimeOffset now, CancellationToken ct)
+    {
+        var o = options.Value.Mileage;
+        if (o.StartDate is not { } start)
+        {
+            return null;
+        }
+        var today = BerlinTime.Date(now);
+        var year = MileageBuilder.ContractYear(start, today);
+        var month = MileageBuilder.ContractMonth(start, today);
+        if (s.Telemetry.Value?.Odometer?.Value is not { } odometer || year is not { } y || month is not { } m)
+        {
+            return new MileageInfo(start, o.AnnualLimitKm, o.WarnAtPercent, null, null);
+        }
+
+        var yearStart = await OdometerAtAsync(y.Start, o, ct);
+        var monthStart = m.Start == y.Start ? yearStart : await OdometerAtAsync(m.Start, o, ct);
+        return new MileageInfo(
+            start,
+            o.AnnualLimitKm,
+            o.WarnAtPercent,
+            yearStart is null ? null : MileageBuilder.Period(y, o.AnnualLimitKm, o.WarnAtPercent, odometer, yearStart),
+            monthStart is null
+                ? null
+                : MileageBuilder.Period(m, MileageBuilder.MonthLimitKm(o.AnnualLimitKm), o.WarnAtPercent, odometer, monthStart));
+    }
+
+    /// <summary>
+    /// Kilometerstand zu Beginn von <paramref name="day"/>: am Starttag der konfigurierte Wert, sonst die letzte
+    /// Fahrzeugmeldung vor Mitternacht aus dem Verlauf (ersatzweise die erste danach).
+    /// </summary>
+    private async Task<OdometerReference?> OdometerAtAsync(DateOnly day, MileageOptions o, CancellationToken ct)
+    {
+        if (day == o.StartDate && o.StartOdometerKm is { } configured)
+        {
+            return new OdometerReference(day, configured);
+        }
+        try
+        {
+            if (await history.FindOdometerAsync(BerlinTime.StartOf(day), ct) is not { OdometerKm: { } km } snapshot)
+            {
+                return null;
+            }
+            var reported = BerlinTime.Date(snapshot.VehicleTimestamp);
+            return new OdometerReference(reported > day ? reported : day, km);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
+        {
+            // Wie beim Schreiben: Ohne Verlauf fehlt nur die Laufleistung, der Rest wird angezeigt.
+            LogMileageFailed(ex);
+            return null;
+        }
+    }
+
     [LoggerMessage(Level = LogLevel.Warning, Message = "Toyota-Endpunkt {Endpoint} fehlgeschlagen: {Error}")]
     private partial void LogFetchFailed(ToyotaEndpoint endpoint, string error);
 
@@ -148,4 +205,7 @@ public sealed partial class AutoPlugin(
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Verlaufseintrag konnte nicht gespeichert werden")]
     private partial void LogHistoryFailed(Exception ex);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Kilometerstand für die Laufleistung konnte nicht aus dem Verlauf gelesen werden")]
+    private partial void LogMileageFailed(Exception ex);
 }

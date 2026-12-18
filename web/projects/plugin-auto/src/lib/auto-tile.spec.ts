@@ -25,23 +25,39 @@ describe('AutoTile', () => {
     expect(text(el.querySelector('.num.big')!)).toBe('69');
     expect(text(el.querySelector('.num.mid')!)).toBe('326');
     expect(all).toContain('ohne: 351 km');
-    expect([...el.querySelectorAll('.fact')].map((f) => text(f as HTMLElement))).toEqual([
-      'Verriegelt alles zu',
-      'Klima aus gestoppt',
-      '1 Hinweis Reifendruck',
-      'Geparkt seit gestern 18:08',
-      '491 km Kilometerstand',
-      '13 Meldungen alle gelesen',
-    ]);
     expect(el.querySelector('dn-progress-bar')?.getAttribute('aria-valuenow')).toBe('69');
   });
 
-  it('hebt Warnungen hervor', () => {
-    const el = render({ ...sample, locks: { allLocked: false, allClosed: true } });
+  it('zeigt statt der Statusfelder die Laufleistung', () => {
+    const el = render(sample);
 
-    const lock = el.querySelectorAll('.fact')[0];
-    expect(lock.classList).toContain('tone-warn');
-    expect(text(lock as HTMLElement)).toBe('Nicht verriegelt alles zu');
+    expect(el.querySelector('.fact')).toBeNull();
+    expect(text(el.querySelector('.mileage-head')!)).toBe('Laufleistung 01.12.2026 – 30.11.2027');
+    expect([...el.querySelectorAll('dn-auto-mileage-period')].map((p) => text(p as HTMLElement))).toEqual([
+      'Jahr 3 % 491 von 15.000 km noch 14.509 km',
+      'Dezember 39 % 491 von 1.250 km noch 759 km',
+    ]);
+  });
+
+  it('färbt die Laufleistung ab der Warnschwelle rot', () => {
+    const month = { ...sample.mileage!.month!, drivenKm: 1400, percent: 112, warning: true };
+    const el = render({ ...sample, mileage: { ...sample.mileage!, month } });
+    const periods = el.querySelectorAll('dn-auto-mileage-period');
+
+    expect(periods[0].classList).not.toContain('warning');
+    expect(periods[1].classList).toContain('warning');
+    expect(periods[1].querySelector('.fill')!.classList).toContain('warn');
+    expect(text(periods[1] as HTMLElement)).toBe('Dezember 112 % 1.400 von 1.250 km 150 km zu viel');
+  });
+
+  it('zeigt vor dem Vertragsbeginn nur das Startdatum und ohne Konfiguration nichts', () => {
+    const before = render({ ...sample, mileage: { ...sample.mileage!, startDate: '2027-01-01', year: null, month: null } });
+    expect(text(before.querySelector('.mileage')!)).toBe('Laufleistung 15.000 km pro Jahr Beginnt am 01.01.2027');
+
+    TestBed.resetTestingModule();
+    const without = render({ ...sample, mileage: null });
+    expect(without.querySelector('.mileage')).toBeNull();
+    expect(without.querySelector('.rule')).toBeNull();
   });
 
   it('zeigt einen Hinweis, solange keine Daten da sind', () => {

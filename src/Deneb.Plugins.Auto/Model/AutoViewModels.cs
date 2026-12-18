@@ -8,24 +8,20 @@ namespace Deneb.Plugins.Auto.Model;
 // Formatierung (Datum in Europe/Berlin, „gestern 18:18“, Zahlen, Beschriftungen fester Zustände) macht Angular.
 // Ein Abschnitt ist null, solange sein Endpunkt noch nie erfolgreich abgerufen wurde.
 
-/// <summary>Kachel auf dem Startbildschirm (2×2).</summary>
+/// <summary>Kachel auf dem Startbildschirm (2×2): Ladestand, Reichweite und Laufleistung.</summary>
 /// <param name="FetchedAt">Zeitpunkt des Abrufs („Abgerufen HH:MM“).</param>
 /// <param name="VehicleReportedAt">Letzte Meldung des Fahrzeugs („Fahrzeug: gestern 18:18“).</param>
-/// <param name="OdometerKm">Kilometerstand.</param>
+/// <param name="Mileage">Wie in der Detailansicht; <c>null</c>, wenn <c>Auto:Mileage:StartDate</c> fehlt.</param>
 public sealed record AutoTileData(
     DateTimeOffset FetchedAt,
     DateTimeOffset? VehicleReportedAt,
     ChargingInfo? Charging,
     RangeInfo? Range,
-    LockSummary? Locks,
-    ClimateInfo? Climate,
-    WarningSummary? Warnings,
-    DateTimeOffset? ParkedSince,
-    int? OdometerKm,
-    NotificationSummary? Notifications);
+    MileageInfo? Mileage);
 
 /// <summary>Detailansicht Autostatus.</summary>
 /// <param name="VinSuffix">Letzte 6 Zeichen der VIN für den Header („VIN …123456“).</param>
+/// <param name="Mileage">Laufleistung im Vertragsjahr und -monat; <c>null</c>, wenn <c>Auto:Mileage:StartDate</c> fehlt.</param>
 /// <param name="Notifications">Neueste zuerst; Gruppierung nach Tag macht die UI (Europe/Berlin).</param>
 /// <param name="Sources">Abrufstatus je Endpunkt – zeigt, welche Teile veraltet sind oder fehlen.</param>
 public sealed record AutoDetailData(
@@ -38,6 +34,7 @@ public sealed record AutoDetailData(
     VehicleInfo? Vehicle,
     ClimateInfo? Climate,
     int? OdometerKm,
+    MileageInfo? Mileage,
     IReadOnlyList<WarningItem>? Warnings,
     NotificationSummary? NotificationSummary,
     IReadOnlyList<NotificationItem>? Notifications,
@@ -63,20 +60,39 @@ public sealed record ChargingInfo(int? BatteryLevel, ChargingState State, string
 /// <summary>Reichweiten in km, gerundet.</summary>
 public sealed record RangeInfo(int? WithAcKm, int? WithoutAcKm);
 
-/// <summary>Zusammenfassung für die Kachel („Verriegelt · alles zu“).</summary>
-/// <param name="AllLocked">Alle Türen inkl. Heckklappe verriegelt.</param>
-/// <param name="AllClosed">Alle Türen, Fenster und die Motorhaube geschlossen.</param>
-public sealed record LockSummary(bool AllLocked, bool AllClosed);
-
 /// <param name="IsOn">Alles außer "stopped" gilt als an.</param>
 public sealed record ClimateInfo(bool IsOn, string? RawStatus);
-
-/// <param name="FirstShortTitle">Kurztitel der ersten Warnung für die Kachel, z. B. „Reifendruck“.</param>
-public sealed record WarningSummary(int Count, string? FirstShortTitle);
 
 /// <param name="Count">Anzahl aller Benachrichtigungen.</param>
 /// <param name="UnreadCount">Davon ungelesen (0 → „alle gelesen“).</param>
 public sealed record NotificationSummary(int Count, int UnreadCount);
+
+/// <summary>Laufleistung gegenüber dem erlaubten Kontingent (Konfiguration <c>Auto:Mileage</c>).</summary>
+/// <param name="StartDate">Beginn des ersten Vertragsjahres.</param>
+/// <param name="AnnualLimitKm">Erlaubte km je Vertragsjahr.</param>
+/// <param name="WarnAtPercent">Ab diesem Anteil gilt ein Zeitraum als knapp (<see cref="MileagePeriod.Warning"/>).</param>
+/// <param name="Year">Laufendes Vertragsjahr; <c>null</c> vor dem Starttag oder solange ein Kilometerstand fehlt.</param>
+/// <param name="Month">Laufender Vertragsmonat (ein Zwölftel des Jahreskontingents); <c>null</c> wie <paramref name="Year"/>.</param>
+public sealed record MileageInfo(DateOnly StartDate, int AnnualLimitKm, int WarnAtPercent, MileagePeriod? Year, MileagePeriod? Month);
+
+/// <summary>Ein Vertragsjahr oder -monat (Kalendertage in Europe/Berlin).</summary>
+/// <param name="End">Letzter Tag des Zeitraums (einschließlich).</param>
+/// <param name="LimitKm">Erlaubte km im Zeitraum.</param>
+/// <param name="DrivenKm">Gefahrene km seit <paramref name="CountedFrom"/>.</param>
+/// <param name="Percent"><paramref name="DrivenKm"/> / <paramref name="LimitKm"/> in %, abgerundet; kann über 100 liegen.</param>
+/// <param name="Warning"><paramref name="Percent"/> hat <see cref="MileageInfo.WarnAtPercent"/> erreicht → Balken rot.</param>
+/// <param name="CountedFrom">
+/// Ab wann gezählt wird: <paramref name="Start"/>, wenn der Kilometerstand zu Beginn bekannt ist (Konfiguration oder
+/// letzte Meldung vor Mitternacht); sonst der Tag der ersten Meldung danach – der Wert ist dann zu niedrig.
+/// </param>
+public sealed record MileagePeriod(
+    DateOnly Start,
+    DateOnly End,
+    int LimitKm,
+    int DrivenKm,
+    int Percent,
+    bool Warning,
+    DateOnly CountedFrom);
 
 /// <param name="Since">Seit wann das Fahrzeug dort steht („seit gestern, 18:08“).</param>
 /// <param name="RawLabel">z. B. "Last Parked".</param>
@@ -121,7 +137,7 @@ public sealed record RearSeatInfo(bool Warning, string? Reason);
 
 /// <param name="Code">API-Code, z. B. "TIRW".</param>
 /// <param name="Title">Deutscher Titel („Reifendruck-Warnsystem“); bei unbekanntem Code die API-Beschreibung.</param>
-/// <param name="ShortTitle">Kurzform für die Kachel („Reifendruck“).</param>
+/// <param name="ShortTitle">Kurzform („Reifendruck“).</param>
 /// <param name="Category">Deutsch, z. B. „Wartung“; bei unbekanntem Wert der API-Wert.</param>
 /// <param name="Since">Seit wann die Warnung besteht.</param>
 public sealed record WarningItem(

@@ -1,0 +1,130 @@
+{
+  "fetchedAt": "2026-12-17T09:10:54.411243+00:00",
+  "now": {
+    "measuredAt": "2026-12-17T09:10:54.4091407+00:00",
+    "pvW": 1259,
+    "loadW": 500,
+    "gridW": -6,
+    "batteryW": -703,
+    "batterySoc": 14.5,
+    "autarkyPercent": 100,
+    "selfConsumptionPercent": 100,
+    "complete": true
+  },
+  "energy": {
+    "todayWh": 625,
+    "yearWh": 9475203,
+    "totalWh": 73534795
+  },
+  "battery": {
+    "systemId": "hybrid",
+    "soc": 14.5,
+    "powerW": -703,
+    "mode": "Normalbetrieb",
+    "rawMode": "normal",
+    "capacityWh": 9800,
+    "cellTemperatureC": 18.7,
+    "model": "LG-Chem Resu H"
+  },
+  "systems": [
+    {
+      "id": "hybrid",
+      "name": "Hybrid",
+      "reachable": true,
+      "measuredAt": "2026-12-17T09:10:54.3930496+00:00",
+      "mode": "bidirectional",
+      "hasMeter": true,
+      "hasBattery": true,
+      "pvW": 375,
+      "acPowerW": -378,
+      "energyTodayWh": 74,
+      "energyTotalWh": 34762795,
+      "inverters": [
+        {
+          "key": "1",
+          "powerW": -378,
+          "peakPowerW": 9920,
+          "state": "Running",
+          "statusCode": 7,
+          "errorCode": 0
+        }
+      ]
+    },
+    {
+      "id": "wr2",
+      "name": "Wechselrichter 2",
+      "reachable": true,
+      "measuredAt": "2026-12-17T09:10:54.4091407+00:00",
+      "mode": "produce-only",
+      "hasMeter": false,
+      "hasBattery": false,
+      "pvW": 884,
+      "acPowerW": 884,
+      "energyTodayWh": 552,
+      "energyTotalWh": 38772000,
+      "inverters": [
+        {
+          "key": "1",
+          "powerW": 884,
+          "peakPowerW": 4960,
+          "state": "Running",
+          "statusCode": 7,
+          "errorCode": 0
+        }
+      ]
+    }
+  ],
+  "today": {
+    "day": "2026-12-17T00:00:00+01:00",
+    "bucketMinutes": 5,
+    "recordedFrom": "2026-12-17T09:10:00+00:00",
+    "pvWh": 19,
+    "loadWh": 8,
+    "importWh": 0,
+    "exportWh": 0,
+    "autarkyPercent": 100,
+    "selfConsumptionPercent": 100,
+    "points": [
+      {
+        "at": "2026-12-17T09:10:00+00:00",
+        "pvW": 1259,
+        "loadW": 500,
+        "gridW": -6,
+        "batteryW": -703,
+        "soc": 14.5
+      }
+    ]
+  },
+  "sources": [
+    {
+      "systemId": "hybrid",
+      "endpoint": "PowerFlow",
+      "lastSuccess": "2026-12-17T09:10:54.3930496+00:00",
+      "lastError": null
+    },
+    {
+      "systemId": "hybrid",
+      "endpoint": "InverterInfo",
+      "lastSuccess": "2026-12-17T09:10:54.4103073+00:00",
+      "lastError": null
+    },
+    {
+      "systemId": "hybrid",
+      "endpoint": "Storage",
+      "lastSuccess": "2026-12-17T09:10:54.4103073+00:00",
+      "lastError": null
+    },
+    {
+      "systemId": "wr2",
+      "endpoint": "PowerFlow",
+      "lastSuccess": "2026-12-17T09:10:54.4091407+00:00",
+      "lastError": null
+    },
+    {
+      "systemId": "wr2",
+      "endpoint": "InverterInfo",
+      "lastSuccess": "2026-12-17T09:10:54.411243+00:00",
+      "lastError": null
+    }
+  ]
+}

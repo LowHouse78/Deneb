@@ -5,6 +5,7 @@ import {
   formatDate,
   formatDayHeading,
   formatDayTime,
+  formatInterval,
   formatLongDate,
   formatTime,
   formatTimeOrDay,
@@ -42,6 +43,14 @@ describe('format (Europe/Berlin)', () => {
     expect(formatLongDate(now)).toBe('Dienstag, 15. Dezember');
     expect(formatDayHeading('2026-12-13T13:51:54Z', now)).toBe('Sonntag, 13.12.');
     expect(formatDate('2026-12-07')).toBe('07.12.2026');
+  });
+
+  it('formatiert Abrufintervalle', () => {
+    expect(formatInterval(15)).toBe('15 s');
+    expect(formatInterval(900)).toBe('15 min');
+    expect(formatInterval(3600)).toBe('1 h');
+    expect(formatInterval(5400)).toBe('1 h 30 min');
+    expect(formatInterval(86_400)).toBe('1 Tag');
   });
 
   it('formatiert Koordinaten mit Himmelsrichtung', () => {

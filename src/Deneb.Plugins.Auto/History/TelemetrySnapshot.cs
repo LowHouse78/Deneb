@@ -22,4 +22,10 @@ public interface ITelemetrySnapshotStore
 
     /// <summary>Einträge ab <paramref name="since"/> (Fahrzeugzeit), aufsteigend sortiert.</summary>
     Task<IReadOnlyList<TelemetrySnapshot>> GetSinceAsync(DateTimeOffset since, CancellationToken ct);
+
+    /// <summary>
+    /// Eintrag mit Kilometerstand für den Zeitpunkt <paramref name="at"/>: die letzte Fahrzeugmeldung davor
+    /// (das Fahrzeug stand seitdem); gibt es keine, die erste danach. <c>null</c>, wenn es keine gibt.
+    /// </summary>
+    Task<TelemetrySnapshot?> FindOdometerAsync(DateTimeOffset at, CancellationToken ct);
 }

@@ -31,19 +31,9 @@ export interface RangeInfo {
   readonly withoutAcKm: number | null;
 }
 
-export interface LockSummary {
-  readonly allLocked: boolean;
-  readonly allClosed: boolean;
-}
-
 export interface ClimateInfo {
   readonly isOn: boolean;
   readonly rawStatus: string | null;
-}
-
-export interface WarningSummary {
-  readonly count: number;
-  readonly firstShortTitle: string | null;
 }
 
 export interface NotificationSummary {
@@ -56,12 +46,8 @@ export interface AutoTileData {
   readonly vehicleReportedAt: string | null;
   readonly charging: ChargingInfo | null;
   readonly range: RangeInfo | null;
-  readonly locks: LockSummary | null;
-  readonly climate: ClimateInfo | null;
-  readonly warnings: WarningSummary | null;
-  readonly parkedSince: string | null;
-  readonly odometerKm: number | null;
-  readonly notifications: NotificationSummary | null;
+  /** Wie in der Detailansicht; null = nicht konfiguriert. */
+  readonly mileage: MileageInfo | null;
 }
 
 export interface ParkingLocation {
@@ -125,6 +111,30 @@ export interface ServiceItem {
   readonly mileageKm: number | null;
 }
 
+/** Vertragsjahr oder -monat; Tage ohne Uhrzeit („2026-12-01“), `end` einschließlich. */
+export interface MileagePeriod {
+  readonly start: string;
+  readonly end: string;
+  readonly limitKm: number;
+  readonly drivenKm: number;
+  /** drivenKm / limitKm in %, abgerundet; kann über 100 liegen. */
+  readonly percent: number;
+  /** percent ≥ warnAtPercent → Balken rot. */
+  readonly warning: boolean;
+  /** = start, wenn der Kilometerstand zu Beginn bekannt ist; sonst später (Wert dann zu niedrig). */
+  readonly countedFrom: string;
+}
+
+/** Laufleistung gegenüber dem Kontingent (Konfiguration Auto:Mileage). */
+export interface MileageInfo {
+  readonly startDate: string;
+  readonly annualLimitKm: number;
+  readonly warnAtPercent: number;
+  /** null vor dem Starttag oder ohne Kilometerstand. */
+  readonly year: MileagePeriod | null;
+  readonly month: MileagePeriod | null;
+}
+
 export interface SourceStatus {
   readonly endpoint: string;
   readonly lastSuccess: string | null;
@@ -141,6 +151,8 @@ export interface AutoDetailData {
   readonly vehicle: VehicleInfo | null;
   readonly climate: ClimateInfo | null;
   readonly odometerKm: number | null;
+  /** null = nicht konfiguriert (Karte entfällt). */
+  readonly mileage: MileageInfo | null;
   readonly warnings: readonly WarningItem[] | null;
   readonly notificationSummary: NotificationSummary | null;
   readonly notifications: readonly NotificationItem[] | null;

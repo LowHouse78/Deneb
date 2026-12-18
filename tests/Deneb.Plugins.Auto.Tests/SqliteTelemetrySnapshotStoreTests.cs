@@ -90,4 +90,42 @@ public sealed class SqliteTelemetrySnapshotStoreTests : IDisposable
 
         Assert.Contains("Schema-Version 2", ex.Message);
     }
+
+    [Fact]
+    public async Task Odometer_lookup_takes_the_last_report_before_the_time()
+    {
+        var store = Store();
+        await store.AddAsync(Kilometers(T.AddDays(-2), 400), _ct);
+        await store.AddAsync(Kilometers(T.AddDays(-1), 450), _ct);
+        await store.AddAsync(new TelemetrySnapshot(T.AddHours(-1), T, 70, null, null, null, null), _ct);
+        await store.AddAsync(Kilometers(T, 491), _ct);
+
+        var found = await store.FindOdometerAsync(T, _ct);
+
+        Assert.Equal((T.AddDays(-1), 450.0), (found!.VehicleTimestamp, found.OdometerKm!.Value));
+    }
+
+    [Fact]
+    public async Task Odometer_lookup_falls_back_to_the_first_report_at_or_after_the_time()
+    {
+        var store = Store();
+        await store.AddAsync(Kilometers(T.AddDays(1), 520), _ct);
+        await store.AddAsync(Kilometers(T, 491), _ct);
+
+        var found = await store.FindOdometerAsync(T, _ct);
+
+        Assert.Equal((T, 491.0), (found!.VehicleTimestamp, found.OdometerKm!.Value));
+    }
+
+    [Fact]
+    public async Task Odometer_lookup_without_kilometers_finds_nothing()
+    {
+        var store = Store();
+        await store.AddAsync(new TelemetrySnapshot(T, T, 70, null, null, null, null), _ct);
+
+        Assert.Null(await store.FindOdometerAsync(T.AddDays(1), _ct));
+    }
+
+    private static TelemetrySnapshot Kilometers(DateTimeOffset vehicleTime, double km) =>
+        new(vehicleTime, vehicleTime, 69, 326.1, 350.6, km, "none");
 }

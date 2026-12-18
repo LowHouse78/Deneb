@@ -1,0 +1,69 @@
+<header>
+  <div class="left">
+    <a class="back" routerLink="/">
+      <dn-icon name="chevron-left" [size]="30" [stroke]="2.2" />
+      Übersicht
+    </a>
+    <div>
+      <h1>Einstellungen</h1>
+      <div class="sub">Jedes Plugin hat seine eigene Konfiguration</div>
+    </div>
+  </div>
+  <dn-night-toggle />
+</header>
+
+@switch (store.loadState()) {
+  @case ('loading') {
+    <div class="notice">Verbinde mit dem Dienst …</div>
+  }
+  @case ('error') {
+    <div class="notice warn">Dienst nicht erreichbar – neuer Versuch läuft</div>
+  }
+  @default {
+    <div class="body">
+      <nav class="card plugins" aria-label="Plugins">
+        @for (entry of entries(); track entry.info.id) {
+          <a
+            [routerLink]="['/settings', entry.info.id]"
+            [replaceUrl]="true"
+            [attr.aria-current]="entry.info.id === selectedId() ? 'page' : null"
+          >
+            <span class="icon-box"><dn-icon [name]="entry.icon" [size]="32" [stroke]="1.9" /></span>
+            <span class="name">{{ entry.info.name }}</span>
+            <dn-icon name="chevron-right" [size]="28" [stroke]="2.2" />
+          </a>
+        }
+      </nav>
+
+      <section class="card panel">
+        @if (selected(); as entry) {
+          <div class="panel-head">
+            <span class="icon-box"><dn-icon [name]="entry.icon" [size]="36" [stroke]="1.9" /></span>
+            <h2>{{ entry.info.name }}</h2>
+          </div>
+
+          <div class="scroll content">
+            <h3>Allgemein</h3>
+            <dl class="general">
+              @for (item of general(); track item.label) {
+                <div class="field" [class.warn]="item.warn">
+                  <dt>{{ item.label }}</dt>
+                  <dd>{{ item.value }}</dd>
+                </div>
+              }
+            </dl>
+
+            <h3>Plugin-Einstellungen</h3>
+            @if (entry.settings; as settings) {
+              <ng-container *ngComponentOutlet="settings; inputs: { info: entry.info }" />
+            } @else {
+              <div class="empty">Für {{ entry.info.name }} gibt es noch keine Einstellungen.</div>
+            }
+          </div>
+        } @else {
+          <div class="notice">Plugin „{{ id() }}“ gibt es nicht.</div>
+        }
+      </section>
+    </div>
+  }
+}

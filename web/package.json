@@ -6,7 +6,7 @@
     "start": "ng serve shell",
     "build": "ng build shell",
     "watch": "ng build shell --watch --configuration development",
-    "test": "ng test core --watch=false && ng test plugin-auto --watch=false && ng test plugin-astro --watch=false && ng test shell --watch=false"
+    "test": "ng test core --watch=false && ng test plugin-auto --watch=false && ng test plugin-astro --watch=false && ng test plugin-pv --watch=false && ng test shell --watch=false"
   },
   "prettier": {
     "printWidth": 100,

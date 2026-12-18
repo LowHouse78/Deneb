@@ -13,6 +13,8 @@ public sealed class SqliteTelemetrySnapshotStore : ITelemetrySnapshotStore
 {
     private const int SchemaVersion = 1;
     private const string TimeFormat = "yyyy-MM-dd'T'HH:mm:ss.fff'Z'";
+    private const string Columns =
+        "vehicle_timestamp, fetched_at, battery_level, range_with_ac_km, range_without_ac_km, odometer_km, charging_status";
 
     private readonly string _connectionString;
     private readonly SemaphoreSlim _initLock = new(1, 1);
@@ -50,8 +52,8 @@ public sealed class SqliteTelemetrySnapshotStore : ITelemetrySnapshotStore
     {
         await using var connection = await OpenAsync(ct);
         await using var cmd = connection.CreateCommand();
-        cmd.CommandText = """
-            SELECT vehicle_timestamp, fetched_at, battery_level, range_with_ac_km, range_without_ac_km, odometer_km, charging_status
+        cmd.CommandText = $"""
+            SELECT {Columns}
             FROM telemetry_snapshot
             WHERE vehicle_timestamp >= $since
             ORDER BY vehicle_timestamp
@@ -62,17 +64,40 @@ public sealed class SqliteTelemetrySnapshotStore : ITelemetrySnapshotStore
         await using var reader = await cmd.ExecuteReaderAsync(ct);
         while (await reader.ReadAsync(ct))
         {
-            result.Add(new TelemetrySnapshot(
-                Parse(reader.GetString(0)),
-                Parse(reader.GetString(1)),
-                reader.IsDBNull(2) ? null : reader.GetInt32(2),
-                reader.IsDBNull(3) ? null : reader.GetDouble(3),
-                reader.IsDBNull(4) ? null : reader.GetDouble(4),
-                reader.IsDBNull(5) ? null : reader.GetDouble(5),
-                reader.IsDBNull(6) ? null : reader.GetString(6)));
+            result.Add(Read(reader));
         }
         return result;
     }
+
+    public async Task<TelemetrySnapshot?> FindOdometerAsync(DateTimeOffset at, CancellationToken ct)
+    {
+        await using var connection = await OpenAsync(ct);
+        return await FirstAsync(connection, "vehicle_timestamp < $at ORDER BY vehicle_timestamp DESC", at, ct)
+            ?? await FirstAsync(connection, "vehicle_timestamp >= $at ORDER BY vehicle_timestamp", at, ct);
+    }
+
+    private static async Task<TelemetrySnapshot?> FirstAsync(SqliteConnection connection, string condition, DateTimeOffset at, CancellationToken ct)
+    {
+        await using var cmd = connection.CreateCommand();
+        cmd.CommandText = $"""
+            SELECT {Columns}
+            FROM telemetry_snapshot
+            WHERE odometer_km IS NOT NULL AND {condition}
+            LIMIT 1
+            """;
+        cmd.Parameters.AddWithValue("$at", Format(at));
+        await using var reader = await cmd.ExecuteReaderAsync(ct);
+        return await reader.ReadAsync(ct) ? Read(reader) : null;
+    }
+
+    private static TelemetrySnapshot Read(SqliteDataReader reader) => new(
+        Parse(reader.GetString(0)),
+        Parse(reader.GetString(1)),
+        reader.IsDBNull(2) ? null : reader.GetInt32(2),
+        reader.IsDBNull(3) ? null : reader.GetDouble(3),
+        reader.IsDBNull(4) ? null : reader.GetDouble(4),
+        reader.IsDBNull(5) ? null : reader.GetDouble(5),
+        reader.IsDBNull(6) ? null : reader.GetString(6));
 
     private async Task<SqliteConnection> OpenAsync(CancellationToken ct)
     {

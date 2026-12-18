@@ -2,6 +2,9 @@
 # Echte Toyota-API-Antworten (VIN, Parkposition). Nur die README wird versioniert.
 samples/toyota/*
 !samples/toyota/README.md
+# Echte Fronius-Antworten (Seriennummern, Anlagenname). Nur die README wird versioniert.
+samples/fronius/*
+!samples/fronius/README.md
 
 # Lokale Konfiguration / Zugangsdaten
 appsettings.*.local.json

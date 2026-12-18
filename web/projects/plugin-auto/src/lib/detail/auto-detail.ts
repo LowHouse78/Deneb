@@ -4,13 +4,14 @@ import { AutoDetailData } from '../models';
 import { ChargeCard } from './charge-card';
 import { HistoryCard } from './history-card';
 import { LocationCard } from './location-card';
+import { MileageCard } from './mileage-card';
 import { RangeCard } from './range-card';
 import { VehicleCard } from './vehicle-card';
 
-/** Detailansicht Auto: Ladestand | Reichweite | Standort, darunter Fahrzeug | Verlauf. */
+/** Detailansicht Auto: Ladestand | Reichweite | Standort, darunter Fahrzeug | Laufleistung (falls konfiguriert) | Verlauf. */
 @Component({
   selector: 'dn-auto-detail',
-  imports: [DetailHeader, ChargeCard, RangeCard, LocationCard, VehicleCard, HistoryCard],
+  imports: [DetailHeader, ChargeCard, RangeCard, LocationCard, VehicleCard, MileageCard, HistoryCard],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <dn-detail-header [info]="info()">
@@ -29,13 +30,16 @@ import { VehicleCard } from './vehicle-card';
         <dn-auto-range-card [range]="d.range" />
         <dn-auto-location-card [location]="d.location" />
       </div>
-      <div class="row bottom">
+      <div class="row bottom" [class.with-mileage]="d.mileage">
         <dn-auto-vehicle-card
           [vehicle]="d.vehicle"
           [climate]="d.climate"
           [odometerKm]="d.odometerKm"
           [warnings]="d.warnings"
         />
+        @if (d.mileage; as mileage) {
+          <dn-auto-mileage-card [mileage]="mileage" />
+        }
         <dn-auto-history-card
           [notifications]="d.notifications"
           [summary]="d.notificationSummary"
@@ -80,6 +84,10 @@ import { VehicleCard } from './vehicle-card';
       min-height: 0;
       grid-template-columns: 1fr 1.1fr;
       grid-template-rows: minmax(0, 1fr);
+    }
+    .bottom.with-mileage {
+      /* Fahrzeug: breit genug für die drei Felder je Zeile; der Verlauf nimmt den Rest */
+      grid-template-columns: 810px 350px minmax(0, 1fr);
     }
     .empty {
       flex: 1;

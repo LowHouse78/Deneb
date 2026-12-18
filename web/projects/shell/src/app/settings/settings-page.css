@@ -1,0 +1,222 @@
+:host {
+  box-sizing: border-box;
+  width: 1920px;
+  height: 1200px;
+  padding: 40px 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+/* Kopfzeile wie dn-detail-header, aber ohne Plugin (kein Abruf, kein Refresh) */
+header {
+  height: var(--header-h);
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+}
+
+.left {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+.back {
+  height: var(--touch-min);
+  box-sizing: border-box;
+  padding: 0 30px 0 20px;
+  border-radius: var(--radius-button);
+  border: 1px solid var(--line);
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 26px;
+  font-weight: 500;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.back:active {
+  background: var(--panel2);
+}
+
+h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-h1);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.sub {
+  font-size: 22px;
+  color: var(--muted);
+  margin-top: 6px;
+}
+
+.notice {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--fs-title);
+  color: var(--muted);
+}
+
+.notice.warn {
+  color: var(--warn);
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 480px minmax(0, 1fr);
+  gap: var(--gap-panels);
+}
+
+/* Plugin-Auswahl: aktiv wie Segment-Tabs (--text-Hintergrund, --bg-Schrift) */
+.plugins {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+}
+
+.plugins a {
+  min-height: 104px;
+  box-sizing: border-box;
+  padding: 0 24px 0 16px;
+  border-radius: var(--radius-field);
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.plugins a:active {
+  background: var(--panel2);
+}
+
+.plugins a[aria-current='page'] {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.plugins a > dn-icon {
+  color: var(--muted);
+}
+
+.plugins a[aria-current='page'] > dn-icon {
+  color: var(--bg);
+}
+
+.icon-box {
+  width: 64px;
+  height: 64px;
+  flex: none;
+  border-radius: 18px;
+  background: var(--panel2);
+  color: var(--c1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.plugins a[aria-current='page'] .icon-box {
+  background: var(--bg);
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  font-size: 28px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Konfiguration des gewählten Plugins */
+.panel {
+  min-height: 0;
+  padding: 36px 40px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.panel-head .icon-box {
+  width: 72px;
+  height: 72px;
+}
+
+h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 36px;
+  font-weight: 600;
+}
+
+.content {
+  flex: 1;
+  min-height: 0;
+  margin-right: -16px;
+  padding-right: 16px;
+}
+
+h3 {
+  margin: 16px 0 14px;
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.general {
+  margin: 0 0 24px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.field {
+  border-radius: var(--radius-field);
+  background: var(--panel2);
+  padding: 18px 22px;
+}
+
+dt {
+  font-size: 22px;
+  color: var(--muted);
+}
+
+dd {
+  margin: 4px 0 0;
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.field.warn dd {
+  color: var(--warn);
+}
+
+.empty {
+  border-radius: var(--radius-field);
+  border: 2px dashed var(--line);
+  padding: 40px;
+  text-align: center;
+  font-size: var(--fs-body);
+  color: var(--muted);
+}
