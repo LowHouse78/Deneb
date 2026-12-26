@@ -1,5 +1,6 @@
 using Deneb.Plugins.Pv.History;
 using Deneb.Plugins.Pv.Model;
+using Deneb.Plugins.Pv.Wattpilot;
 
 namespace Deneb.Plugins.Pv.Mapping;
 
@@ -11,38 +12,47 @@ internal static class PvViewBuilder
         Now(s, now, staleAfter),
         Energy(s, now).TodayWh,
         s.Systems.Count,
-        s.Systems.Count(x => x.IsFresh(now, staleAfter)));
+        s.Systems.Count(x => x.IsFresh(now, staleAfter)),
+        VehicleSummary(s));
 
     public static PvDetailData Detail(
         PvSourceData s,
         DateTimeOffset fetchedAt,
         DateTimeOffset now,
         TimeSpan staleAfter,
-        IReadOnlyList<PowerSample> today) => new(
-        fetchedAt,
-        Now(s, now, staleAfter),
-        Energy(s, now),
-        Battery(s, now, staleAfter),
-        [.. s.Systems.Select(x => System(x, now, staleAfter))],
-        Day(BerlinTime.StartOfDay(now), today, now),
-        s.Sources);
+        IReadOnlyList<PowerSample> today)
+    {
+        var day = Day(BerlinTime.StartOfDay(now), today, now);
+        return new PvDetailData(
+            fetchedAt,
+            Now(s, now, staleAfter),
+            Energy(s, now),
+            Battery(s, now, staleAfter),
+            Vehicle(s, day.VehicleWh),
+            [.. s.Systems.Select(x => System(x, now, staleAfter))],
+            day,
+            s.Sources);
+    }
 
     /// <summary>
-    /// Momentanwerte über alle erreichbaren Anlagen. Hausverbrauch = Netz am Zähler + Wechselstromleistung aller
+    /// Momentanwerte über alle erreichbaren Anlagen. Gesamtverbrauch = Netz am Zähler + Wechselstromleistung aller
     /// Wechselrichter; der Datamanager mit Zähler kennt die übrigen Anlagen nicht, sein P_Load ist deshalb falsch.
+    /// Die Wallbox hängt hinter dem Zähler: Ihre Leistung steckt im Gesamtverbrauch, der Hausverbrauch ist der Rest.
     /// </summary>
     internal static PvPowerNow Now(PvSourceData s, DateTimeOffset now, TimeSpan staleAfter)
     {
+        double? vehicle = s.Wallbox is { IsCurrent: true, Status.PowerW: { } charging } ? Math.Max(0, charging) : null;
         var fresh = s.Systems.Where(x => x.IsFresh(now, staleAfter)).ToList();
         if (fresh.Count == 0)
         {
-            return new PvPowerNow(null, null, null, null, null, null, null, null, Complete: false);
+            return new PvPowerNow(null, null, null, null, Round(vehicle), null, null, null, null, null, Complete: false);
         }
 
         var pv = fresh.Sum(x => x.Flow!.Site?.PvPower ?? 0);
         var grid = fresh.Select(x => x.Flow!.Site?.GridPower).FirstOrDefault(g => g is not null);
         var ac = fresh.Sum(AcPower);
         double? load = grid is { } g ? Math.Max(0, g + ac) : null;
+        double? home = load is { } l ? Math.Max(0, l - (vehicle ?? 0)) : null;
 
         var batteries = fresh.Select(x => x.Flow!.Site?.BatteryPower).Where(b => b is not null).ToList();
         double? battery = batteries.Count == 0 ? null : batteries.Sum();
@@ -58,6 +68,8 @@ internal static class PvViewBuilder
             fresh.Max(x => x.PowerFlow.LastSuccess),
             Round(pv),
             Round(load),
+            Round(home),
+            Round(vehicle),
             Round(grid),
             Round(battery),
             soc is { } v ? Math.Round(v, 1) : null,
@@ -138,19 +150,76 @@ internal static class PvViewBuilder
             inverters);
     }
 
+    /// <summary>Wallbox auf der Kachel; <c>null</c> ohne Wallbox.</summary>
+    internal static PvVehicleSummary? VehicleSummary(PvSourceData s)
+    {
+        if (!s.HasWallbox)
+        {
+            return null;
+        }
+        var w = s.Wallbox!;
+        var state = VehicleState(w);
+        return new PvVehicleSummary(
+            state,
+            w.IsCurrent && w.Status!.PowerW is { } p ? Round(Math.Max(0, p)) : null,
+            w.IsCurrent && CarPresent(state) ? Wh(w.Status!.SessionWh) : null);
+    }
+
+    /// <summary>Wallbox in der Detailansicht; <c>null</c> ohne Wallbox. Ohne Verbindung: letzter bekannter Stand.</summary>
+    internal static PvVehicleInfo? Vehicle(PvSourceData s, long? todayWh)
+    {
+        if (!s.HasWallbox)
+        {
+            return null;
+        }
+        var w = s.Wallbox!;
+        var st = w.Status;
+        var current = w.IsCurrent;
+        var state = VehicleState(w);
+        var phases = state == VehicleChargeState.Charging
+            ? st!.PhaseCurrentsA.Where(a => a is > 0.5).Select(a => a!.Value).ToList()
+            : [];
+
+        return new PvVehicleInfo(
+            s.WallboxName,
+            current,
+            w.UpdatedAt,
+            state,
+            st?.CarState,
+            current && st!.PowerW is { } p ? Round(Math.Max(0, p)) : null,
+            phases.Count > 0 ? phases.Count : null,
+            phases.Count > 0 ? Math.Round(phases.Max(), 1) : null,
+            current ? st!.AllowedCurrentA : null,
+            current && CarPresent(state) ? Wh(st!.SessionWh) : null,
+            todayWh,
+            Wh(st?.TotalWh),
+            PvLabels.ChargeMode(st?.LogicMode),
+            st?.ErrorCode,
+            PvLabels.Device(w.DeviceType, w.Firmware),
+            current ? null : w.LastError);
+    }
+
+    private static VehicleChargeState VehicleState(WattpilotState w) =>
+        w.IsCurrent ? PvLabels.VehicleState(w.Status!.CarState) : VehicleChargeState.Offline;
+
+    /// <summary>Ein Fahrzeug steckt an der Wallbox (nur dann ist „seit Anstecken“ sinnvoll).</summary>
+    private static bool CarPresent(VehicleChargeState state) =>
+        state is VehicleChargeState.Charging or VehicleChargeState.Waiting or VehicleChargeState.Complete or VehicleChargeState.Error;
+
     /// <summary>Tagesverlauf: Punkte ab Tagesbeginn und daraus berechnete Energien.</summary>
     internal static PvDayHistory Day(DateTimeOffset dayStart, IReadOnlyList<PowerSample> samples, DateTimeOffset now)
     {
         var bucket = PowerHistory.BucketSize;
         var points = samples.Where(p => p.Start >= dayStart && p.Start <= now).OrderBy(p => p.Start).ToList();
 
-        double? pvWh = null, loadWh = null, importWh = null, exportWh = null;
+        double? pvWh = null, loadWh = null, vehicleWh = null, importWh = null, exportWh = null;
         foreach (var p in points)
         {
             // Abgeschlossene Abschnitte zählen voll, der laufende nur bis jetzt.
             var hours = Math.Clamp((now - p.Start).TotalHours, 0, bucket.TotalHours);
             pvWh = Accumulate(pvWh, p.PvW, hours);
             loadWh = Accumulate(loadWh, p.LoadW, hours);
+            vehicleWh = Accumulate(vehicleWh, p.VehicleW, hours);
             importWh = Accumulate(importWh, p.GridImportW, hours);
             exportWh = Accumulate(exportWh, p.GridExportW, hours);
         }
@@ -158,12 +227,20 @@ internal static class PvViewBuilder
         int? autarky = loadWh is > 0 && importWh is { } imp ? Percent(1 - imp / loadWh.Value) : null;
         int? selfConsumption = pvWh is > 0 && exportWh is { } exp ? Percent(1 - exp / pvWh.Value) : null;
 
+        PvHistorySource? source = points.Count == 0 ? null
+            : points.All(p => p.FromArchive) ? PvHistorySource.Archive
+            : points.Any(p => p.FromArchive) ? PvHistorySource.Mixed
+            : PvHistorySource.Recorded;
+
         return new PvDayHistory(
             dayStart,
+            BerlinTime.StartOfDay(BerlinTime.DayOf(dayStart).AddDays(1)),
+            source,
             (int)bucket.TotalMinutes,
             points.FirstOrDefault()?.Start,
             Wh(pvWh),
             Wh(loadWh),
+            Wh(vehicleWh),
             Wh(importWh),
             Wh(exportWh),
             autarky,
@@ -172,6 +249,8 @@ internal static class PvViewBuilder
                 p.Start,
                 Round(p.PvW),
                 Round(p.LoadW),
+                Round(p.LoadW is { } load ? Math.Max(0, load - (p.VehicleW ?? 0)) : null),
+                Round(p.VehicleW),
                 Difference(p.GridImportW, p.GridExportW),
                 Difference(p.BatteryDischargeW, p.BatteryChargeW),
                 p.Soc is { } soc ? Math.Round(soc, 1) : null))]);

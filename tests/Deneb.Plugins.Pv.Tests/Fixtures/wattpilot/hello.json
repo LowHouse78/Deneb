@@ -1,0 +1,11 @@
+{
+  "type": "hello",
+  "serial": "00000000",
+  "hostname": "Wattpilot",
+  "friendly_name": "Wallbox",
+  "manufacturer": "fronius",
+  "devicetype": "wattpilot",
+  "version": "40.7",
+  "protocol": 2,
+  "secured": true
+}

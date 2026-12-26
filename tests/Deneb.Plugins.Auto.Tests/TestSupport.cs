@@ -34,9 +34,10 @@ internal sealed class TestHostEnvironment(string contentRoot) : IHostEnvironment
 
 internal sealed class TestOptionsMonitor<T>(T value) : IOptionsMonitor<T>
 {
-    public T CurrentValue => value;
+    /// <summary>Im Test änderbar, wie nach dem Speichern in den Einstellungen.</summary>
+    public T CurrentValue { get; set; } = value;
 
-    public T Get(string? name) => value;
+    public T Get(string? name) => CurrentValue;
 
     public IDisposable? OnChange(Action<T, string?> listener) => null;
 }
@@ -107,7 +108,22 @@ internal sealed class ControllableToyotaClient : IToyotaApiClient
             ? Task.FromException<T>(new ToyotaApiException(endpoint, "simulierter Ausfall"))
             : call(ct);
 
-    public Task<Toyota.Dtos.ElectricStatus> GetElectricStatusAsync(CancellationToken ct) => Call(ToyotaEndpoint.ElectricStatus, _inner.GetElectricStatusAsync, ct);
+    /// <summary>Wenn gesetzt, statt der Fixture der Stand der Cloud.</summary>
+    public Toyota.Dtos.ElectricStatus? Electric { get; set; }
+
+    /// <summary>Reagiert auf die Anfrage an das Fahrzeug, z. B. mit einem neuen <see cref="Electric"/>.</summary>
+    public Func<bool> OnRequest { get; set; } = () => true;
+
+    public int VehicleRequests { get; private set; }
+
+    public Task<bool> RequestElectricStatusAsync(CancellationToken ct)
+    {
+        VehicleRequests++;
+        return Task.FromResult(OnRequest());
+    }
+
+    public Task<Toyota.Dtos.ElectricStatus> GetElectricStatusAsync(CancellationToken ct) =>
+        Call(ToyotaEndpoint.ElectricStatus, c => Electric is { } e ? Task.FromResult(e) : _inner.GetElectricStatusAsync(c), ct);
 
     public Task<Toyota.Dtos.Telemetry> GetTelemetryAsync(CancellationToken ct) => Call(ToyotaEndpoint.Telemetry, _inner.GetTelemetryAsync, ct);
 

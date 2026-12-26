@@ -10,7 +10,7 @@ namespace Deneb.Host.Plugins;
 /// <see cref="RequestRefresh"/> aufgerufen wird. Nach jedem Refresh geht <c>PluginUpdated(id)</c>
 /// (Erfolg) bzw. <c>PluginRefreshFailed(id)</c> (Fehler) an alle SignalR-Clients.
 /// </summary>
-public sealed partial class PluginPollingService : BackgroundService
+public sealed partial class PluginPollingService : BackgroundService, IPluginRefresher
 {
     /// <summary>Ein einzelner Refresh darf höchstens so lange dauern, damit eine hängende Quelle die Schleife nicht blockiert.</summary>
     internal static readonly TimeSpan RefreshTimeout = TimeSpan.FromMinutes(2);

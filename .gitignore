@@ -12,6 +12,10 @@ appsettings.*.local.json
 .env
 .env.*
 secrets/
+# In den Einstellungen erfasste Zugangsdaten (verschlüsselt) und die Schlüssel dazu
+settings.dat
+settings.dat.*
+src/Deneb.Host/data/
 
 # Laufzeitdaten (SQLite-Verlauf)
 *.db

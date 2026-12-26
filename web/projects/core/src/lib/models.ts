@@ -15,14 +15,32 @@ export interface PluginInfo {
   readonly lastError: string | null;
 }
 
-/** Belegte Rasterzellen einer Kachel. */
-export function tileCells(size: TileSize): number {
-  switch (size) {
-    case 'Large2x2':
-      return 4;
-    case 'Wide2x1':
-      return 2;
-    case 'Small1x1':
-      return 1;
-  }
+/** Art eines Zugangsdaten-Felds (wie `CredentialKind` im Backend). */
+export type CredentialKind = 'Secret' | 'Identifier' | 'Address' | 'Generated' | 'SecretAddress' | 'Text';
+
+/** Woher der wirksame Wert kommt: in Deneb gespeichert, aus appsettings/user-secrets/Umgebung, oder nirgends. */
+export type CredentialSource = 'Stored' | 'Configuration' | 'Missing';
+
+/** Feld aus `GET /api/plugins/{id}/credentials`. Geheimnisse kommen nie zurück, Kennungen nur gekürzt. */
+export interface CredentialField {
+  /** Konfigurationsschlüssel, z. B. `Toyota:Password`; zugleich Schlüssel beim Speichern. */
+  readonly key: string;
+  readonly label: string;
+  readonly kind: CredentialKind;
+  readonly hint: string | null;
+  readonly required: boolean;
+  /** Überschrift zusammengehöriger, aufeinander folgender Felder („Kalender 1“), sonst `null`. */
+  readonly group: string | null;
+  readonly source: CredentialSource;
+  /** `null` bei Geheimnissen; gekürzt bei Kennungen („ma•••@example.com“); Adressen und Texte im Klartext. */
+  readonly display: string | null;
+}
+
+export interface CredentialsStatus {
+  readonly fields: readonly CredentialField[];
+}
+
+/** Antwort beim Erzeugen eines Schlüssels: `value` kommt nur dieses eine Mal im Klartext. */
+export interface GeneratedCredential extends CredentialsStatus {
+  readonly value: string;
 }

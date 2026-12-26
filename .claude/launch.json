@@ -1,0 +1,23 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "deneb-host-demo",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": [
+        "run",
+        "--project",
+        "src/Deneb.Host",
+        "--",
+        "--urls",
+        "http://localhost:5077",
+        "--Toyota:Mode=Fake",
+        "--Fronius:Mode=Fake",
+        "--Wattpilot:Mode=Fake",
+        "--Calendar:Mode=Demo",
+        "--Astro:Mode=Demo"
+      ],
+      "port": 5077
+    }
+  ]
+}

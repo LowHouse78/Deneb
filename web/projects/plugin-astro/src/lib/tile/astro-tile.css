@@ -1,0 +1,160 @@
+:host {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.warn {
+  color: var(--warn);
+}
+
+.demo {
+  color: var(--c2);
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 28px;
+}
+
+/* Aktuelle Werte links */
+.values {
+  width: 250px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.label {
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.value {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.num {
+  font-family: var(--font-display);
+  font-size: 68px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+}
+
+.unit {
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.value.small .num {
+  font-size: 44px;
+}
+
+.value.small .unit {
+  font-size: 26px;
+}
+
+.value.warn .num,
+.value.warn .unit {
+  color: var(--warn);
+}
+
+.note {
+  font-size: 22px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Guiding-Verlauf rechts */
+.chart {
+  flex: 1;
+  min-width: 0;
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.legend {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  min-width: 0;
+  font-size: 22px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.legend li.warn {
+  color: var(--warn);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.key {
+  display: inline-block;
+  flex: none;
+  width: 24px;
+  height: 4px;
+  border-radius: 2px;
+}
+
+.key.total {
+  background: var(--c3);
+}
+
+.key.ra {
+  height: 3px;
+  background: var(--c1);
+}
+
+.key.dec {
+  height: 3px;
+  background: var(--c2);
+}
+
+.key.outlier {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--warn);
+}
+
+.empty {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 24px;
+  line-height: 1.4;
+  color: var(--muted);
+  padding: 0 24px;
+}

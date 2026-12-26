@@ -17,7 +17,7 @@ public class AutoPluginTests
     private static DateTimeOffset Utc(string iso) => DateTimeOffset.Parse(iso, CultureInfo.InvariantCulture);
 
     private AutoPlugin Plugin(AutoPluginOptions? options = null) =>
-        new(_client, _history, Options.Create(options ?? new AutoPluginOptions()), _time, NullLogger<AutoPlugin>.Instance);
+        new(_client, _history, Options.Create(options ?? new AutoPluginOptions()), [], _time, NullLogger<AutoPlugin>.Instance);
 
     private static async Task<AutoTileData> Tile(AutoPlugin p) => Assert.IsType<AutoTileData>(await p.GetTileDataAsync(CancellationToken.None));
 

@@ -67,18 +67,85 @@ h1 {
   color: var(--muted);
 }
 
+/* Seitenpunkte in der Mitte des Kopfs: dort haben sie volle Touch-Größe, ohne den Kacheln Höhe zu nehmen */
+.pager {
+  display: flex;
+}
+
+.pager button {
+  width: var(--touch-min);
+  height: var(--touch-min);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-button);
+  background: transparent;
+  display: grid;
+  place-items: center;
+}
+
+.pager button:active {
+  background: var(--panel2);
+}
+
+.pager .dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 9px;
+  background: var(--muted);
+  opacity: 0.6;
+  transition:
+    width 0.25s ease,
+    background 0.25s ease;
+}
+
+.pager [aria-current] .dot {
+  width: 48px;
+  background: var(--c1);
+  opacity: 1;
+}
+
 main {
   flex: 1;
   min-height: 0;
   display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+
+/* Über die ganze Breite der Fläche: Kacheln wandern beim Wischen bis an den Displayrand */
+.viewport {
+  margin: -8px -64px;
+  overflow: clip;
+}
+
+.track {
+  height: 100%;
+  display: flex;
+  transition: transform 0.32s cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+
+.track.dragging {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    transition: none;
+  }
+}
+
+.page {
+  flex: 0 0 100%;
+  box-sizing: border-box;
+  padding: 8px 64px;
+  display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   grid-template-rows: repeat(2, minmax(0, 1fr));
+  /* wie `layoutPages`: Kacheln füllen freie Plätze zeilenweise */
+  grid-auto-flow: dense;
   gap: var(--gap-grid);
 }
 
 .notice {
-  grid-column: 1 / -1;
-  grid-row: 1 / -1;
   align-self: center;
   justify-self: center;
   font-size: var(--fs-title);

@@ -19,16 +19,55 @@ function render(data: PvDetailData | null, info = PV_INFO) {
 const cards = (el: HTMLElement) => [...el.querySelectorAll('.top > *')].map((c) => text(c));
 
 describe('PvDetail', () => {
-  it('zeigt die vier Leistungskarten (Beispiel aus docs/api)', () => {
+  it('zeigt die Leistungskarten mit Auto (Beispiel aus docs/api)', () => {
     const { el } = render(sample);
 
     expect(text(el.querySelector('dn-detail-header')!)).toContain('2 Anlagen · Messwerte von heute 10:10');
+    expect(el.querySelector('.top')!.classList).toContain('five');
     expect(cards(el)).toEqual([
       'Erzeugung 1,26 kW Heute erzeugt 0,63 kWh Hybrid 375 W Wechselrichter 2 884 W',
-      'Hausverbrauch 500 W Autarkie jetzt 100 % Eigenverbrauch jetzt 100 %',
+      'Hausverbrauch 500 W davon Fahrzeug laden 0 W Autarkie jetzt 100 % Eigenverbrauch jetzt 100 %',
+      'Auto Angesteckt 0 W Seit Anstecken 8,42 kWh Heute geladen 0,00 kWh Modus Eco',
       'Netz Ausgeglichen 6 W Bezug 0,00 kWh Einspeisung 0,00 kWh Zeitraum seit 10:10',
-      'Akku Lädt 15 % Leistung lädt mit 703 W Kapazität 9,8 kWh Zelltemperatur 18,7 °C',
+      'Akku Lädt 15 % Leistung 703 W Kapazität 9,8 kWh Zelltemperatur 18,7 °C',
     ]);
+  });
+
+  it('ohne Wallbox bleiben es vier Karten, der Anteil des Autos ist unbekannt', () => {
+    const { el } = render({ ...sample, vehicle: null, now: { ...sample.now, vehicleW: null } });
+
+    expect(el.querySelector('.top')!.classList).not.toContain('five');
+    expect(cards(el).map((c) => c.split(' ')[0])).toEqual(['Erzeugung', 'Hausverbrauch', 'Netz', 'Akku']);
+    expect(cards(el)[1]).toContain('Hausverbrauch 500 W davon Fahrzeug laden – Autarkie jetzt');
+  });
+
+  it('zeigt beim Laden den Gesamtverbrauch und davon das Auto', () => {
+    const vehicle = { ...sample.vehicle!, state: 'Charging' as const, powerW: 11_040, phases: 3, currentA: 16, sessionWh: 2500 };
+    const now = { ...sample.now, loadW: 11_540, homeW: 500, vehicleW: 11_040, autarkyPercent: 11 };
+    const { el } = render({ ...sample, now, vehicle });
+
+    expect(cards(el)[1]).toBe(
+      'Hausverbrauch 11,5 kW davon Fahrzeug laden 11,0 kW Autarkie jetzt 11 % Eigenverbrauch jetzt 100 %',
+    );
+    expect(cards(el)[2]).toBe('Auto Lädt 11,0 kW Seit Anstecken 2,50 kWh Heute geladen 0,00 kWh Ladestrom 3 × 16 A Modus Eco');
+  });
+
+  it('zeigt eine getrennte Wallbox mit Grund und letztem Stand', () => {
+    const vehicle = {
+      ...sample.vehicle!,
+      connected: false,
+      state: 'Offline' as const,
+      powerW: null,
+      sessionWh: null,
+      todayWh: 4200,
+      lastError: 'Anmeldung an der Wallbox abgelehnt – Passwort prüfen.',
+    };
+    const { el } = render({ ...sample, vehicle });
+
+    expect(text(el.querySelector('dn-detail-header')!)).toContain('Wallbox nicht verbunden');
+    expect(cards(el)[2]).toBe(
+      'Auto Getrennt – Anmeldung an der Wallbox abgelehnt – Passwort prüfen. Heute geladen 4,20 kWh Zuletzt heute 10:10',
+    );
   });
 
   it('zeigt Anlagen mit Zustand und Erträgen', () => {
@@ -53,11 +92,11 @@ describe('PvDetail', () => {
   });
 
   it('zeigt einen Akku-Hinweis ohne Speicher und eine abweichende Betriebsart', () => {
-    expect(cards(render({ ...sample, battery: null }).el)[3]).toBe('Akku Kein Speicher erkannt');
+    expect(cards(render({ ...sample, battery: null }).el).at(-1)).toBe('Akku Kein Speicher erkannt');
     TestBed.resetTestingModule();
 
     const battery = { ...sample.battery!, mode: 'Servicemodus', rawMode: 'service' };
-    expect(cards(render({ ...sample, battery }).el)[3]).toContain('Betrieb Servicemodus');
+    expect(cards(render({ ...sample, battery }).el).at(-1)).toContain('Betrieb Servicemodus');
   });
 
   it('zeichnet den Tagesverlauf und zeigt Werte bei Berührung', () => {
@@ -72,7 +111,7 @@ describe('PvDetail', () => {
     const { el, fixture } = render({ ...sample, today });
     const day = el.querySelector('dn-pv-day-card')!;
 
-    expect(text(day)).toContain('Eigene Aufzeichnung heute · Mittelwerte je 5 min');
+    expect(text(day)).toContain('Tagesverlauf Eigene Aufzeichnung Erzeugung Hausverbrauch Heute 17.12.2026');
     expect(text(day)).toContain('Erzeugt 0,02 kWh Verbraucht 0,01 kWh Autarkie 100 % Eigenverbrauch 100 %');
     expect(day.querySelector('.pv-line')!.getAttribute('d')).toMatch(/^M\d/);
     expect(day.querySelector('.plot')!.getAttribute('aria-label')).toContain('höchste Erzeugung 1,30 kW um 09:05');
@@ -87,6 +126,37 @@ describe('PvDetail', () => {
       '09:05–09:10 Erzeugung 1,30 kW Hausverbrauch 450 W Netzbezug 50 W Akku 13 %',
     );
     expect(day.querySelectorAll('.dot').length).toBe(2);
+    expect(day.querySelector('.vehicle-line')).toBeNull();
+    expect(text(day.querySelector('.legend')!)).toBe('Erzeugung Hausverbrauch');
+  });
+
+  it('zeigt das Auto im Tagesverlauf, wenn die Wallbox Werte geliefert hat', () => {
+    const today = {
+      ...sample.today,
+      loadWh: 9000,
+      vehicleWh: 7400,
+      recordedFrom: '2026-12-16T23:00:00Z',
+      points: [
+        point('09:00', { pvW: 900, loadW: 4100, vehicleW: 3700, gridW: 3200, soc: 12 }),
+        point('09:05', { pvW: 1300, loadW: 4100, vehicleW: 3700, gridW: 2800, soc: 13 }),
+      ],
+    };
+    const { el, fixture } = render({ ...sample, today });
+    const day = el.querySelector('dn-pv-day-card')!;
+
+    expect(text(day.querySelector('.legend')!)).toBe('Erzeugung Hausverbrauch Auto');
+    expect(text(day.querySelector('.stats')!)).toContain('Verbraucht 9,00 kWh davon Auto 7,40 kWh Autarkie');
+    expect(day.querySelector('.vehicle-line')!.getAttribute('d')).toMatch(/^M\d/);
+
+    const plot = day.querySelector('.plot') as HTMLElement;
+    plot.getBoundingClientRect = () => ({ left: 0, width: 2400, top: 0, height: 300 }) as DOMRect;
+    plot.dispatchEvent(Object.assign(new MouseEvent('pointerdown', { clientX: 911.7 }), { pointerType: 'touch' }));
+    fixture.detectChanges();
+
+    expect(text(day.querySelector('.tooltip')!)).toBe(
+      '09:05–09:10 Erzeugung 1,30 kW Hausverbrauch 400 W Auto 3,70 kW Netzbezug 2,80 kW Akku 13 %',
+    );
+    expect(day.querySelectorAll('.dot').length).toBe(3);
   });
 
   it('zeigt einen Hinweis, solange keine Daten da sind', () => {

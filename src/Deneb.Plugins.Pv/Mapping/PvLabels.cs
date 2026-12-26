@@ -32,4 +32,40 @@ internal static class PvLabels
         10 => Model.InverterState.Error,
         _ => Model.InverterState.Unknown,
     };
+
+    /// <summary>Wattpilot <c>car</c>: 1 kein Fahrzeug, 2 lädt, 3 wartet, 4 fertig, 5 Fehler.</summary>
+    public static VehicleChargeState VehicleState(int? carState) => carState switch
+    {
+        1 => VehicleChargeState.NoCar,
+        2 => VehicleChargeState.Charging,
+        3 => VehicleChargeState.Waiting,
+        4 => VehicleChargeState.Complete,
+        5 => VehicleChargeState.Error,
+        _ => VehicleChargeState.Unknown,
+    };
+
+    /// <summary>Wattpilot <c>lmo</c> (Lademodus wie in der App); unbekannte Werte als Zahl.</summary>
+    public static string? ChargeMode(int? logicMode) => logicMode switch
+    {
+        null => null,
+        3 => "Standard",
+        4 => "Eco",
+        5 => "Nächste Fahrt",
+        _ => $"Modus {logicMode}",
+    };
+
+    /// <summary>„Wattpilot Flex · Firmware 42.7“ aus Gerätetyp und Firmware der Begrüßung.</summary>
+    public static string? Device(string? deviceType, string? firmware)
+    {
+        var name = deviceType switch
+        {
+            null or "" => null,
+            "wattpilot" => "Wattpilot",
+            "wattpilot_flex" => "Wattpilot Flex",
+            _ => deviceType,
+        };
+        var parts = new[] { name, string.IsNullOrEmpty(firmware) ? null : $"Firmware {firmware}" }.Where(p => p is not null);
+        var text = string.Join(" · ", parts);
+        return text.Length == 0 ? null : text;
+    }
 }

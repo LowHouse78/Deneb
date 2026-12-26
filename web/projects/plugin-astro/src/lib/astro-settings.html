@@ -1,0 +1,144 @@
+@let p = prefs();
+
+@if (saveFailed()) {
+  <p class="status warn" role="alert">
+    Nicht gespeichert – der Dienst ist nicht erreichbar. Neuer Versuch, sobald die Verbindung wieder steht.
+  </p>
+} @else if (!ready()) {
+  <p class="status" role="status">Einstellungen werden geladen …</p>
+}
+
+<section>
+  <h4>Datenquelle</h4>
+  <p>
+    StarMessenger sendet die Werte jedes gespeicherten Bildes hierher: im N.I.N.A.-Plugin „Send Data to StarBoard“
+    einschalten und dort Adresse und Schlüssel eintragen.
+  </p>
+  <dl class="facts">
+    @for (f of facts(); track f.label) {
+      <div class="field" [class.warn]="f.warn">
+        <dt>{{ f.label }}</dt>
+        <dd>{{ f.value }}</dd>
+      </div>
+    }
+  </dl>
+  @if (data()?.source === 'StarMessenger') {
+    <dl class="facts address">
+      <div class="field">
+        <dt>Adresse für StarMessenger</dt>
+        <dd>{{ address }}</dd>
+      </div>
+    </dl>
+    <dn-credentials-form [pluginId]="info().id" />
+  } @else if (data()) {
+    <p>Empfangen wird nur mit der Konfiguration <code>Astro:Mode = Live</code>.</p>
+  }
+</section>
+
+<fieldset [disabled]="!ready()">
+<section>
+  <h4>Anzeige</h4>
+  <div class="toggles two">
+    <button type="button" class="toggle" role="switch" [attr.aria-checked]="p.compare" (click)="toggleCompare()">
+      <span class="txt">
+        <b>Vergleich mit voriger Session</b>
+        <small>{{ compareNote() }}</small>
+      </span>
+      <span class="switch" aria-hidden="true"></span>
+    </button>
+    <button type="button" class="toggle" role="switch" [attr.aria-checked]="p.markers" (click)="toggleMarkers()">
+      <span class="txt">
+        <b>StarMessages markieren</b>
+        <small>Nummern und erfüllte Bedingungen in den Diagrammen</small>
+      </span>
+      <span class="switch" aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="channels">
+    <span class="label">Kanäle</span>
+    @for (c of channels; track c.key) {
+      <button
+        type="button"
+        class="pill"
+        [class.on]="p.channels[c.key]"
+        [attr.aria-pressed]="p.channels[c.key]"
+        (click)="toggleChannel(c.key)"
+      >
+        <span class="dot" aria-hidden="true"></span>{{ c.label }}
+      </button>
+    }
+    <small>StarMessages, die nur über ausgeblendete Kanäle gingen, erscheinen nicht.</small>
+  </div>
+</section>
+
+<section>
+  <h4>Angezeigte Werte</h4>
+  <p>Bereiche der Detailansicht. Die Kennzahlen oben bleiben immer sichtbar.</p>
+  <div class="toggles three">
+    @for (panel of panels; track panel.key) {
+      <button
+        type="button"
+        class="toggle"
+        role="switch"
+        [attr.aria-checked]="p.panels[panel.key]"
+        (click)="togglePanel(panel.key)"
+      >
+        <span class="txt">
+          <b>{{ panel.label }}</b>
+          <small>{{ panel.values }}</small>
+        </span>
+        <span class="switch" aria-hidden="true"></span>
+      </button>
+    }
+  </div>
+</section>
+
+<section>
+  <h4>Grenzlinien</h4>
+  <p>
+    Gestrichelte Linie in den Diagrammen. Werte jenseits der Grenze färben Kennzahlen rot und zählen auf der Kachel als
+    Ausreißer. Ohne eigenen Wert gilt die Bedingung aus StarMessenger, sonst der Standard.
+  </p>
+  <div class="limits">
+    @for (row of limitRows(); track row.def.key) {
+      <div class="limit" [class.off]="row.off">
+        <div class="txt">
+          <b>{{ row.def.label }} <span class="muted">{{ row.def.hint }}</span></b>
+          <small>{{ row.source }}</small>
+        </div>
+        <div class="stepper">
+          <button
+            type="button"
+            [disabled]="!row.canDown"
+            [attr.aria-label]="row.def.label + ' verringern'"
+            (click)="step(row.def, -1)"
+          >
+            −
+          </button>
+          <output>{{ row.value }}</output>
+          <button
+            type="button"
+            [disabled]="!row.canUp"
+            [attr.aria-label]="row.def.label + ' erhöhen'"
+            (click)="step(row.def, 1)"
+          >
+            +
+          </button>
+        </div>
+        <button type="button" class="pill" [class.on]="row.off" [attr.aria-pressed]="row.off" (click)="toggleOff(row.def)">
+          Aus
+        </button>
+      </div>
+    }
+  </div>
+  <button type="button" class="reset" [disabled]="!customLimits()" (click)="resetLimits()">
+    Aus StarMessenger übernehmen
+  </button>
+</section>
+
+</fieldset>
+
+<p class="device">
+  Gespeichert im Dienst: Die Einstellungen gelten auf allen Geräten, auch am Kiosk. Nur den Zeitraum der Detailansicht
+  (1 h / 3 h / Ganze Session) merkt sich jedes Gerät selbst.
+</p>

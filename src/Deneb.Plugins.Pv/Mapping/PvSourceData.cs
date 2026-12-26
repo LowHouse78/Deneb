@@ -1,6 +1,7 @@
 using Deneb.Plugins.Pv.Fronius;
 using Deneb.Plugins.Pv.Fronius.Dtos;
 using Deneb.Plugins.Pv.Model;
+using Deneb.Plugins.Pv.Wattpilot;
 
 namespace Deneb.Plugins.Pv.Mapping;
 
@@ -68,9 +69,14 @@ internal sealed record SystemSources(
     }
 }
 
-/// <summary>Stand aller Anlagen, in der Reihenfolge der Konfiguration.</summary>
-internal sealed record PvSourceData(IReadOnlyList<SystemSources> Systems)
+/// <summary>Stand aller Anlagen, in der Reihenfolge der Konfiguration, dazu die Wallbox.</summary>
+/// <param name="Wallbox">Stand der Wallbox beim Refresh; <see cref="WattpilotState.NotConfigured"/> ohne Wallbox.</param>
+/// <param name="WallboxName">Anzeigename der Wallbox.</param>
+internal sealed record PvSourceData(IReadOnlyList<SystemSources> Systems, WattpilotState? Wallbox = null, string WallboxName = "Wallbox")
 {
+    /// <summary>Eine Wallbox ist eingerichtet (verbunden oder nicht).</summary>
+    public bool HasWallbox => Wallbox is { Link: not WattpilotLink.NotConfigured };
+
     public IReadOnlyList<PvSourceStatus> Sources => [.. Systems.SelectMany(s => s.Sources())];
 
     /// <summary>Letzter Zeitpunkt, zu dem irgendein Endpunkt erfolgreich war; <c>null</c> = noch nie.</summary>

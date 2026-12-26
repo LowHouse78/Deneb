@@ -1,0 +1,220 @@
+<dn-detail-header [info]="info()">
+  @if (data()?.source === 'Demo') {
+    <span class="demo">Demo-Daten</span> ·
+  }
+  {{ subtitle() }}
+</dn-detail-header>
+
+@if (view(); as v) {
+  @let session = shown()!.session!;
+  @let p = prefs();
+  <div class="session-bar">
+    <div class="session">
+      <dn-chip [tone]="session.isLive ? 'ok' : 'muted'">{{ session.isLive ? 'Live' : 'Archiv' }}</dn-chip>
+      <div class="titles">
+        <h2>{{ session.target || 'Ohne Ziel' }}</h2>
+        @if (loadFailed()) {
+          <div class="meta warn">Session nicht geladen – neuer Versuch beim nächsten Abruf</div>
+        } @else {
+          <div class="meta">{{ v.headerLast }}</div>
+        }
+      </div>
+    </div>
+    <dn-astro-session-nav [sessions]="sessions()" [index]="index()" (selectSession)="select($event)" />
+    <div class="segmented" role="group" aria-label="Zeitraum">
+      @for (r of ranges; track r.key) {
+        <button type="button" [class.on]="p.range === r.key" [attr.aria-pressed]="p.range === r.key" (click)="setRange(r.key)">
+          {{ r.label }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="scroll content" [class.pending]="pending()" [attr.aria-busy]="pending()">
+    <div class="kpis">
+      @for (k of v.kpis; track k.label) {
+        <dn-astro-kpi [kpi]="k" />
+      }
+    </div>
+
+    @if (p.panels.guiding) {
+      <section class="card panel">
+        <header class="panel-head">
+          <div>
+            <h3>Guiding</h3>
+            <p>RMS in Bogensekunden je Bild · Nummern = gesendete StarMessages</p>
+          </div>
+          <ul class="legend">
+            <li><i style="background: var(--c3)"></i>Total</li>
+            <li><i style="background: var(--c1)"></i>RA</li>
+            <li><i style="background: var(--c2)"></i>Dec</li>
+            @if (comparing()) {
+              <li><i class="dashed"></i>Vorige Session</li>
+            }
+            @if (v.guiding.points.length) {
+              <li><i class="pt"></i>Bedingung erfüllt</li>
+            }
+          </ul>
+        </header>
+        <dn-astro-time-chart
+          [model]="v.guiding"
+          [markers]="markers()"
+          [markerRow]="true"
+          [xTicks]="v.xTicks"
+          height="300px"
+          ariaLabel="RMS Total, RA und Dec im Zeitverlauf"
+        />
+      </section>
+    }
+
+    @if (p.panels.current) {
+      <dn-astro-current-card [view]="v" [previewUrl]="shown()!.previewDataUrl" />
+    }
+
+    @if (p.panels.quality || p.panels.focus) {
+      <div class="row">
+        @if (p.panels.quality) {
+          <section class="card panel grow">
+            <header class="panel-head">
+              <div>
+                <h3>Bildqualität</h3>
+                <p>HFR (px) und erkannte Sterne – gemeinsame Zeitachse</p>
+              </div>
+              @if (comparing()) {
+                <ul class="legend"><li><i class="dashed"></i>Vorige Session</li></ul>
+              }
+            </header>
+            <div class="series-label" style="color: var(--c1)">HFR</div>
+            <dn-astro-time-chart [model]="v.hfr" [markers]="markers()" [showXAxis]="false" height="150px" ariaLabel="HFR im Zeitverlauf" />
+            <div class="series-label" style="color: var(--c2)">Sterne</div>
+            <dn-astro-time-chart
+              [model]="v.stars"
+              [markers]="markers()"
+              [xTicks]="v.xTicks"
+              height="150px"
+              ariaLabel="Anzahl Sterne im Zeitverlauf"
+            />
+          </section>
+        }
+        @if (p.panels.focus) {
+          <section class="card panel grow">
+            <header class="panel-head">
+              <div>
+                <h3>Fokus &amp; Temperatur</h3>
+                <p>Fokusposition (Schritte) folgt der Temperatur – Stufen = Autofokus-Läufe</p>
+              </div>
+            </header>
+            <div class="series-label" style="color: var(--c2)">Fokusposition</div>
+            <dn-astro-time-chart
+              [model]="v.focus"
+              [axisWidth]="92"
+              [showXAxis]="false"
+              height="150px"
+              ariaLabel="Fokusposition im Zeitverlauf"
+              emptyText="Kein Fokussierer verbunden"
+            />
+            <div class="series-label" style="color: var(--c1)">Temperatur (°C)</div>
+            <dn-astro-time-chart
+              [model]="v.temp"
+              [axisWidth]="92"
+              [xTicks]="v.xTicks"
+              height="150px"
+              ariaLabel="Temperatur im Zeitverlauf"
+              emptyText="Keine Temperatur gemeldet"
+            />
+          </section>
+        }
+      </div>
+    }
+
+    @if (p.panels.sky || p.panels.filter) {
+      <div class="row">
+        @if (p.panels.sky) {
+          <section class="card panel grow">
+            <header class="panel-head">
+              <div>
+                <h3>Himmelsqualität</h3>
+                <p>Himmelsqualität (mag/″²) und Bortle-Klassen</p>
+              </div>
+              <div class="big-value">
+                <div>{{ v.bortleNow }}</div>
+                <small>aktuell</small>
+              </div>
+            </header>
+            <dn-astro-time-chart
+              [model]="v.sky"
+              [markers]="markers()"
+              [xTicks]="v.xTicks"
+              [axisWidth]="72"
+              height="270px"
+              ariaLabel="Himmelsqualität im Zeitverlauf"
+              emptyText="Kein Himmelsqualitäts-Messgerät verbunden"
+            />
+          </section>
+        }
+        @if (p.panels.filter) {
+          <dn-astro-filter-card class="grow" [view]="v" />
+        }
+      </div>
+    }
+
+    @if (p.panels.stats || p.panels.rotator || p.panels.log) {
+      <div class="row bottom">
+        @if (p.panels.stats) {
+          <section class="card panel grow-14">
+            <header class="panel-head">
+              <div>
+                <h3>Bildstatistik</h3>
+                <p>Hintergrund steigt mit Wolken – Sprünge kommen vom Filterwechsel</p>
+              </div>
+              <ul class="legend">
+                <li><i style="background: var(--c1)"></i>Mittelwert</li>
+                <li><i style="background: var(--c2)"></i>Median</li>
+                <li><i class="area"></i>± Std.-Abw.</li>
+              </ul>
+            </header>
+            <dn-astro-time-chart
+              [model]="v.stats"
+              [axisWidth]="80"
+              [xTicks]="v.xTicks"
+              height="auto"
+              ariaLabel="Mittelwert und Median mit Standardabweichung im Zeitverlauf"
+            />
+          </section>
+        }
+        @if (p.panels.rotator) {
+          <dn-astro-rotator-card class="grow-06" [rotator]="v.rotator" />
+        }
+        @if (p.panels.log) {
+          <dn-astro-log-card class="grow" [log]="v.log" />
+        }
+      </div>
+    }
+
+    @if (!anyPanel()) {
+      <div class="card panel hint">Alle Bereiche sind ausgeblendet – Einstellungen → Astrosession → Angezeigte Werte.</div>
+    }
+  </div>
+} @else {
+  <div class="card empty">
+    @if (!data()) {
+      @if (info().lastError) {
+        <span class="warn">Keine Astro-Daten – {{ info().lastError }}</span>
+      } @else {
+        Warte auf die ersten Daten …
+      }
+    } @else if (data()!.source === 'None') {
+      <h2>Datenquelle ausgeschaltet</h2>
+      <p>
+        Die Astrosession zeigt die Werte je gespeichertem Bild aus N.I.N.A. bzw. StarMessenger: Guiding, HFR, Sterne,
+        Himmelsqualität, Fokus, Filter und gesendete StarMessages. Einschalten: <code>Astro:Mode = Live</code>.
+      </p>
+    } @else {
+      <h2>Noch keine Bilder</h2>
+      <p>
+        Sobald StarMessenger das erste Bild sendet, erscheint die Session hier automatisch. Verbindung einrichten:
+        Einstellungen → Astrosession.
+      </p>
+    }
+  </div>
+}

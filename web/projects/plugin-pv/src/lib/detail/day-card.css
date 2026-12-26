@@ -1,4 +1,5 @@
 :host {
+  position: relative;
   min-width: 0;
   min-height: 0;
   overflow: hidden;
@@ -10,13 +11,20 @@
 
 header {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 24px;
 }
 
 .titles {
+  flex: 1;
   min-width: 0;
+}
+
+.heading {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
 }
 
 h2 {
@@ -29,14 +37,14 @@ h2 {
 .sub {
   font-size: 22px;
   color: var(--muted);
-  margin-top: 4px;
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .legend {
-  margin: 6px 0 0;
+  margin: 8px 0 0;
   padding: 0;
   list-style: none;
   display: flex;
@@ -52,7 +60,47 @@ h2 {
   gap: 10px;
 }
 
-/* Kennzeichen der Reihen: Fläche + Linie für die Erzeugung, Linie für den Verbrauch. */
+.warn {
+  color: var(--warn);
+}
+
+/* Der gewählte Tag lädt noch: Der zuletzt gezeigte bleibt abgedunkelt stehen. */
+.pending {
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+/* Hinweis über dem Diagramm. Kommt verzögert: Gespeicherte Tage sind sofort da und sollen nicht flackern. */
+.notice {
+  position: absolute;
+  left: 50%;
+  bottom: 130px;
+  transform: translateX(-50%);
+  padding: 20px 32px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-field);
+  background: var(--panel2);
+  font-size: 26px;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+  animation: notice 0s 0.8s both;
+}
+
+.hint {
+  margin-top: 4px;
+  font-size: 22px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+@keyframes notice {
+  from {
+    visibility: hidden;
+  }
+}
+
+/* Kennzeichen der Reihen: Fläche + Linie für die Erzeugung, Linien für Haus und Fahrzeug. */
 .key {
   display: inline-block;
   flex: none;
@@ -67,9 +115,15 @@ h2 {
   box-sizing: border-box;
 }
 
-.key-load {
+.key-home {
   height: 3px;
   background: var(--c1);
+}
+
+/* Auto in --c3: im Nachtmodus sind --c1 und --ok gleich, --c3 bleibt unterscheidbar. */
+.key-vehicle {
+  height: 3px;
+  background: var(--c3);
 }
 
 /* Netz und Akku sind nicht im Diagramm: leeres Feld, damit die Texte bündig bleiben. */
@@ -81,7 +135,6 @@ h2 {
 .stats {
   margin: 0;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
 }
 
@@ -165,7 +218,8 @@ svg {
 }
 
 .pv-line,
-.load-line {
+.home-line,
+.vehicle-line {
   fill: none;
   stroke-width: 2.5px;
   stroke-linejoin: round;
@@ -176,8 +230,12 @@ svg {
   stroke: var(--c2);
 }
 
-.load-line {
+.home-line {
   stroke: var(--c1);
+}
+
+.vehicle-line {
+  stroke: var(--c3);
 }
 
 .x-axis {
@@ -217,8 +275,12 @@ svg {
   background: var(--c2);
 }
 
-.mark-load {
+.mark-home {
   background: var(--c1);
+}
+
+.mark-vehicle {
+  background: var(--c3);
 }
 
 /* Auswahl per Touch / Maus */
@@ -245,8 +307,12 @@ svg {
   background: var(--c2);
 }
 
-.dot-load {
+.dot-home {
   background: var(--c1);
+}
+
+.dot-vehicle {
+  background: var(--c3);
 }
 
 .tooltip {

@@ -17,6 +17,25 @@
   --track: #1A2231;    /* leere Balken */
   --onAccent: #0A0E15; /* Text auf --c1 / --ok */
 
+  /* Astro (StarMessenger): Total-Linie, Bortle-Bänder, Filterfarben */
+  --c3: #E7ECF4;
+  --band: rgba(160, 190, 255, 0.05);
+  --fL: #D8DEE9;
+  --fR: #F07167;
+  --fG: #5FD39A;
+  --fB: #6CB4FF;
+  --fHa: #C77DFF;
+  --fO3: #4FD1C5;
+  --fS2: #E9C46A;
+
+  /* Kalender: Farbe je Kalender, in der Reihenfolge der Quelle */
+  --k1: #6CB4FF;
+  --k2: #5FD39A;
+  --k3: #F6A04D;
+  --k4: #C77DFF;
+  --k5: #E9C46A;
+  --k6: #F28BB2;
+
   /* Schrift (lokal über @fontsource, siehe angular.json) */
   --font-display: 'Space Grotesk', Inter, system-ui, sans-serif;
   --font-body: Inter, system-ui, sans-serif;
@@ -53,6 +72,21 @@
   --warn: #FFD0C8;
   --track: #1E0707;
   --onAccent: #000000;
+  --c3: #FFB0A6;
+  --band: rgba(255, 90, 70, 0.06);
+  --fL: #FFB0A6;
+  --fR: #FF7466;
+  --fG: #D45A4C;
+  --fB: #B23A2F;
+  --fHa: #7E2219;
+  --fO3: #E0584A;
+  --fS2: #FFC4BB;
+  --k1: #FF7466;
+  --k2: #FFC4BB;
+  --k3: #B23A2F;
+  --k4: #D45A4C;
+  --k5: #FFB0A6;
+  --k6: #7E2219;
 }
 
 /* Fenster beliebiger Größe; die Shell skaliert die 1920 × 1200 große Oberfläche hinein, der Rand bleibt --bg. */
@@ -119,6 +153,16 @@ button {
 }
 .icon-button:disabled {
   cursor: default;
+}
+
+/* Kiosk am Pi-Display (KioskMode, ?kiosk): kein Mauszeiger, Links und Bilder nicht per langem Drücken ziehen */
+html.kiosk,
+html.kiosk * {
+  cursor: none !important;
+}
+html.kiosk a,
+html.kiosk img {
+  -webkit-user-drag: none;
 }
 
 /* Große Zahlen und Überschriften */

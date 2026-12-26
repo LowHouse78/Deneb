@@ -41,14 +41,37 @@ internal static class AutoViewBuilder
             return null;
         }
         var raw = e?.ChargingStatus ?? t?.ChargingStatus;
-        var state = raw?.ToLowerInvariant() switch
-        {
-            "none" => ChargingState.NotCharging,
-            "charging" => ChargingState.Charging,
-            _ => ChargingState.Unknown,
-        };
+        var state = State(raw);
         var lastEvent = notifications?.FirstOrDefault(n => n.Kind == NotificationKind.Charging);
-        return new ChargingInfo(e?.BatteryLevel ?? t?.BatteryLevel, state, raw, lastEvent);
+        return new ChargingInfo(e?.BatteryLevel ?? t?.BatteryLevel, state, raw, lastEvent, EstimatedFullAt(e, state));
+    }
+
+    /// <summary>Das Fahrzeug hat zuletzt gemeldet, dass es lädt.</summary>
+    internal static bool IsCharging(AutoSourceData s) =>
+        State(s.Electric.Value?.ChargingStatus ?? s.Telemetry.Value?.ChargingStatus) == ChargingState.Charging;
+
+    private static ChargingState State(string? chargingStatus) => chargingStatus?.ToLowerInvariant() switch
+    {
+        "none" => ChargingState.NotCharging,
+        "charging" => ChargingState.Charging,
+        _ => ChargingState.Unknown,
+    };
+
+    /// <summary>Höchstens ein Tag; größere Werte sind Platzhalter (65535 außerhalb des Ladens).</summary>
+    private const int MaxRemainingChargeMinutes = 24 * 60;
+
+    /// <summary>
+    /// Meldezeit + Restladezeit. Die Restladezeit gilt ab der Meldung des Fahrzeugs, nicht ab dem Abruf – die Daten
+    /// können Stunden alt sein. Deshalb eine Uhrzeit statt „noch 1 h 40 min“.
+    /// </summary>
+    private static DateTimeOffset? EstimatedFullAt(ElectricStatus? e, ChargingState state)
+    {
+        if (state != ChargingState.Charging || e?.RemainingChargeTime is not { } minutes
+            || minutes is <= 0 or > MaxRemainingChargeMinutes)
+        {
+            return null;
+        }
+        return (e.DcmTimestamp ?? e.LastUpdateTimestamp)?.AddMinutes(minutes);
     }
 
     internal static RangeInfo? Range(AutoSourceData s)

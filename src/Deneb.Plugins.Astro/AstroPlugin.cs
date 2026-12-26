@@ -1,28 +1,53 @@
 using Deneb.Plugins.Abstractions;
+using Deneb.Plugins.Astro.Mapping;
+using Deneb.Plugins.Astro.Model;
+using Deneb.Plugins.Astro.Source;
+using Microsoft.Extensions.Options;
 
 namespace Deneb.Plugins.Astro;
 
 /// <summary>
-/// Astrosession: Status der laufenden bzw. letzten Aufnahmenacht (StarMessenger / N.I.N.A.).
+/// Astrosession: Werte je gespeichertem Bild (StarMessenger / N.I.N.A.): Guiding, HFR, Sterne, Himmelsqualität, Fokus,
+/// Filter, StarMessages. Kachel = laufende bzw. letzte Session; die Detailansicht blättert durch alle Sessions
+/// (<see cref="AstroSessionSplitter"/>), jede wird einzeln abgerufen.
 /// </summary>
 /// <remarks>
-/// Gerüst: Liefert noch keine Daten (Endpunkte antworten mit 204).
-/// Datenquelle ist noch offen (N.I.N.A. Advanced API oder StarMessenger-Endpunkt, siehe CLAUDE.md).
+/// Datenquelle (<see cref="IAstroSource"/>) nach <c>Astro:Mode</c>: <c>Live</c> (Standard) zeigt, was StarMessenger
+/// gesendet hat, <c>Demo</c> Beispielnächte, <c>Off</c> „Keine Datenquelle eingerichtet“.
+/// Abfragen lesen nur den vorgehaltenen Stand des letzten Refreshs.
 /// </remarks>
-public sealed class AstroPlugin : IDashboardPlugin
+public sealed class AstroPlugin(IAstroSource source, IOptions<AstroPluginOptions> options, TimeProvider time)
+    : IDashboardPlugin, IPluginDetailItems, IPluginCredentials
 {
-    public string Id => "astro";
+    private readonly AstroPluginOptions _options = options.Value;
+    private volatile AstroViews? _views;
+
+    public const string PluginId = "astro";
+
+    public string Id => PluginId;
 
     public string Name => "Astrosession";
 
     public TileSize TileSize => TileSize.Wide2x1;
 
-    /// <summary>Vorläufig; während einer Session sollten Bilder und Status zeitnah erscheinen.</summary>
-    public TimeSpan PollInterval => TimeSpan.FromMinutes(1);
+    public TimeSpan PollInterval => _options.PollInterval;
 
-    public Task RefreshAsync(CancellationToken ct) => Task.CompletedTask;
+    public IReadOnlyList<CredentialField> CredentialFields { get; } =
+    [
+        new($"{AstroPluginOptions.SectionName}:{nameof(AstroPluginOptions.ApiKey)}", "Schlüssel", CredentialKind.Generated,
+            "In StarMessenger unter „Send Data to StarBoard“ eintragen."),
+    ];
 
-    public Task<object?> GetTileDataAsync(CancellationToken ct) => Task.FromResult<object?>(null);
+    public async Task RefreshAsync(CancellationToken ct)
+    {
+        var snapshot = await source.LoadAsync(ct).ConfigureAwait(false);
+        _views = new AstroViews(source.Kind, snapshot, time.GetUtcNow());
+    }
 
-    public Task<object?> GetDetailDataAsync(CancellationToken ct) => Task.FromResult<object?>(null);
+    public Task<object?> GetTileDataAsync(CancellationToken ct) => Task.FromResult<object?>(_views?.Tile);
+
+    public Task<object?> GetDetailDataAsync(CancellationToken ct) => Task.FromResult<object?>(_views?.Latest());
+
+    /// <param name="key"><see cref="AstroSessionInfo.Id"/></param>
+    public Task<object?> GetDetailItemAsync(string key, CancellationToken ct) => Task.FromResult<object?>(_views?.Session(key));
 }

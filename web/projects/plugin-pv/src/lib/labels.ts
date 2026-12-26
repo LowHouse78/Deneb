@@ -1,5 +1,5 @@
 import { Tone } from '@deneb/core';
-import { InverterState, PvBatteryInfo } from './models';
+import { InverterState, VehicleChargeState } from './models';
 
 /*
  * Zahlenformate und feste deutsche Texte des PV-Plugins.
@@ -103,16 +103,24 @@ export function batteryState(batteryW: number | null): StateText {
   return { label: 'Ruht', tone: 'muted' };
 }
 
-/** „lädt mit 703 W“ / „entlädt mit 1,20 kW“ / „ruht“. */
-export function batteryFlowText(battery: Pick<PvBatteryInfo, 'powerW'>): string {
-  const w = battery.powerW;
-  if (w === null) {
-    return 'keine aktuellen Werte';
-  }
-  if (Math.abs(w) < IDLE_W) {
-    return 'ruht';
-  }
-  return `${w < 0 ? 'lädt' : 'entlädt'} mit ${powerText(w)}`;
+/** Chip an der Wallbox – kurz, die Karte ist schmal. */
+const VEHICLE_STATES: Record<VehicleChargeState, StateText> = {
+  NoCar: { label: 'Kein Auto', tone: 'muted' },
+  Charging: { label: 'Lädt', tone: 'charge' },
+  Waiting: { label: 'Angesteckt', tone: 'accent' },
+  Complete: { label: 'Geladen', tone: 'ok' },
+  Error: { label: 'Fehler', tone: 'warn' },
+  Offline: { label: 'Getrennt', tone: 'warn' },
+  Unknown: { label: 'Unbekannt', tone: 'muted' },
+};
+
+export function vehicleState(state: VehicleChargeState): StateText {
+  return VEHICLE_STATES[state] ?? VEHICLE_STATES.Unknown;
+}
+
+/** Ein Fahrzeug steckt an der Wallbox. */
+export function carPresent(state: VehicleChargeState): boolean {
+  return state === 'Charging' || state === 'Waiting' || state === 'Complete' || state === 'Error';
 }
 
 const INVERTER_STATES: Record<InverterState, StateText> = {

@@ -59,6 +59,21 @@ public class AutoPluginRegistrationTests
         Assert.Contains($"Auto:Mileage:{key}", ex.Message);
     }
 
+    [Theory]
+    [InlineData("MinInterval", "00:00:30")]
+    [InlineData("AnswerTimeout", "00:00:05")]
+    [InlineData("AnswerTimeout", "00:02:00")]
+    [InlineData("AnswerCheckInterval", "00:00:00")]
+    public void Invalid_vehicle_request_settings_are_rejected(string key, string value)
+    {
+        using var sp = Build(new() { [$"Auto:VehicleRequest:{key}"] = value });
+
+        var ex = Assert.Throws<Microsoft.Extensions.Options.OptionsValidationException>(
+            () => sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<AutoPluginOptions>>().Value);
+
+        Assert.Contains($"Auto:VehicleRequest:{key}", ex.Message);
+    }
+
     [Fact]
     public void Live_is_the_default()
     {

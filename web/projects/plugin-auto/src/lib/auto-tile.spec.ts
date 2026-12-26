@@ -28,6 +28,15 @@ describe('AutoTile', () => {
     expect(el.querySelector('dn-progress-bar')?.getAttribute('aria-valuenow')).toBe('69');
   });
 
+  it('zeigt beim Laden Status und Balken in Grün', () => {
+    const el = render({ ...sample, charging: { ...sample.charging!, state: 'Charging', rawStatus: 'charging' } });
+
+    const chip = el.querySelector('dn-chip')!;
+    expect(text(chip as HTMLElement)).toBe('Lädt');
+    expect(chip.classList).toContain('tone-ok');
+    expect(el.querySelector('dn-progress-bar .fill')!.classList).not.toContain('charging');
+  });
+
   it('zeigt statt der Statusfelder die Laufleistung', () => {
     const el = render(sample);
 

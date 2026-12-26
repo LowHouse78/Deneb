@@ -30,7 +30,11 @@ public static class PluginEndpoints
     /// <item><c>GET  /api/plugins/{id}</c> – ein Plugin mit Abrufstatus</item>
     /// <item><c>GET  /api/plugins/{id}/tile</c> – Kacheldaten (204, solange keine vorliegen)</item>
     /// <item><c>GET  /api/plugins/{id}/detail</c> – Detaildaten (204, solange keine vorliegen)</item>
+    /// <item><c>GET  /api/plugins/{id}/detail/{key}</c> – ein Eintrag der Detailansicht (<see cref="IPluginDetailItems"/>), sonst 404</item>
     /// <item><c>POST /api/plugins/{id}/refresh</c> – sofortigen Refresh anstoßen (202); Ergebnis kommt per SignalR</item>
+    /// <item><c>GET/PUT /api/plugins/{id}/credentials</c> – Zugangsdaten (siehe <see cref="CredentialEndpoints"/>)</item>
+    /// <item><c>POST /api/plugins/{id}/credentials/generate</c> – neuen Schlüssel erzeugen, einmalig im Klartext</item>
+    /// <item><c>GET/PUT /api/plugins/{id}/preferences</c> – Anzeige-Einstellungen (siehe <see cref="PreferenceEndpoints"/>)</item>
     /// </list>
     /// </summary>
     public static IEndpointRouteBuilder MapPluginApi(this IEndpointRouteBuilder app)
@@ -51,13 +55,45 @@ public static class PluginEndpoints
         api.MapGet("/{id}/detail", (string id, PluginRegistry registry, CancellationToken ct) =>
             GetDataAsync(registry, id, static (p, c) => p.GetDetailDataAsync(c), ct));
 
-        api.MapPost("/{id}/refresh", (string id, PluginPollingService polling) =>
-            polling.RequestRefresh(id) ? Results.Accepted() : Results.NotFound());
+        api.MapGet("/{id}/detail/{key}", GetDetailItemAsync);
+
+        api.MapPost("/{id}/refresh", (string id, PluginRegistry registry, PluginPollingService polling) =>
+        {
+            if (!registry.TryGet(id, out var plugin))
+            {
+                return Results.NotFound();
+            }
+            // Vor dem Anstoßen, damit schon der dadurch ausgelöste Refresh davon weiß.
+            (plugin as IPluginUserRefresh)?.UserRefreshRequested();
+            polling.RequestRefresh(id);
+            return Results.Accepted();
+        });
+
+        api.MapCredentialApi();
+        api.MapPreferenceApi();
 
         // Unbekannte API-Pfade nicht auf die Angular-index.html umleiten.
         app.Map("/api/{**rest}", () => Results.NotFound());
 
         return app;
+    }
+
+    private static async Task<IResult> GetDetailItemAsync(
+        string id, string key, PluginRegistry registry, CancellationToken ct)
+    {
+        if (!registry.TryGet(id, out var plugin) || plugin is not IPluginDetailItems items)
+        {
+            return Results.NotFound();
+        }
+        try
+        {
+            return await items.GetDetailItemAsync(key, ct) is { } item ? Results.Ok(item) : Results.NotFound();
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            // Normal beim schnellen Blättern: Der Browser wartet nicht mehr auf diesen Eintrag. Die Antwort liest niemand.
+            return Results.StatusCode(StatusCodes.Status499ClientClosedRequest);
+        }
     }
 
     private static async Task<IResult> GetDataAsync(

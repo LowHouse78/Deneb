@@ -24,9 +24,33 @@ describe('PvTile', () => {
     expect(text(el.querySelector('.value')!)).toBe('1,26 kW');
     expect([...el.querySelectorAll('.fact')].map((f) => text(f))).toEqual([
       '500 W Hausverbrauch',
+      '8,42 kWh Auto angesteckt',
       '6 W Ausgeglichen',
       '15 % Akku lädt',
     ]);
+  });
+
+  it('zeigt das ladende Auto und den Hausverbrauch ohne Auto', () => {
+    const el = render({
+      ...sample,
+      now: { ...sample.now, loadW: 4180, homeW: 500, vehicleW: 3680 },
+      vehicle: { state: 'Charging', powerW: 3680, sessionWh: 1200 },
+    });
+
+    const facts = [...el.querySelectorAll('.fact')];
+    expect(facts.slice(0, 2).map((f) => text(f))).toEqual(['500 W Hausverbrauch', '3,68 kW Auto lädt']);
+    expect(facts[1].classList).toContain('tone-charge');
+  });
+
+  it('zeigt kein Auto, wenn keins angesteckt oder die Wallbox getrennt ist', () => {
+    for (const state of ['NoCar', 'Offline'] as const) {
+      const el = render({ ...sample, vehicle: { state, powerW: null, sessionWh: null } });
+      expect(text(el)).not.toContain('Auto');
+      TestBed.resetTestingModule();
+    }
+    expect(text(render({ ...sample, vehicle: { state: 'Complete', powerW: 0, sessionWh: 30_500 } }))).toContain(
+      '30,5 kWh Auto geladen',
+    );
   });
 
   it('zeigt Einspeisung und fehlende Anlagen', () => {
@@ -44,7 +68,7 @@ describe('PvTile', () => {
   });
 
   it('lässt den Akku weg, wenn keine Anlage einen hat', () => {
-    const el = render({ ...sample, now: { ...sample.now, batteryW: null, batterySoc: null } });
+    const el = render({ ...sample, vehicle: null, now: { ...sample.now, batteryW: null, batterySoc: null } });
 
     expect(el.querySelectorAll('.fact').length).toBe(2);
   });

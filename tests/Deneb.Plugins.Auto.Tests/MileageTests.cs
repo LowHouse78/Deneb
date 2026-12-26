@@ -109,6 +109,7 @@ public class AutoPluginMileageTests
             _client,
             _history,
             Options.Create(new AutoPluginOptions { Mileage = mileage }),
+            [],
             _time,
             NullLogger<AutoPlugin>.Instance);
         await plugin.RefreshAsync(_ct);
@@ -144,6 +145,7 @@ public class AutoPluginMileageTests
             _client,
             _history,
             Options.Create(new AutoPluginOptions { Mileage = Contract() }),
+            [],
             _time,
             NullLogger<AutoPlugin>.Instance);
 

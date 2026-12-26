@@ -7,7 +7,7 @@ internal sealed class TestPlugin(
     string id = "test",
     TileSize tileSize = TileSize.Small1x1,
     TimeSpan? pollInterval = null,
-    string? name = null) : IDashboardPlugin
+    string? name = null) : IDashboardPlugin, IPluginUserRefresh
 {
     private int _refreshCount;
     private volatile object? _data;
@@ -27,6 +27,13 @@ internal sealed class TestPlugin(
     public string? FailWith { get; set; }
 
     public int RefreshCount => Volatile.Read(ref _refreshCount);
+
+    private int _userRefreshes;
+
+    /// <summary>Wie oft der Nutzer aktualisiert hat (<c>POST …/refresh</c>).</summary>
+    public int UserRefreshes => Volatile.Read(ref _userRefreshes);
+
+    public void UserRefreshRequested() => Interlocked.Increment(ref _userRefreshes);
 
     public async Task RefreshAsync(CancellationToken ct)
     {

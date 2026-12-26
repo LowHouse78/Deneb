@@ -28,6 +28,9 @@ public sealed class FakeToyotaApiClient(IOptions<ToyotaApiOptions> options, IHos
         ? null
         : Path.GetFullPath(Path.Combine(environment.ContentRootPath, options.Value.FakeDataPath));
 
+    /// <summary>Hinter den Dateien steht kein Fahrzeug, das antworten könnte.</summary>
+    public override Task<bool> RequestElectricStatusAsync(CancellationToken ct) => Task.FromResult(false);
+
     protected override Task<Stream> OpenAsync(ToyotaEndpoint endpoint, CancellationToken ct)
     {
         if (DataDirectory is null)

@@ -1,0 +1,16 @@
+{
+  "type": "fullStatus",
+  "partial": false,
+  "status": {
+    "car": 3,
+    "alw": false,
+    "acu": null,
+    "amp": 16,
+    "lmo": 4,
+    "err": 0,
+    "wh": 8420.5,
+    "eto": 412300,
+    "nrg": [231, 232, 230, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "fwv": "40.7"
+  }
+}

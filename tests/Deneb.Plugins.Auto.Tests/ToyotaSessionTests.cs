@@ -31,8 +31,13 @@ public sealed class ToyotaSessionTests : IDisposable
         return o;
     }
 
-    private ToyotaSession Session(ToyotaApiOptions? options = null) =>
-        _session = new ToyotaSession(_server.Http, new TestOptionsMonitor<ToyotaApiOptions>(options ?? Options()), _time, NullLogger<ToyotaSession>.Instance);
+    private readonly TestOptionsMonitor<ToyotaApiOptions> _options = new(new ToyotaApiOptions());
+
+    private ToyotaSession Session(ToyotaApiOptions? options = null)
+    {
+        _options.CurrentValue = options ?? Options();
+        return _session = new ToyotaSession(_server.Http, _options, _time, NullLogger<ToyotaSession>.Instance);
+    }
 
     public void Dispose() => _session?.Dispose();
 
@@ -130,6 +135,29 @@ public sealed class ToyotaSessionTests : IDisposable
         _server.RejectPassword = false;
         _time.Now += TimeSpan.FromMinutes(2);
         Assert.Equal("at-1", (await session.GetAsync(_ct)).AccessToken);
+    }
+
+    [Fact]
+    public async Task New_credentials_end_the_pause_and_replace_the_session()
+    {
+        _server.RejectPassword = true;
+        var session = Session();
+        await Assert.ThrowsAsync<ToyotaSessionException>(() => session.GetAsync(_ct));
+
+        // In den Einstellungen korrigiert: sofort neu anmelden, nicht erst nach LoginRetryDelay.
+        _server.RejectPassword = false;
+        _options.CurrentValue = Options(o => o.Password = "korrigiert");
+        Assert.Equal("at-1", (await session.GetAsync(_ct)).AccessToken);
+        Assert.Contains("\"value\":\"korrigiert\"", _server.Http.Requests[^4].Body);
+
+        // Gleiche Werte: Sitzung bleibt; anderes Konto: neue Anmeldung und neues Fahrzeug.
+        var steps = _server.Steps.Count;
+        await session.GetAsync(_ct);
+        Assert.Equal(steps, _server.Steps.Count);
+
+        _options.CurrentValue = Options(o => o.Username = "other@example.test");
+        await session.GetAsync(_ct);
+        Assert.Equal(["authenticate", "authenticate", "authorize", "token", "vehicles"], _server.Steps.Skip(steps));
     }
 
     [Fact]

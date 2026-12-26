@@ -21,6 +21,8 @@ export class DashboardHub implements OnDestroy {
   readonly updated$ = new Subject<string>();
   /** `PluginRefreshFailed(id)`: Abruf fehlgeschlagen, Daten unverändert. */
   readonly failed$ = new Subject<string>();
+  /** `PluginPreferencesChanged(id)`: Anzeige-Einstellungen wurden gespeichert (von irgendeinem Gerät). */
+  readonly preferencesChanged$ = new Subject<string>();
   /** Verbindung (wieder) hergestellt; vorher verpasste Meldungen sind verloren. */
   readonly connected$ = new Subject<void>();
 
@@ -41,6 +43,7 @@ export class DashboardHub implements OnDestroy {
       .build();
     connection.on('PluginUpdated', (id: string) => this.updated$.next(id));
     connection.on('PluginRefreshFailed', (id: string) => this.failed$.next(id));
+    connection.on('PluginPreferencesChanged', (id: string) => this.preferencesChanged$.next(id));
     connection.onreconnecting(() => this.state.set('reconnecting'));
     connection.onreconnected(() => this.onConnected());
     connection.onclose(() => this.scheduleStart());

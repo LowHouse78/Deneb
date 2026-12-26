@@ -112,16 +112,33 @@ public sealed partial class ToyotaSession(
     private string? _vin;
     private string? _revokedToken;
     private Failure? _failure;
+    private Credentials? _credentials;
 
     private sealed record Tokens(string Access, string Refresh, DateTimeOffset ExpiresAt, string UserUuid);
 
     private sealed record Failure(DateTimeOffset Until, ToyotaSessionException Error);
+
+    /// <summary>Womit die aktuelle Sitzung angemeldet ist; nur zum Vergleich im Speicher, nie protokolliert.</summary>
+    private sealed record Credentials(string? Username, string? Password, string? ApiKey, string? Vin);
 
     public async Task<ToyotaSessionInfo> GetAsync(CancellationToken ct)
     {
         await _lock.WaitAsync(ct);
         try
         {
+            var o = options.CurrentValue;
+            var credentials = new Credentials(o.Username, o.Password, o.ApiKey, o.Vin);
+            if (_credentials is not null && _credentials != credentials)
+            {
+                // Neue Zugangsdaten (Einstellungen): alte Sitzung verwerfen und auch eine laufende Pause nach
+                // abgelehnter Anmeldung beenden – der Nutzer hat ja gerade etwas korrigiert.
+                _tokens = null;
+                _vin = null;
+                _failure = null;
+                LogCredentialsChanged();
+            }
+            _credentials = credentials;
+
             var now = time.GetUtcNow();
             if (_failure is { } failure && now < failure.Until)
             {
@@ -129,7 +146,6 @@ public sealed partial class ToyotaSession(
                 throw new ToyotaSessionException(e.Message, null, e.StatusCode, e.Rejected);
             }
 
-            var o = options.CurrentValue;
             try
             {
                 _tokens = await EnsureTokensAsync(o, now, ct);
@@ -456,6 +472,9 @@ public sealed partial class ToyotaSession(
         }
         return null;
     }
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Toyota: Zugangsdaten geändert, neue Anmeldung.")]
+    private partial void LogCredentialsChanged();
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Toyota: angemeldet, Token gültig bis {ExpiresAt:u}.")]
     private partial void LogLoggedIn(DateTimeOffset expiresAt);

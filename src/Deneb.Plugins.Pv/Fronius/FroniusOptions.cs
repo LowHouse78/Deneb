@@ -28,6 +28,12 @@ public sealed class FroniusOptions
     public TimeSpan Timeout { get; set; } = TimeSpan.FromSeconds(10);
 
     /// <summary>
+    /// Wartezeit für einen Tag aus dem Archiv. Großzügig: Der Hybrid braucht 10–15 s, und nach einer abgebrochenen
+    /// Anfrage antwortet sein Archiv eine Weile gar nicht mehr.
+    /// </summary>
+    public TimeSpan ArchiveTimeout { get; set; } = TimeSpan.FromSeconds(60);
+
+    /// <summary>
     /// Alle Anlagen hinter demselben Netzanschluss. Höchstens eine davon sollte einen Zähler am Netzanschluss haben;
     /// ein Wechselrichter darf nur einmal vorkommen (nicht zusätzlich über einen anderen Datamanager).
     /// </summary>

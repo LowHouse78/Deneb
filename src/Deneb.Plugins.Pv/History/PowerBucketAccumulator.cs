@@ -10,7 +10,7 @@ internal sealed class PowerBucketAccumulator(TimeSpan bucketSize)
 {
     private DateTimeOffset? _start;
     private int _samples;
-    private Mean _pv, _load, _import, _export, _charge, _discharge, _soc;
+    private Mean _pv, _load, _import, _export, _charge, _discharge, _soc, _vehicle;
 
     /// <summary>Der laufende, noch nicht abgeschlossene Abschnitt.</summary>
     public PowerSample? Current => _start is { } start ? Build(start) : null;
@@ -28,7 +28,7 @@ internal sealed class PowerBucketAccumulator(TimeSpan bucketSize)
         {
             finished = Build(current);
             _samples = 0;
-            _pv = _load = _import = _export = _charge = _discharge = _soc = default;
+            _pv = _load = _import = _export = _charge = _discharge = _soc = _vehicle = default;
         }
 
         _start = start;
@@ -46,6 +46,7 @@ internal sealed class PowerBucketAccumulator(TimeSpan bucketSize)
             _discharge.Add(Math.Max(0, battery));
         }
         _soc.Add(now.BatterySoc);
+        _vehicle.Add(now.VehicleW);
         return finished;
     }
 
@@ -58,7 +59,8 @@ internal sealed class PowerBucketAccumulator(TimeSpan bucketSize)
         _export.Value,
         _charge.Value,
         _discharge.Value,
-        _soc.Value);
+        _soc.Value,
+        _vehicle.Value);
 
     private struct Mean
     {

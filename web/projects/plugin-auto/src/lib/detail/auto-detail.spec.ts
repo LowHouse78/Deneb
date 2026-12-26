@@ -27,6 +27,21 @@ describe('AutoDetail', () => {
     expect(text(el.querySelector('dn-auto-location-card')!)).toContain('seit gestern 18:08 50,00000° N · 8,00000° O');
   });
 
+  it('zeigt beim Laden, wann der Akku voraussichtlich voll ist', () => {
+    const charging = { ...sample.charging!, state: 'Charging' as const, rawStatus: 'charging', estimatedFullAt: '2026-12-15T15:05:00Z' };
+    const { el } = render({ ...sample, charging });
+
+    expect(text(el.querySelector('dn-auto-charge-card')!)).toBe(
+      'Ladestand Lädt 69 % Voll voraussichtlich heute 16:05 Ladevorgang unterbrochen · So 14:51',
+    );
+    expect(el.querySelector('dn-auto-charge-card dn-chip')!.classList).toContain('tone-ok');
+    TestBed.resetTestingModule();
+
+    // Ohne Laden keine Schätzung, auch wenn ein alter Wert mitkommt
+    const stale = { ...sample.charging!, estimatedFullAt: '2026-12-15T15:05:00Z' };
+    expect(text(render({ ...sample, charging: stale }).el.querySelector('dn-auto-charge-card')!)).not.toContain('Voll');
+  });
+
   it('zeigt Warnbanner und Fahrzeugfelder', () => {
     const { el } = render(sample);
     const card = el.querySelector('dn-auto-vehicle-card')!;

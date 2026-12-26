@@ -1,8 +1,10 @@
+using System.Globalization;
 using Deneb.Plugins.Abstractions;
 using Deneb.Plugins.Pv.Fronius;
 using Deneb.Plugins.Pv.History;
 using Deneb.Plugins.Pv.Mapping;
 using Deneb.Plugins.Pv.Model;
+using Deneb.Plugins.Pv.Wattpilot;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
@@ -18,11 +20,25 @@ namespace Deneb.Plugins.Pv;
 /// zählt nach <see cref="PvPluginOptions.StaleAfter"/> aber nicht mehr zu den Momentanwerten; der Fehler steht in
 /// <see cref="PvDetailData.Sources"/>. Nur wenn der Leistungsfluss keiner Anlage abrufbar ist, schlägt der Refresh fehl.
 /// Die Momentanwerte jedes Refreshs werden zu 5-Minuten-Mittelwerten zusammengefasst und gespeichert (Tagesverlauf).
+/// Ist eine Wallbox (Wattpilot) eingerichtet, kommt ihr Stand aus der Verbindung im Hintergrund
+/// (<see cref="IWattpilotSource"/>); ihre Ladeleistung wird wie in Solar.web als eigener Verbraucher gezeigt.
+/// Vergangene Tage liefert <see cref="GetDetailItemAsync"/> aus dem gespeicherten Verlauf; was dort fehlt, wird einmal aus
+/// dem Archiv der Datamanager geholt (<see cref="PvArchive"/>). Lücken von heute werden nach dem Start ebenso gefüllt.
 /// </remarks>
-public sealed partial class PvPlugin : IDashboardPlugin
+public sealed partial class PvPlugin : IDashboardPlugin, IPluginCredentials, IPluginDetailItems
 {
+    /// <summary>Weiter zurück blättert niemand, und so lange heben die Datamanager nichts auf.</summary>
+    private const int MaxYearsBack = 20;
+
+    private static readonly TimeSpan BackfillRetry = TimeSpan.FromMinutes(30);
+    private static readonly TimeSpan BackfillSlack = TimeSpan.FromMinutes(15);
+
     private readonly IFroniusClient _client;
+    private readonly IOptionsMonitor<FroniusOptions> _fronius;
+    private readonly IWattpilotSource _wattpilot;
+    private readonly IOptionsMonitor<WattpilotOptions> _wattpilotOptions;
     private readonly IPowerHistoryStore _history;
+    private readonly PvArchive _archive;
     private readonly PvPluginOptions _options;
     private readonly TimeProvider _time;
     private readonly ILogger<PvPlugin> _logger;
@@ -31,6 +47,8 @@ public sealed partial class PvPlugin : IDashboardPlugin
     private readonly List<PowerSample> _today = [];
     private PvSourceData _sources;
     private DateTimeOffset? _todayStart;
+    private Task<PvDaySamples>? _backfill;
+    private DateTimeOffset _backfillAfter;
     private volatile Views? _views;
 
     private sealed record Views(PvTileData Tile, PvDetailData Detail);
@@ -39,17 +57,49 @@ public sealed partial class PvPlugin : IDashboardPlugin
         IFroniusClient client,
         IPowerHistoryStore history,
         IOptions<PvPluginOptions> options,
-        IOptions<FroniusOptions> fronius,
+        IOptionsMonitor<FroniusOptions> fronius,
+        IWattpilotSource wattpilot,
+        IOptionsMonitor<WattpilotOptions> wattpilotOptions,
         TimeProvider time,
         ILogger<PvPlugin> logger)
     {
+        _wattpilot = wattpilot;
+        _wattpilotOptions = wattpilotOptions;
         _client = client;
         _history = history;
         _options = options.Value;
         _time = time;
         _logger = logger;
-        _sources = new PvSourceData([.. fronius.Value.Systems.Select(SystemSources.Empty)]);
+        _fronius = fronius;
+        _archive = new PvArchive(client, history, time, logger);
+        _backfillAfter = _options.FillTodayFromArchive ? DateTimeOffset.MinValue : DateTimeOffset.MaxValue;
+        var systems = fronius.CurrentValue.Systems;
+        _sources = new PvSourceData([.. systems.Select(SystemSources.Empty)]);
+        CredentialFields = [.. systems.Select((system, i) => new CredentialField(
+            $"{FroniusOptions.SectionName}:Systems:{i}:{nameof(FroniusSystemOptions.BaseUrl)}",
+            system.DisplayName,
+            CredentialKind.Address,
+            "Adresse des Datamanagers im Heimnetz, z. B. http://192.168.178.20")),
+            new CredentialField(
+                $"{WattpilotOptions.SectionName}:{nameof(WattpilotOptions.Address)}",
+                "Wallbox (Wattpilot)",
+                CredentialKind.Address,
+                "Adresse des Wattpilot im Heimnetz, z. B. http://192.168.178.30 – leer lassen, wenn es keine Wallbox gibt",
+                Required: false),
+            new CredentialField(
+                $"{WattpilotOptions.SectionName}:{nameof(WattpilotOptions.Password)}",
+                "Passwort der Wallbox",
+                CredentialKind.Secret,
+                "Aus der Wattpilot-App (Einstellungen → WLAN → Passwort anzeigen) oder vom Aufkleber – nicht das Passwort des Fronius-Kontos",
+                Required: false)];
     }
+
+    /// <summary>
+    /// Adressen der Datamanager und Zugang zur Wallbox. Die lokale Solar API braucht keine Anmeldung; Name und
+    /// Reihenfolge der Anlagen bleiben in appsettings.json, nur die Adresse lässt sich in den Einstellungen ändern
+    /// (gilt ab dem nächsten Abruf). Die Wallbox verbindet sich nach dem Speichern neu.
+    /// </summary>
+    public IReadOnlyList<CredentialField> CredentialFields { get; }
 
     public string Id => "pv";
 
@@ -62,6 +112,31 @@ public sealed partial class PvPlugin : IDashboardPlugin
     public Task<object?> GetTileDataAsync(CancellationToken ct) => Task.FromResult<object?>(_views?.Tile);
 
     public Task<object?> GetDetailDataAsync(CancellationToken ct) => Task.FromResult<object?>(_views?.Detail);
+
+    /// <summary>
+    /// Ein vergangener Tag (<paramref name="key"/> = "yyyy-MM-dd", Berliner Kalendertag) als <see cref="PvPastDay"/>;
+    /// <c>null</c> für heute, die Zukunft und Unlesbares. Der erste Aufruf eines Tages kann 10–20 s dauern (Archiv).
+    /// </summary>
+    public async Task<object?> GetDetailItemAsync(string key, CancellationToken ct)
+    {
+        var now = _time.GetUtcNow();
+        var today = BerlinTime.DayOf(now);
+        if (!DateOnly.TryParseExact(key, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day)
+            || day >= today || day < today.AddYears(-MaxYearsBack))
+        {
+            return null;
+        }
+
+        var systems = _fronius.CurrentValue.Systems;
+        var result = await _archive.GetDayAsync(day, systems, ct);
+        return new PvPastDay(
+            PvViewBuilder.Day(BerlinTime.StartOfDay(day), result.Samples, now),
+            Names(result.SystemsWithoutData),
+            Names(result.FailedSystems));
+
+        IReadOnlyList<string> Names(IReadOnlyList<string> ids) =>
+            [.. ids.Select(id => systems.FirstOrDefault(s => s.Id == id)?.DisplayName ?? id)];
+    }
 
     public async Task RefreshAsync(CancellationToken ct)
     {
@@ -83,11 +158,19 @@ public sealed partial class PvPlugin : IDashboardPlugin
             throw new InvalidOperationException($"Keine Fronius-Anlage konfiguriert ({FroniusOptions.SectionName}:Systems).");
         }
 
-        var next = new PvSourceData(await Task.WhenAll(_sources.Systems.Select(s => RefreshSystemAsync(s, ct))));
+        // Geänderte Adressen (Einstellungen) übernehmen; Anlagen kommen und gehen nur mit einem Neustart.
+        var options = _fronius.CurrentValue.Systems;
+        var systems = _sources.Systems.Select(s =>
+            options.FirstOrDefault(o => o.Id == s.System.Id) is { } o && o.BaseUrl != s.System.BaseUrl ? s with { System = o } : s);
+        var next = new PvSourceData(
+            await Task.WhenAll(systems.Select(s => RefreshSystemAsync(s, ct))),
+            _wattpilot.Current,
+            _wattpilotOptions.CurrentValue.Name);
         _sources = next;
 
         var now = _time.GetUtcNow();
         await RecordHistoryAsync(next, now, ct);
+        BackfillToday(now);
 
         if (next.LastSuccess is { } fetchedAt)
         {
@@ -164,7 +247,7 @@ public sealed partial class PvPlugin : IDashboardPlugin
             _todayStart = dayStart;
             try
             {
-                _today.AddRange(await _history.GetRangeAsync(dayStart, dayStart.AddDays(1), ct));
+                _today.AddRange(await _history.GetRangeAsync(dayStart, BerlinTime.StartOfDay(BerlinTime.DayOf(now).AddDays(1)), ct));
             }
             catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
             {
@@ -202,6 +285,68 @@ public sealed partial class PvPlugin : IDashboardPlugin
             LogHistorySaveFailed(ex);
         }
     }
+
+    /// <summary>
+    /// Füllt Lücken von heute aus dem Archiv, einmal je Programmlauf. Die Abfrage dauert länger als ein Refresh und läuft
+    /// deshalb nebenher; übernommen wird ihr Ergebnis von dem Refresh, der sie fertig vorfindet.
+    /// </summary>
+    private void BackfillToday(DateTimeOffset now)
+    {
+        if (_backfill is null)
+        {
+            if (now >= _backfillAfter && HasGapToday(now))
+            {
+                var systems = _fronius.CurrentValue.Systems;
+                _backfill = Task.Run(() => _archive.GetDayAsync(BerlinTime.DayOf(now), systems, CancellationToken.None), CancellationToken.None);
+            }
+            return;
+        }
+        if (!_backfill.IsCompleted)
+        {
+            return;
+        }
+
+        var finished = _backfill;
+        _backfill = null;
+        if (finished.IsCompletedSuccessfully && finished.Result.FailedSystems.Count == 0)
+        {
+            _backfillAfter = DateTimeOffset.MaxValue;
+            // Die Datenbank enthält auch die eigenen Abschnitte; nur was dort (noch) nicht steht, bleibt aus dem Speicher.
+            var stored = finished.Result.Samples.Where(s => s.Start >= _todayStart).ToList();
+            var starts = stored.Select(s => s.Start).ToHashSet();
+            stored.AddRange(_today.Where(s => !starts.Contains(s.Start)));
+            _today.Clear();
+            _today.AddRange(stored);
+            return;
+        }
+
+        _backfillAfter = now + BackfillRetry;
+        if (finished.Exception is { } ex)
+        {
+            LogBackfillFailed(ex.GetBaseException());
+        }
+    }
+
+    /// <summary>Fehlt heute ein Abschnitt? Die letzten Minuten zählen nicht, sie stehen auch im Archiv noch nicht.</summary>
+    private bool HasGapToday(DateTimeOffset now)
+    {
+        if (_todayStart is not { } start)
+        {
+            return false;
+        }
+        var known = _today.Where(s => s.LoadW is not null).Select(s => s.Start).ToHashSet();
+        for (var at = start.ToUniversalTime(); at <= now - BackfillSlack; at += PowerHistory.BucketSize)
+        {
+            if (!known.Contains(at))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Lücken im heutigen PV-Verlauf konnten nicht gefüllt werden")]
+    private partial void LogBackfillFailed(Exception ex);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Fronius-Anlage {SystemId}, Endpunkt {Endpoint} fehlgeschlagen: {Error}")]
     private partial void LogFetchFailed(string systemId, FroniusEndpoint endpoint, string error);

@@ -50,7 +50,7 @@ function names(keys: readonly string[], map: Record<string, string>): string {
 export function chargingChip(charging: ChargingInfo | null): { label: string; tone: Tone } {
   switch (charging?.state) {
     case 'Charging':
-      return { label: 'Lädt', tone: 'charge' };
+      return { label: 'Lädt', tone: 'ok' };
     case 'NotCharging':
       return { label: 'Lädt nicht', tone: 'muted' };
     default:

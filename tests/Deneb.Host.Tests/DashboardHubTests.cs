@@ -25,6 +25,7 @@ public class DashboardHubTests
         Assert.Equal("a", await updates.Reader.ReadAsync(timeout.Token));
         Assert.Equal(2, plugin.RefreshCount);
         Assert.Equal(1, other.RefreshCount);
+        Assert.Equal((1, 0), (plugin.UserRefreshes, other.UserRefreshes));
     }
 
     [Fact]

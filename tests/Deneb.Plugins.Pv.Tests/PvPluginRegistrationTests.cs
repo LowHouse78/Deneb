@@ -1,5 +1,7 @@
 using Deneb.Plugins.Abstractions;
 using Deneb.Plugins.Pv.Fronius;
+using Deneb.Plugins.Pv.History;
+using Deneb.Plugins.Pv.Wattpilot;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -70,6 +72,22 @@ public class PvPluginRegistrationTests
     }
 
     [Theory]
+    [InlineData("Live", "Live", "pv.db")]
+    [InlineData("Fake", "Live", "pv.fake.db")]
+    [InlineData("Live", "Fake", "pv.fake.db")]
+    public void Test_data_never_goes_into_the_real_history(string fronius, string wattpilot, string file)
+    {
+        var config = TwoSystems(fronius);
+        config["Wattpilot:Mode"] = wattpilot;
+        config["Pv:DatabasePath"] = "somewhere/pv.db";
+        using var sp = Build(config);
+
+        var store = Assert.IsType<SqlitePowerHistoryStore>(sp.GetRequiredService<IPowerHistoryStore>());
+
+        Assert.Equal(Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "somewhere", file)), store.DatabaseFile);
+    }
+
+    [Theory]
     [InlineData("Fronius:Systems:1:Id", "hybrid", "kommt mehrfach vor")]
     [InlineData("Fronius:Systems:1:Id", "WR 2", "ist ungültig")]
     [InlineData("Fronius:Systems:1:BaseUrl", "", "BaseUrl fehlt")]
@@ -92,6 +110,50 @@ public class PvPluginRegistrationTests
         using var sp = Build(config);
 
         Assert.Equal(2, sp.GetRequiredService<IOptions<FroniusOptions>>().Value.Systems.Count);
+    }
+
+    [Fact]
+    public void Wallbox_is_live_by_default_and_not_configured_without_address()
+    {
+        using var sp = Build(TwoSystems());
+
+        var source = Assert.IsType<WattpilotConnection>(sp.GetRequiredService<IWattpilotSource>());
+        var options = sp.GetRequiredService<IOptions<WattpilotOptions>>().Value;
+
+        Assert.False(options.IsConfigured);
+        Assert.Equal(WattpilotLink.NotConfigured, source.Current.Link);
+        Assert.Contains(sp.GetServices<IHostedService>(), s => s is WattpilotRunner);
+    }
+
+    [Fact]
+    public void Wallbox_options_are_bound_and_fake_mode_reads_the_fixtures()
+    {
+        var config = TwoSystems();
+        config["Wattpilot:Mode"] = "Fake";
+        config["Wattpilot:FakeDataPath"] = "Fixtures/wattpilot";
+        config["Wattpilot:Name"] = "Garage";
+        config["Wattpilot:Address"] = "http://192.0.2.30";
+        config["Wattpilot:Password"] = "x";
+        using var sp = Build(config);
+
+        var options = sp.GetRequiredService<IOptions<WattpilotOptions>>().Value;
+        var source = Assert.IsType<FakeWattpilotSource>(sp.GetRequiredService<IWattpilotSource>());
+
+        Assert.Equal(("Garage", true), (options.Name, options.IsConfigured));
+        Assert.True(source.Current.IsCurrent);
+        Assert.IsType<WattpilotChargingSignal>(sp.GetRequiredService<IVehicleChargingSignal>());
+    }
+
+    [Theory]
+    [InlineData(2, WattpilotLink.Connected, true)]
+    [InlineData(3, WattpilotLink.Connected, false)]
+    [InlineData(4, WattpilotLink.Connected, false)]
+    [InlineData(2, WattpilotLink.Disconnected, false)]
+    public void Wallbox_signals_charging_to_other_plugins_only_while_connected(int car, WattpilotLink link, bool expected)
+    {
+        var source = new StubWattpilot(Wallbox.Connected(car, 11_000) with { Link = link });
+
+        Assert.Equal(expected, new WattpilotChargingSignal(source).IsCharging);
     }
 
     [Fact]

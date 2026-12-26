@@ -13,7 +13,7 @@ public static class AutoPluginServiceCollectionExtensions
     /// Registriert das Auto-Plugin samt Toyota-Client und Verlauf. Konfiguration aus den Abschnitten
     /// <c>Auto</c> (<see cref="AutoPluginOptions"/>) und <c>Toyota</c> (<see cref="ToyotaApiOptions"/>);
     /// <c>Toyota:Mode</c> wählt zwischen <see cref="ToyotaApiClient"/> (Live, Standard) und <see cref="FakeToyotaApiClient"/>.
-    /// Ungültige Werte in <c>Auto:Mileage</c> lassen den Start scheitern.
+    /// Ungültige Werte in <c>Auto:Mileage</c> und <c>Auto:VehicleRequest</c> lassen den Start scheitern.
     /// </summary>
     public static IServiceCollection AddAutoPlugin(this IServiceCollection services)
     {
@@ -58,6 +58,7 @@ public static class AutoPluginServiceCollectionExtensions
 internal sealed class AutoPluginOptionsValidator : IValidateOptions<AutoPluginOptions>
 {
     private const string Key = $"{AutoPluginOptions.SectionName}:Mileage";
+    private const string RequestKey = $"{AutoPluginOptions.SectionName}:VehicleRequest";
 
     public ValidateOptionsResult Validate(string? name, AutoPluginOptions options)
     {
@@ -74,6 +75,19 @@ internal sealed class AutoPluginOptionsValidator : IValidateOptions<AutoPluginOp
         if (m.StartOdometerKm is < 0)
         {
             errors.Add($"{Key}:StartOdometerKm darf nicht negativ sein.");
+        }
+        var r = options.VehicleRequest;
+        if (r.MinInterval < TimeSpan.FromMinutes(1))
+        {
+            errors.Add($"{RequestKey}:MinInterval muss mindestens 1 min sein (z. B. 00:02:00), sonst leidet die 12-V-Batterie.");
+        }
+        if (r.AnswerTimeout < TimeSpan.FromSeconds(10) || r.AnswerTimeout > TimeSpan.FromSeconds(90))
+        {
+            errors.Add($"{RequestKey}:AnswerTimeout muss zwischen 10 und 90 s liegen (z. B. 00:01:00).");
+        }
+        if (r.AnswerCheckInterval < TimeSpan.FromSeconds(1) || r.AnswerCheckInterval > r.AnswerTimeout)
+        {
+            errors.Add($"{RequestKey}:AnswerCheckInterval muss zwischen 1 s und AnswerTimeout liegen (z. B. 00:00:05).");
         }
         return errors.Count == 0 ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(errors);
     }

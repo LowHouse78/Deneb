@@ -10,6 +10,9 @@ public interface IDashboardClient
 
     /// <summary>Ein Refresh ist fehlgeschlagen; die Daten sind unverändert. Der Client lädt nur den Status (<c>lastError</c>) neu.</summary>
     Task PluginRefreshFailed(string pluginId);
+
+    /// <summary>Die Anzeige-Einstellungen eines Plugins wurden gespeichert (von irgendeinem Gerät). Der Client lädt sie neu.</summary>
+    Task PluginPreferencesChanged(string pluginId);
 }
 
 /// <summary>SignalR-Hub unter <c>/hubs/dashboard</c>. Nur Push vom Server, keine Client-Methoden.</summary>

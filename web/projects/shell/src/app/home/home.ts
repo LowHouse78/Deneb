@@ -1,21 +1,29 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Chip, Clock, DashboardStore, Icon, NightToggle, formatLongDate, formatTime, tileCells } from '@deneb/core';
+import { Chip, Clock, DashboardStore, Icon, NightToggle, formatLongDate, formatTime } from '@deneb/core';
 import { ConnectionStatus } from '../connection-status';
+import { HomePager, layoutPages } from './pages';
 import { PluginTile } from './plugin-tile';
+import { Swipe } from './swipe';
 
-/** Rasterzellen des Startbildschirms (4 × 2). */
-const GRID_CELLS = 8;
+/** Am Rand (keine weitere Seite) folgt der Inhalt dem Finger nur zu diesem Anteil. */
+const EDGE_RESISTANCE = 0.25;
 
+/** Startbildschirm: Kacheln im 4 × 2-Raster, weitere Plugins auf den nächsten Seiten (Wischen, Punkte im Kopf, Pfeiltasten). */
 @Component({
   selector: 'dn-home',
-  imports: [Chip, Icon, NightToggle, PluginTile, RouterLink],
+  imports: [Chip, Icon, NightToggle, PluginTile, RouterLink, Swipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '(document:keydown.arrowleft)': 'turn(-1)',
+    '(document:keydown.arrowright)': 'turn(1)',
+  },
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
 export class Home {
   private readonly clock = inject(Clock);
+  private readonly pager = inject(HomePager);
   protected readonly store = inject(DashboardStore);
   protected readonly connection = inject(ConnectionStatus);
 
@@ -25,8 +33,24 @@ export class Home {
     const n = this.store.plugins().length;
     return n === 1 ? '1 Plugin aktiv' : `${n} Plugins aktiv`;
   });
-  /** Freie Zellen nach allen Kacheln; ab 2 erscheint der Platzhalter „Plugin hinzufügen“. */
-  protected readonly freeCells = computed(
-    () => GRID_CELLS - this.store.plugins().reduce((sum, p) => sum + tileCells(p.tileSize), 0),
-  );
+
+  protected readonly pages = computed(() => layoutPages(this.store.plugins()));
+  /** Nie hinter der letzten Seite, auch wenn ein Plugin wegfällt. */
+  protected readonly page = computed(() => Math.min(this.pager.page(), this.pages().length - 1));
+
+  /** Versatz beim Wischen; `null` = in Ruhe (dann gleitet die Seite an ihren Platz). */
+  protected readonly drag = signal<number | null>(null);
+  protected readonly transform = computed(() => {
+    const drag = this.drag() ?? 0;
+    const atEdge = drag > 0 ? this.page() === 0 : this.page() === this.pages().length - 1;
+    return `translateX(calc(${-100 * this.page()}% + ${Math.round(atEdge ? drag * EDGE_RESISTANCE : drag)}px))`;
+  });
+
+  protected show(page: number): void {
+    this.pager.page.set(Math.max(0, Math.min(page, this.pages().length - 1)));
+  }
+
+  protected turn(direction: number): void {
+    this.show(this.page() + direction);
+  }
 }

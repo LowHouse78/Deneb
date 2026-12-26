@@ -79,6 +79,9 @@ public sealed class ToyotaApiPaths
 
     public string? ElectricStatus { get; set; } = "/v1/vehicle/electric/status";
 
+    /// <summary>Auftrag an das Fahrzeug, seinen Ladestand zu melden (POST). Leer = nie fragen.</summary>
+    public string? ElectricStatusRequest { get; set; } = "/v2/remote/electric/realtime-status";
+
     public string? Telemetry { get; set; } = "/v3/telemetry";
 
     public string? Location { get; set; } = "/v1/location";

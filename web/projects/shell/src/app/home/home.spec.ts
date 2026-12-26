@@ -1,3 +1,4 @@
+import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Clock, fixedClock, provideDashboardPlugins } from '@deneb/core';
@@ -8,13 +9,14 @@ function render(plugins = [plugin('a', 'Large2x2'), plugin('b', 'Wide2x1')], loa
   const { provider } = fakeStore(plugins, loadState);
   TestBed.configureTestingModule({
     providers: [
-      provideRouter([]),
+      provideRouter([{ path: '**', children: [] }]),
       provideDashboardPlugins(TEST_UI),
       provider,
       { provide: Clock, useValue: fixedClock('2026-12-15T13:48:00Z') },
     ],
   });
   const fixture = TestBed.createComponent(Home);
+  fixture.autoDetectChanges();
   fixture.detectChanges();
   return fixture.nativeElement as HTMLElement;
 }
@@ -60,5 +62,111 @@ describe('Home', () => {
 
     expect(el.querySelector('.notice')?.textContent).toContain('Dienst nicht erreichbar');
     expect(el.querySelector('dn-plugin-tile')).toBeNull();
+  });
+
+  describe('mit mehreren Seiten', () => {
+    const plugins = [plugin('a', 'Large2x2'), plugin('b', 'Wide2x1'), plugin('c', 'Wide2x1'), plugin('d', 'Wide2x1')];
+
+    function setup() {
+      const el = render(plugins);
+      const fixture = TestBed.inject(ApplicationRef);
+      const viewport = el.querySelector<HTMLElement>('.viewport')!;
+      let time = 0;
+      const pointer = (type: string, x: number, y = 0, buttons = 1) =>
+        viewport.querySelector('a')!.dispatchEvent(
+          Object.defineProperty(
+            new PointerEvent(type, { bubbles: true, cancelable: true, isPrimary: true, pointerId: 1, clientX: x, clientY: y, buttons }),
+            'timeStamp',
+            { value: (time += 200) },
+          ),
+        );
+      return {
+        el,
+        pointer,
+        visible: () => [...el.querySelectorAll('.page')].findIndex((p) => !p.hasAttribute('inert')),
+        swipe(from: number, to: number) {
+          pointer('pointerdown', from);
+          pointer('pointermove', (from + to) / 2);
+          pointer('pointermove', to);
+          pointer('pointerup', to, 0, 0);
+          fixture.tick();
+        },
+        click() {
+          const event = new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 });
+          const reached = vi.fn((e: Event) => e.preventDefault());
+          const link = viewport.querySelector('a')!;
+          link.addEventListener('click', reached);
+          link.dispatchEvent(event);
+          link.removeEventListener('click', reached);
+          return reached.mock.calls.length === 1;
+        },
+        tick: () => fixture.tick(),
+      };
+    }
+
+    it('verteilt die Kacheln auf Seiten und zeigt die erste', () => {
+      const { el, visible } = setup();
+
+      expect([...el.querySelectorAll('.page')].map((p) => p.querySelectorAll('dn-plugin-tile').length)).toEqual([3, 1]);
+      expect(el.querySelectorAll('.pager button')).toHaveLength(2);
+      expect(visible()).toBe(0);
+    });
+
+    it('wechselt per Wischen und öffnet dabei keine Kachel', () => {
+      const { swipe, visible, click } = setup();
+
+      swipe(1500, 900);
+      expect(visible()).toBe(1);
+      expect(click()).toBe(false);
+      expect(click()).toBe(true); // danach wieder normal antippbar
+
+      swipe(1500, 900); // keine dritte Seite
+      expect(visible()).toBe(1);
+      swipe(400, 1000);
+      expect(visible()).toBe(0);
+    });
+
+    it('bleibt bei kurzem oder senkrechtem Ziehen auf der Seite', () => {
+      const { swipe, pointer, visible, click, tick } = setup();
+
+      swipe(1000, 995);
+      expect(click()).toBe(true); // leichtes Zittern ist noch ein Antippen
+      swipe(1000, 800);
+      expect(visible()).toBe(0);
+
+      pointer('pointerdown', 1000, 100);
+      pointer('pointermove', 980, 600);
+      pointer('pointerup', 980, 600, 0);
+      tick();
+      expect(visible()).toBe(0);
+    });
+
+    it('verfolgt einen außerhalb losgelassenen Zeiger nicht weiter', () => {
+      const { pointer, visible, tick, el } = setup();
+
+      pointer('pointerdown', 1000);
+      pointer('pointermove', 300, 0, 0);
+      tick();
+
+      expect(el.querySelector('.track')!.classList).not.toContain('dragging');
+      expect(visible()).toBe(0);
+    });
+
+    it('wechselt per Seitenpunkt und Pfeiltasten und merkt sich die Seite', () => {
+      const { el, visible, tick } = setup();
+
+      el.querySelectorAll<HTMLButtonElement>('.pager button')[1].click();
+      tick();
+      expect(visible()).toBe(1);
+      expect(el.querySelector('.pager [aria-current]')!.getAttribute('aria-label')).toBe('Seite 2 von 2');
+
+      const again = TestBed.createComponent(Home); // zurück aus einer Detailansicht
+      again.detectChanges();
+      expect(again.nativeElement.querySelectorAll('.page')[1].hasAttribute('inert')).toBe(false);
+
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
+      tick();
+      expect(visible()).toBe(0);
+    });
   });
 });

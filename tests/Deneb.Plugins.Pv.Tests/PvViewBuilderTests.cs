@@ -3,6 +3,7 @@ using Deneb.Plugins.Pv.Fronius.Dtos;
 using Deneb.Plugins.Pv.History;
 using Deneb.Plugins.Pv.Mapping;
 using Deneb.Plugins.Pv.Model;
+using Deneb.Plugins.Pv.Wattpilot;
 using static Deneb.Plugins.Pv.Tests.Fixtures;
 
 namespace Deneb.Plugins.Pv.Tests;
@@ -55,6 +56,105 @@ public class PvViewBuilderTests
     }
 
     [Fact]
+    public async Task Charging_vehicle_is_its_own_consumer()
+    {
+        var hybrid = await Loaded(Hybrid, T0, f => f with { Site = f.Site! with { GridPower = 3000 } });
+        var wr2 = await Loaded(Wr2, T0);
+        var charging = Wallbox.Connected(car: 2, powerW: 3680.4, currentsA: [16.1, 0.2, 0]);
+
+        var now = PvViewBuilder.Now(new PvSourceData([hybrid, wr2], charging), T0, Stale);
+
+        // Gesamt = 3000 + (−378 + 884) = 3506; davon Fahrzeug 3680 → Haus nie negativ
+        Assert.Equal((3506, 0, 3680), (now.LoadW, now.HomeW, now.VehicleW));
+
+        var lower = PvViewBuilder.Now(new PvSourceData([hybrid, wr2], charging with { Status = charging.Status! with { PowerW = 3000 } }), T0, Stale);
+        Assert.Equal((3506, 506, 3000), (lower.LoadW, lower.HomeW, lower.VehicleW));
+        Assert.Equal(14, lower.AutarkyPercent); // Autarkie aus dem Gesamtverbrauch: 1 − 3000 / 3506
+    }
+
+    [Fact]
+    public async Task Without_current_wallbox_values_home_equals_total()
+    {
+        var hybrid = await Loaded(Hybrid, T0);
+        var offline = new WattpilotState(WattpilotLink.Disconnected, T0, Wallbox.Connected(2, 3680).Status, "wattpilot", "40.7", "Verbindung getrennt.");
+
+        var now = PvViewBuilder.Now(new PvSourceData([hybrid], offline), T0, Stale);
+
+        Assert.Equal(now.LoadW, now.HomeW);
+        Assert.Null(now.VehicleW);
+    }
+
+    [Fact]
+    public void Vehicle_info_while_charging()
+    {
+        var s = new PvSourceData([], Wallbox.Connected(car: 2, powerW: 7350, currentsA: [16.04, 15.96, 0.1], sessionWh: 12_345.6), "Wattpilot");
+
+        var info = PvViewBuilder.Vehicle(s, todayWh: 4200)!;
+        var tile = PvViewBuilder.VehicleSummary(s)!;
+
+        Assert.Equal(new PvVehicleInfo(
+            "Wattpilot", true, T0, VehicleChargeState.Charging, 2, 7350, 2, 16.0, 16, 12_346, 4200, 412_300, "Eco", 0,
+            "Wattpilot Flex · Firmware 42.7", null), info);
+        Assert.Equal(new PvVehicleSummary(VehicleChargeState.Charging, 7350, 12_346), tile);
+    }
+
+    [Theory]
+    [InlineData(1, VehicleChargeState.NoCar, false)]
+    [InlineData(3, VehicleChargeState.Waiting, true)]
+    [InlineData(4, VehicleChargeState.Complete, true)]
+    [InlineData(5, VehicleChargeState.Error, true)]
+    [InlineData(9, VehicleChargeState.Unknown, false)]
+    public void Vehicle_states_and_session_energy_only_with_a_car(int car, VehicleChargeState state, bool session)
+    {
+        var info = PvViewBuilder.Vehicle(new PvSourceData([], Wallbox.Connected(car, 0)), null)!;
+
+        Assert.Equal(state, info.State);
+        Assert.Equal(session ? 8420 : null, info.SessionWh);
+        Assert.Equal((0, (int?)null, (double?)null), (info.PowerW, info.Phases, info.CurrentA));
+    }
+
+    [Fact]
+    public void Disconnected_wallbox_keeps_the_last_counter_and_reports_the_reason()
+    {
+        var last = Wallbox.Connected(2, 3680);
+        var s = new PvSourceData([], last with { Link = WattpilotLink.Disconnected, LastError = "Keine Antwort." });
+
+        var info = PvViewBuilder.Vehicle(s, 1000)!;
+
+        Assert.Equal((false, VehicleChargeState.Offline, "Keine Antwort."), (info.Connected, info.State, info.LastError));
+        Assert.Equal(((int?)null, (long?)null, 412_300L, 1000L), (info.PowerW, info.SessionWh, info.TotalWh, info.TodayWh));
+        Assert.Equal(new PvVehicleSummary(VehicleChargeState.Offline, null, null), PvViewBuilder.VehicleSummary(s));
+    }
+
+    [Fact]
+    public void Without_wallbox_there_is_no_vehicle()
+    {
+        Assert.Null(PvViewBuilder.Vehicle(new PvSourceData([]), null));
+        Assert.Null(PvViewBuilder.VehicleSummary(new PvSourceData([], WattpilotState.NotConfigured)));
+    }
+
+    [Theory]
+    [InlineData(3, "Standard")]
+    [InlineData(4, "Eco")]
+    [InlineData(5, "Nächste Fahrt")]
+    [InlineData(7, "Modus 7")]
+    [InlineData(null, null)]
+    public void Charge_modes_are_translated(int? lmo, string? expected)
+    {
+        Assert.Equal(expected, PvLabels.ChargeMode(lmo));
+    }
+
+    [Theory]
+    [InlineData("wattpilot_flex", "42.7", "Wattpilot Flex · Firmware 42.7")]
+    [InlineData("wattpilot", null, "Wattpilot")]
+    [InlineData("anderes_geraet", "1.0", "anderes_geraet · Firmware 1.0")]
+    [InlineData(null, null, null)]
+    public void Device_names(string? type, string? firmware, string? expected)
+    {
+        Assert.Equal(expected, PvLabels.Device(type, firmware));
+    }
+
+    [Fact]
     public async Task At_night_missing_values_count_as_zero()
     {
         var hybrid = await Loaded(Hybrid, T0, f => Night(f) with { Site = Night(f).Site! with { GridPower = 300 } });
@@ -74,7 +174,7 @@ public class PvViewBuilderTests
 
         var now = PvViewBuilder.Now(new PvSourceData([hybrid]), T0.AddMinutes(3), Stale);
 
-        Assert.Equal(new PvPowerNow(null, null, null, null, null, null, null, null, Complete: false), now);
+        Assert.Equal(new PvPowerNow(null, null, null, null, null, null, null, null, null, null, Complete: false), now);
     }
 
     [Fact]
@@ -119,9 +219,54 @@ public class PvViewBuilderTests
         Assert.Equal((125L, 75L, 4L, 54L), (day.PvWh, day.LoadWh, day.ImportWh, day.ExportWh));
         Assert.Equal((94, 57), (day.AutarkyPercent, day.SelfConsumptionPercent));
         Assert.Equal(Utc("2026-12-17T08:00:00Z"), day.RecordedFrom);
+        Assert.Equal((Utc("2026-12-17T23:00:00Z"), PvHistorySource.Recorded), (day.DayEnd, day.Source));
         Assert.Equal(
-            [new PvHistoryPoint(Utc("2026-12-17T08:00:00Z"), 1200, 600, -600, 0, 50), new PvHistoryPoint(Utc("2026-12-17T08:05:00Z"), 600, 600, 0, 200, 49)],
+            [
+                new PvHistoryPoint(Utc("2026-12-17T08:00:00Z"), 1200, 600, 600, null, -600, 0, 50),
+                new PvHistoryPoint(Utc("2026-12-17T08:05:00Z"), 600, 600, 600, null, 0, 200, 49),
+            ],
             day.Points);
+    }
+
+    [Fact]
+    public void Day_history_separates_vehicle_from_home()
+    {
+        var samples = new[]
+        {
+            new PowerSample(Utc("2026-12-17T08:00:00Z"), 20, 1200, 4800, 3600, 0, 0, 0, 50, VehicleW: 3600),
+            new PowerSample(Utc("2026-12-17T08:05:00Z"), 20, 1200, 1200, 0, 0, 0, 0, 50),
+        };
+
+        var day = PvViewBuilder.Day(Utc("2026-12-16T23:00:00Z"), samples, Utc("2026-12-17T08:10:00Z"));
+
+        Assert.Equal((500L, 300L), (day.LoadWh, day.VehicleWh));
+        Assert.Equal((1200, 3600), (day.Points[0].HomeW, day.Points[0].VehicleW));
+        Assert.Equal((1200, (int?)null), (day.Points[1].HomeW, day.Points[1].VehicleW));
+    }
+
+    [Fact]
+    public void Day_history_names_its_source()
+    {
+        var own = new PowerSample(Utc("2026-12-17T08:00:00Z"), 20, 1200, 600, 0, 600, 0, 0, 50);
+        var archived = new PowerSample(Utc("2026-12-17T08:05:00Z"), 0, 1200, 600, 0, 600, null, null, 50);
+
+        PvHistorySource? Source(params PowerSample[] samples) =>
+            PvViewBuilder.Day(Utc("2026-12-16T23:00:00Z"), samples, T0).Source;
+
+        Assert.Equal(PvHistorySource.Archive, Source(archived));
+        Assert.Equal(PvHistorySource.Mixed, Source(own, archived));
+        Assert.Null(Source());
+    }
+
+    [Theory]
+    [InlineData("2026-03-29", 23)]
+    [InlineData("2026-10-25", 25)]
+    [InlineData("2026-12-17", 24)]
+    public void Day_end_follows_daylight_saving(string day, int hours)
+    {
+        var start = BerlinTime.StartOfDay(DateOnly.Parse(day, System.Globalization.CultureInfo.InvariantCulture));
+
+        Assert.Equal(TimeSpan.FromHours(hours), PvViewBuilder.Day(start, [], T0).DayEnd - start);
     }
 
     [Fact]

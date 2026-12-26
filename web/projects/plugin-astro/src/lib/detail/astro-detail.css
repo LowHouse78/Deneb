@@ -1,0 +1,167 @@
+:host {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.warn {
+  color: var(--warn);
+}
+
+.demo {
+  color: var(--c2);
+}
+
+/* Session: Live/Archiv, Ziel und letztes Bild; in der Mitte das Blättern, rechts der Zeitraum */
+.session-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+}
+
+.session {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex: 1;
+  min-width: 0;
+}
+
+.titles {
+  min-width: 0;
+}
+
+h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.meta {
+  margin-top: 4px;
+  font-size: 22px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Segment-Tabs: Höhe 72 px, aktiv = --text-Hintergrund mit --bg-Schrift */
+.segmented {
+  flex: none;
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  border-radius: var(--radius-button);
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+
+.segmented button {
+  height: 72px;
+  min-width: 104px;
+  padding: 0 24px;
+  border: none;
+  border-radius: 16px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 24px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.segmented button.on {
+  background: var(--text);
+  color: var(--bg);
+}
+
+/* Scrollbereich mit allen Karten */
+.content {
+  flex: 1;
+  min-height: 0;
+  margin-right: -20px;
+  padding-right: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-panels);
+}
+
+/* gewählte Session lädt noch, die Karten zeigen die vorherige */
+.content.pending {
+  opacity: 0.45;
+}
+
+.kpis {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--gap-panels);
+}
+
+.row {
+  flex: none;
+  display: flex;
+  gap: var(--gap-panels);
+  align-items: stretch;
+}
+
+.row > * {
+  min-width: 0;
+}
+
+.grow {
+  flex: 1 1 0;
+}
+
+.grow-14 {
+  flex: 1.4 1 0;
+}
+
+.grow-06 {
+  flex: 0.6 1 0;
+}
+
+/* Statistik | Rotator | Verlauf: feste Höhe, der Verlauf scrollt in seiner Karte */
+.row.bottom {
+  height: 520px;
+}
+
+.hint {
+  font-size: 24px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 48px;
+  text-align: center;
+  font-size: var(--fs-title);
+  color: var(--muted);
+}
+
+.empty h2 {
+  color: var(--text);
+}
+
+.empty p {
+  margin: 0;
+  max-width: 1100px;
+  font-size: 24px;
+  line-height: 1.45;
+}

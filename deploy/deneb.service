@@ -1,0 +1,64 @@
+# Deneb als systemd-Dienst auf dem Raspberry Pi – installiert von install.sh als /etc/systemd/system/deneb.service.
+# Protokoll: journalctl -u deneb -f · Härtung prüfen: systemd-analyze security deneb
+
+[Unit]
+Description=Deneb Dashboard
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=exec
+User=deneb
+Group=deneb
+WorkingDirectory=/opt/deneb
+ExecStart=/opt/deneb/Deneb.Host
+Restart=always
+RestartSec=10
+SyslogIdentifier=deneb
+Environment=ASPNETCORE_ENVIRONMENT=Production
+Environment=Logging__Console__FormatterName=systemd
+
+# Daten nur für den Dienst: /var/lib/deneb mit 700, neue Dateien 600. Das Programm in /opt/deneb ist schreibgeschützt.
+StateDirectory=deneb
+StateDirectoryMode=0700
+UMask=0077
+Environment=Auto__DatabasePath=/var/lib/deneb/auto.db
+Environment=Pv__DatabasePath=/var/lib/deneb/pv.db
+Environment=Astro__DatabasePath=/var/lib/deneb/astro.db
+Environment=Settings__Path=/var/lib/deneb/settings.dat
+Environment=Settings__KeysPath=/var/lib/deneb/keys
+Environment=Settings__PreferencesPath=/var/lib/deneb/preferences.json
+
+# Schlüsselbund an das Gerät gebunden: systemd entschlüsselt das Zertifikat beim Start mit dem Geräteschlüssel
+# /var/lib/systemd/credential.secret (nur root) und legt es nur im Arbeitsspeicher ab (%d = $CREDENTIALS_DIRECTORY).
+# Fehlt es, startet der Dienst nicht – er legt nie unverschlüsselte Schlüssel an.
+LoadCredentialEncrypted=deneb-keys.pem:/etc/deneb/deneb-keys.pem.cred
+Environment=Settings__KeyCertificatePath=%d/deneb-keys.pem
+
+# Eigene Werte (Vorlage deneb.env.example); überschreiben die Zeilen oben und appsettings.json.
+EnvironmentFile=-/etc/deneb/deneb.env
+
+# Härtung. Nicht setzen: MemoryDenyWriteExecute (der .NET-JIT braucht ausführbaren Speicher).
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+CapabilityBoundingSet=
+AmbientCapabilities=
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

@@ -13,6 +13,9 @@
       "@deneb/plugin-astro": [
         "./projects/plugin-astro/src/public-api.ts"
       ],
+      "@deneb/plugin-calendar": [
+        "./projects/plugin-calendar/src/public-api.ts"
+      ],
       "@deneb/plugin-pv": [
         "./projects/plugin-pv/src/public-api.ts"
       ]
@@ -61,6 +64,12 @@
     },
     {
       "path": "./projects/plugin-astro/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/plugin-calendar/tsconfig.lib.json"
+    },
+    {
+      "path": "./projects/plugin-calendar/tsconfig.spec.json"
     },
     {
       "path": "./projects/plugin-pv/tsconfig.lib.json"

@@ -17,4 +17,8 @@ Ersetzt wurden nur diese Felder, alles andere ist unverändert:
 | `UniqueID` (Wechselrichter) | `000000` |
 | `CustomName` (Anlagenname) | `Wechselrichter` |
 
+`GetArchiveData.json` ist **erfunden** (Aufbau wie die echten Antworten, Werte berechnet): Ein echter Tag würde zeigen, wann
+jemand zu Hause ist. Dort stehen die Seriennummern in den Schlüsseln (`meter:00000000`, `storage:00000000`). Der
+`FakeFroniusClient` liefert die Datei für jeden Tag.
+
 Neue Antworten nur anonymisiert hier ablegen. `FroniusFixturesTests` prüft, dass nur diese Platzhalter vorkommen.

@@ -9,7 +9,6 @@ import { PvHistoryPoint } from '../models';
 export const VIEW = 1000;
 
 const HOUR_MS = 3_600_000;
-const DAY_MS = 24 * HOUR_MS;
 
 export interface Tick {
   /** Position in Prozent (x von links, y von oben). */
@@ -39,7 +38,10 @@ export interface ChartGeometry {
   readonly yTicks: readonly Tick[];
   readonly xTicks: readonly Tick[];
   readonly pv: Series;
-  readonly load: Series;
+  /** Hausverbrauch ohne Fahrzeug. */
+  readonly home: Series;
+  /** Fahrzeug; null, wenn kein Abschnitt Wallbox-Werte hat. */
+  readonly vehicle: Series | null;
 }
 
 /** Achsenwert: „0“, „500 W“, „1 kW“, „2,5 kW“. */
@@ -107,15 +109,17 @@ function series(
   return { line, area, dots };
 }
 
-/** Kurve eines Tages: x von 0 bis 24 Uhr (Berlin), y von 0 bis zum runden Höchstwert. */
-export function dayChart(day: string, bucketMinutes: number, points: readonly PvHistoryPoint[]): ChartGeometry {
+/** Kurve eines Tages: x von 0 bis 24 Uhr (Berlin), y von 0 bis zum runden Höchstwert der gezeichneten Reihen. */
+export function dayChart(day: string, dayEnd: string, bucketMinutes: number, points: readonly PvHistoryPoint[]): ChartGeometry {
   const start = Date.parse(day);
-  const end = start + DAY_MS;
+  const end = Date.parse(dayEnd);
+  const length = end - start;
   const bucketMs = bucketMinutes * 60_000;
-  const highest = points.reduce((m, p) => Math.max(m, p.pvW ?? 0, p.loadW ?? 0), 0);
+  const highest = points.reduce((m, p) => Math.max(m, p.pvW ?? 0, p.homeW ?? 0, p.vehicleW ?? 0), 0);
+  const hasVehicle = points.some((p) => p.vehicleW !== null);
   const { max, step } = niceScale(highest);
 
-  const x = (ms: number) => ((ms - start) / DAY_MS) * VIEW;
+  const x = (ms: number) => ((ms - start) / length) * VIEW;
   const y = (w: number) => VIEW - (Math.min(w, max) / max) * VIEW;
 
   const yTicks: Tick[] = [];
@@ -124,7 +128,9 @@ export function dayChart(day: string, bucketMinutes: number, points: readonly Pv
   }
   const xTicks: Tick[] = [];
   for (let h = 0; h <= 24; h += 3) {
-    xTicks.push({ pos: (h / 24) * 100, label: `${h.toString().padStart(2, '0')}:00` });
+    // Umgestellt wird zwischen 2 und 3 Uhr: Danach liegt jede Uhrzeit um die fehlende oder doppelte Stunde versetzt.
+    const elapsed = h * HOUR_MS + (h >= 3 ? length - 24 * HOUR_MS : 0);
+    xTicks.push({ pos: (elapsed / length) * 100, label: `${h.toString().padStart(2, '0')}:00` });
   }
 
   return {
@@ -134,7 +140,8 @@ export function dayChart(day: string, bucketMinutes: number, points: readonly Pv
     yTicks,
     xTicks,
     pv: series(points, (p) => p.pvW, x, y, bucketMs),
-    load: series(points, (p) => p.loadW, x, y, bucketMs),
+    home: series(points, (p) => p.homeW, x, y, bucketMs),
+    vehicle: hasVehicle ? series(points, (p) => p.vehicleW, x, y, bucketMs) : null,
   };
 }
 

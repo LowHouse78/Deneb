@@ -1,0 +1,58 @@
+<dn-tile-header icon="star" [title]="info().name">
+  @if (demo()) {
+    <span class="demo">Demo-Daten</span> ·
+  }
+  {{ subtitle() }}@if (info().lastError && data()) { · <span class="warn">Abruf fehlgeschlagen</span>}
+  <dn-chip [tone]="chip().tone">{{ chip().label }}</dn-chip>
+</dn-tile-header>
+
+@if (view(); as v) {
+  <div class="body">
+    <div class="values">
+      <div class="value-block">
+        <div class="label">RMS Total</div>
+        <div class="value" [class.warn]="v.rms.warn">
+          <span class="num">{{ v.rms.value }}</span><span class="unit">″</span>
+        </div>
+        <div class="note">{{ v.rms.detail }}</div>
+      </div>
+      <div class="value-block">
+        <div class="label">HFR</div>
+        <div class="value small" [class.warn]="v.hfr.warn">
+          <span class="num">{{ v.hfr.value }}</span><span class="unit">px</span>
+        </div>
+        <div class="note">{{ v.hfr.note }}</div>
+      </div>
+    </div>
+    <dn-astro-time-chart
+      class="chart"
+      [model]="v.chart"
+      [xTicks]="v.xTicks"
+      height="auto"
+      [axisWidth]="58"
+      [interactive]="false"
+      ariaLabel="Guiding-Verlauf der Session: RMS Total, RA und Dec in Bogensekunden"
+      emptyText="Kein Guiding aufgezeichnet"
+    />
+  </div>
+  <div class="foot">
+    <ul class="legend" aria-label="Legende">
+      <li><i class="key total"></i>Total</li>
+      <li><i class="key ra"></i>RA</li>
+      <li><i class="key dec"></i>Dec</li>
+      @if (v.outlierText; as outliers) {
+        <li class="warn"><i class="key outlier"></i>{{ outliers }}</li>
+      }
+    </ul>
+    <dn-tile-more />
+  </div>
+} @else {
+  <div class="empty">
+    @if (emptyText(); as text) {
+      {{ text }}
+    } @else {
+      <span class="warn">Keine Astro-Daten – {{ info().lastError }}</span>
+    }
+  </div>
+  <dn-tile-more />
+}

@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { Chip, Icon, ProgressBar, formatNumber } from '@deneb/core';
-import { IDLE_W, batteryFlowText, batteryState } from '../labels';
+import { IDLE_W, batteryState, powerText } from '../labels';
 import { PvBatteryInfo } from '../models';
 import { CardLine } from './power-card';
 
-/** Akku: Ladestand groß, Balken, Richtung, Speicherdaten. */
+/** Akku: Ladestand groß, Balken, Leistung (Richtung im Chip), Speicherdaten. */
 @Component({
   selector: 'dn-pv-battery-card',
   imports: [Chip, Icon, ProgressBar],
@@ -62,7 +62,8 @@ export class BatteryCard {
     if (!b) {
       return [];
     }
-    const lines: CardLine[] = [{ label: 'Leistung', value: batteryFlowText(b) }];
+    // Die Richtung steht im Chip („Lädt“ / „Entlädt“); mit fünf Karten wäre „entlädt mit 1,20 kW“ zu breit.
+    const lines: CardLine[] = [{ label: 'Leistung', value: powerText(b.powerW) }];
     if (b.capacityWh !== null) {
       const kwh = (b.capacityWh / 1000).toLocaleString('de-DE', { maximumFractionDigits: 1 });
       lines.push({ label: 'Kapazität', value: `${kwh} kWh` });

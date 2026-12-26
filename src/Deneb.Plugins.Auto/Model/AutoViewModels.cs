@@ -55,7 +55,15 @@ public enum ChargingState
 
 /// <param name="BatteryLevel">Ladestand in %.</param>
 /// <param name="LastEvent">Letzte Lade-Benachrichtigung („Zuletzt: Laden unterbrochen, So 14:51“).</param>
-public sealed record ChargingInfo(int? BatteryLevel, ChargingState State, string? RawStatus, NotificationItem? LastEvent);
+/// <param name="EstimatedFullAt">
+/// Voraussichtlich voll: Meldezeit des Fahrzeugs + Restladezeit. Nur beim Laden; <c>null</c> ohne plausible Restladezeit.
+/// </param>
+public sealed record ChargingInfo(
+    int? BatteryLevel,
+    ChargingState State,
+    string? RawStatus,
+    NotificationItem? LastEvent,
+    DateTimeOffset? EstimatedFullAt = null);
 
 /// <summary>Reichweiten in km, gerundet.</summary>
 public sealed record RangeInfo(int? WithAcKm, int? WithoutAcKm);

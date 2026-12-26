@@ -43,6 +43,32 @@ public class ToyotaApiClientTests
     }
 
     [Fact]
+    public async Task Request_to_the_vehicle_is_a_POST_without_body()
+    {
+        var http = StubHttp.Json("{}");
+
+        Assert.True(await Client(http).RequestElectricStatusAsync(_ct));
+
+        var request = Assert.Single(http.Requests);
+        Assert.Equal(HttpMethod.Post, request.Method);
+        Assert.Equal("https://api.example.test/base/v2/remote/electric/realtime-status", request.Uri.ToString());
+        Assert.Equal(("Bearer token-1", "VIN-TEST"), (request.Headers["Authorization"], request.Headers["vin"]));
+        Assert.Null(request.Body);
+    }
+
+    [Fact]
+    public async Task Rejected_request_to_the_vehicle_throws_and_an_empty_path_turns_it_off()
+    {
+        var http = StubHttp.Json("{}", HttpStatusCode.Forbidden);
+
+        var ex = await Assert.ThrowsAsync<ToyotaApiException>(() => Client(http).RequestElectricStatusAsync(_ct));
+        Assert.Equal(HttpStatusCode.Forbidden, ex.StatusCode);
+
+        Assert.False(await Client(http, Options(o => o.Paths.ElectricStatusRequest = "")).RequestElectricStatusAsync(_ct));
+        Assert.Single(http.Requests);
+    }
+
+    [Fact]
     public async Task Configured_headers_override_the_defaults()
     {
         var http = StubHttp.Json(Fixtures.Read(ToyotaEndpoint.Telemetry));

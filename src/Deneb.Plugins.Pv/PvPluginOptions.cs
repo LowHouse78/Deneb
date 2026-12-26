@@ -17,6 +17,16 @@ public sealed class PvPluginOptions
     /// </summary>
     public TimeSpan StaleAfter { get; set; } = TimeSpan.FromMinutes(2);
 
+    /// <summary>
+    /// Lücken im heutigen Tagesverlauf (Dienst lief nicht) nach dem Start einmal aus dem Archiv der Datamanager
+    /// nachfüllen. Vergangene Tage kommen unabhängig davon beim Blättern aus dem Archiv.
+    /// </summary>
+    public bool FillTodayFromArchive { get; set; } = true;
+
     /// <summary>SQLite-Datei für den Tagesverlauf; relativ zum Content-Root des Hosts. Ordner wird angelegt.</summary>
+    /// <remarks>Mit Testdaten (Modus <c>Fake</c>) gilt <see cref="FakeDatabasePath"/>, damit sie nie im echten Verlauf landen.</remarks>
     public string DatabasePath { get; set; } = Path.Combine("data", "pv.db");
+
+    /// <summary>Eigene Datei für Testdaten neben der echten: <c>pv.db</c> → <c>pv.fake.db</c>.</summary>
+    internal static string FakeDatabasePath(string path) => Path.ChangeExtension(path, ".fake" + Path.GetExtension(path));
 }

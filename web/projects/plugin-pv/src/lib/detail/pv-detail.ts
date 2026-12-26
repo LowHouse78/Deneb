@@ -6,11 +6,15 @@ import { BatteryCard } from './battery-card';
 import { DayCard, recordedSpan } from './day-card';
 import { CardLine, PowerCard } from './power-card';
 import { SystemsCard } from './systems-card';
+import { VehicleCard } from './vehicle-card';
 
-/** Detailansicht PV: Erzeugung | Haus | Netz | Akku, darunter Tagesverlauf | Anlagen. */
+/**
+ * Detailansicht PV: Erzeugung | Haus | Netz | Akku (mit Wallbox zusätzlich Auto neben dem Haus), darunter
+ * Tagesverlauf | Anlagen.
+ */
 @Component({
   selector: 'dn-pv-detail',
-  imports: [DetailHeader, PowerCard, BatteryCard, DayCard, SystemsCard],
+  imports: [DetailHeader, PowerCard, BatteryCard, VehicleCard, DayCard, SystemsCard],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <dn-detail-header [info]="info()">
@@ -21,7 +25,7 @@ import { SystemsCard } from './systems-card';
     </dn-detail-header>
 
     @if (data(); as d) {
-      <div class="row top">
+      <div class="row top" [class.five]="d.vehicle">
         <dn-pv-power-card heading="Erzeugung" icon="sun" tone="charge" [watts]="d.now.pvW" [lines]="pvLines()" />
         <dn-pv-power-card
           heading="Hausverbrauch"
@@ -31,11 +35,14 @@ import { SystemsCard } from './systems-card';
           [chip]="homeChip()"
           [lines]="homeLines()"
         />
+        @if (d.vehicle; as vehicle) {
+          <dn-pv-vehicle-card [vehicle]="vehicle" />
+        }
         <dn-pv-power-card heading="Netz" icon="pylon" [watts]="d.now.gridW" [chip]="gridChip()" [lines]="gridLines()" />
         <dn-pv-battery-card [battery]="d.battery" />
       </div>
       <div class="row bottom">
-        <dn-pv-day-card [today]="d.today" />
+        <dn-pv-day-card [pluginId]="info().id" [today]="d.today" />
         <dn-pv-systems-card [systems]="d.systems" [energy]="d.energy" />
       </div>
     } @else {
@@ -67,6 +74,15 @@ import { SystemsCard } from './systems-card';
       height: 400px;
       flex: none;
       grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .top.five {
+      /* Hausverbrauch breiter: „davon Fahrzeug laden 10,5 kW“ braucht rund 330 px. */
+      grid-template-columns: minmax(0, 1fr) 376px repeat(3, minmax(0, 1fr));
+      --pv-card-padding: 28px 20px;
+      --pv-hero: 96px;
+      --pv-unit: 42px;
+      --pv-line-gap: 10px;
+      --pv-line-value: 22px;
     }
     .bottom {
       flex: 1;
@@ -110,6 +126,9 @@ export class PvDetail {
     if (offline.length) {
       return `${offline.join(', ')} nicht erreichbar`;
     }
+    if (d.vehicle && !d.vehicle.connected) {
+      return 'Wallbox nicht verbunden';
+    }
     const failed = d.sources.filter((s) => s.lastError).length;
     if (failed) {
       return failed === 1 ? '1 Abruf fehlgeschlagen' : `${failed} Abrufe fehlgeschlagen`;
@@ -138,7 +157,10 @@ export class PvDetail {
     if (!now) {
       return [];
     }
+    // Oben steht der Gesamtverbrauch (Grundlage der Autarkie), hier der Anteil des Autos laut Wallbox –
+    // „–“ ohne Wallbox oder ohne aktuelle Werte.
     return [
+      { label: 'davon Fahrzeug laden', value: powerText(now.vehicleW) },
       { label: 'Autarkie jetzt', value: percentText(now.autarkyPercent) },
       { label: 'Eigenverbrauch jetzt', value: percentText(now.selfConsumptionPercent) },
     ];

@@ -1,4 +1,13 @@
-import { batteryFlowText, batteryState, energyText, gridState, inverterState, powerText, socText } from './labels';
+import {
+  batteryState,
+  carPresent,
+  energyText,
+  gridState,
+  inverterState,
+  powerText,
+  socText,
+  vehicleState,
+} from './labels';
 
 describe('PV-Formate', () => {
   it('zeigt Leistung in W oder kW ohne Vorzeichen', () => {
@@ -33,9 +42,6 @@ describe('PV-Formate', () => {
     expect(batteryState(-703)).toEqual({ label: 'Lädt', tone: 'ok' });
     expect(batteryState(1200)).toEqual({ label: 'Entlädt', tone: 'charge' });
     expect(batteryState(10).label).toBe('Ruht');
-    expect(batteryFlowText({ powerW: -703 })).toBe('lädt mit 703 W');
-    expect(batteryFlowText({ powerW: 1500 })).toBe('entlädt mit 1,50 kW');
-    expect(batteryFlowText({ powerW: 0 })).toBe('ruht');
   });
 
   it('übersetzt den Zustand der Wechselrichter', () => {
@@ -43,5 +49,20 @@ describe('PV-Formate', () => {
     expect(inverterState('Running', 7, 567)).toEqual({ label: 'Fehler 567', tone: 'warn' });
     expect(inverterState('Unknown', 12, 0).label).toBe('Status 12');
     expect(inverterState('Standby', 8, null).label).toBe('Standby');
+  });
+
+  it('übersetzt den Zustand an der Wallbox kurz für den Chip', () => {
+    expect(vehicleState('Charging')).toEqual({ label: 'Lädt', tone: 'charge' });
+    expect(vehicleState('Waiting')).toEqual({ label: 'Angesteckt', tone: 'accent' });
+    expect(vehicleState('Offline')).toEqual({ label: 'Getrennt', tone: 'warn' });
+    expect(vehicleState('Neu' as never)).toEqual({ label: 'Unbekannt', tone: 'muted' });
+    expect((['NoCar', 'Charging', 'Waiting', 'Complete', 'Error', 'Offline'] as const).map(carPresent)).toEqual([
+      false,
+      true,
+      true,
+      true,
+      true,
+      false,
+    ]);
   });
 });

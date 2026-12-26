@@ -1,15 +1,27 @@
 <header>
   <div class="titles">
-    <h2>Tagesverlauf</h2>
-    <div class="sub">{{ subtitle() }}</div>
+    <div class="heading">
+      <h2>Tagesverlauf</h2>
+      <div class="sub">
+        @if (missing(); as missing) {
+          <span class="warn">{{ missing }}</span>
+        } @else {
+          {{ subtitle() }}
+        }
+      </div>
+    </div>
+    <ul class="legend" aria-label="Legende">
+      <li><span class="key key-pv"></span>Erzeugung</li>
+      <li><span class="key key-home"></span>Hausverbrauch</li>
+      @if (hasVehicle()) {
+        <li><span class="key key-vehicle"></span>Auto</li>
+      }
+    </ul>
   </div>
-  <ul class="legend" aria-label="Legende">
-    <li><span class="key key-pv"></span>Erzeugung</li>
-    <li><span class="key key-load"></span>Hausverbrauch</li>
-  </ul>
+  <dn-pv-day-nav [day]="day()" [today]="todayKey()" (selectDay)="select($event)" />
 </header>
 
-<dl class="stats">
+<dl class="stats" [class.pending]="pending()" [style.grid-template-columns]="'repeat(' + stats().length + ', minmax(0, 1fr))'">
   @for (stat of stats(); track stat.label) {
     <div class="stat">
       <dt>{{ stat.label }}</dt>
@@ -18,7 +30,7 @@
   }
 </dl>
 
-<div class="chart">
+<div class="chart" [class.pending]="pending()">
   <div class="y-axis" aria-hidden="true">
     @for (tick of geometry().yTicks; track tick.label) {
       <span [style.top.%]="tick.pos">{{ tick.label }}</span>
@@ -38,21 +50,30 @@
     <svg [attr.viewBox]="'0 0 ' + VIEW + ' ' + VIEW" preserveAspectRatio="none" aria-hidden="true">
       <svg:path class="pv-area" [attr.d]="geometry().pv.area" />
       <svg:path class="pv-line" [attr.d]="geometry().pv.line" vector-effect="non-scaling-stroke" />
-      <svg:path class="load-line" [attr.d]="geometry().load.line" vector-effect="non-scaling-stroke" />
+      <svg:path class="home-line" [attr.d]="geometry().home.line" vector-effect="non-scaling-stroke" />
+      @if (geometry().vehicle; as vehicle) {
+        <svg:path class="vehicle-line" [attr.d]="vehicle.line" vector-effect="non-scaling-stroke" />
+      }
     </svg>
     @for (dot of geometry().pv.dots; track dot.x) {
       <div class="mark mark-pv" [style.left.%]="dot.x" [style.top.%]="dot.y"></div>
     }
-    @for (dot of geometry().load.dots; track dot.x) {
-      <div class="mark mark-load" [style.left.%]="dot.x" [style.top.%]="dot.y"></div>
+    @for (dot of geometry().home.dots; track dot.x) {
+      <div class="mark mark-home" [style.left.%]="dot.x" [style.top.%]="dot.y"></div>
+    }
+    @for (dot of geometry().vehicle?.dots ?? []; track dot.x) {
+      <div class="mark mark-vehicle" [style.left.%]="dot.x" [style.top.%]="dot.y"></div>
     }
     @if (selected(); as s) {
       <div class="crosshair" [style.left.%]="s.x"></div>
       @if (s.pvY !== null) {
         <div class="dot dot-pv" [style.left.%]="s.x" [style.top.%]="s.pvY"></div>
       }
-      @if (s.loadY !== null) {
-        <div class="dot dot-load" [style.left.%]="s.x" [style.top.%]="s.loadY"></div>
+      @if (s.homeY !== null) {
+        <div class="dot dot-home" [style.left.%]="s.x" [style.top.%]="s.homeY"></div>
+      }
+      @if (s.vehicleY !== null) {
+        <div class="dot dot-vehicle" [style.left.%]="s.x" [style.top.%]="s.vehicleY"></div>
       }
       <div class="tooltip" [class.flip]="s.flip" [style.left.%]="s.x" role="status">
         <div class="tip-time">{{ s.time }}</div>
@@ -72,3 +93,12 @@
     }
   </div>
 </div>
+
+@if (notice(); as n) {
+  <div class="notice" role="status" [class.warn]="n.warn">
+    {{ n.text }}
+    @if (n.hint) {
+      <div class="hint">{{ n.hint }}</div>
+    }
+  </div>
+}

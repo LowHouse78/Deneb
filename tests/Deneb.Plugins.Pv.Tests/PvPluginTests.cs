@@ -1,6 +1,8 @@
+using Deneb.Plugins.Abstractions;
 using Deneb.Plugins.Pv.Fronius;
 using Deneb.Plugins.Pv.History;
 using Deneb.Plugins.Pv.Model;
+using Deneb.Plugins.Pv.Wattpilot;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using static Deneb.Plugins.Pv.Tests.Fixtures;
@@ -17,14 +19,23 @@ public class PvPluginTests
     private readonly ManualTimeProvider _time = new(T0);
     private readonly CancellationToken _ct = CancellationToken.None;
 
-    private PvPlugin Plugin(PvPluginOptions? options = null, params FroniusSystemOptions[] systems) =>
-        new(
+    private readonly TestOptionsMonitor<FroniusOptions> _fronius = new(new FroniusOptions());
+    private readonly StubWattpilot _wallbox = new();
+    private readonly TestOptionsMonitor<WattpilotOptions> _wallboxOptions = new(new WattpilotOptions { Name = "Wattpilot" });
+
+    private PvPlugin Plugin(PvPluginOptions? options = null, params FroniusSystemOptions[] systems)
+    {
+        _fronius.CurrentValue = new FroniusOptions { Systems = systems.Length > 0 ? [.. systems] : [Hybrid, Wr2] };
+        return new(
             _client,
             _history,
-            Options.Create(options ?? new PvPluginOptions()),
-            Options.Create(new FroniusOptions { Systems = systems.Length > 0 ? [.. systems] : [Hybrid, Wr2] }),
+            Options.Create(options ?? new PvPluginOptions { FillTodayFromArchive = false }),
+            _fronius,
+            _wallbox,
+            _wallboxOptions,
             _time,
             NullLogger<PvPlugin>.Instance);
+    }
 
     private static async Task<PvTileData> Tile(PvPlugin p) => Assert.IsType<PvTileData>(await p.GetTileDataAsync(CancellationToken.None));
 
@@ -64,7 +75,8 @@ public class PvPluginTests
 
         Assert.Equal(T0, tile.FetchedAt);
         // PV 375 + 884; Verbrauch = Netz −6,12 + Wechselrichter (−378 + 884) ≈ 500; Akku lädt mit 703 W.
-        Assert.Equal(new PvPowerNow(T0, 1259, 500, -6, -703, 14.5, 100, 100, Complete: true), tile.Now);
+        Assert.Equal(new PvPowerNow(T0, 1259, 500, 500, null, -6, -703, 14.5, 100, 100, Complete: true), tile.Now);
+        Assert.Null(tile.Vehicle); // keine Wallbox eingerichtet
         Assert.Equal(625, tile.EnergyTodayWh);
         Assert.Equal((2, 2), (tile.SystemCount, tile.SystemsReachable));
     }
@@ -202,11 +214,29 @@ public class PvPluginTests
     public async Task Without_configured_systems_refresh_fails_with_a_hint()
     {
         var plugin = new PvPlugin(
-            _client, _history, Options.Create(new PvPluginOptions()), Options.Create(new FroniusOptions()), _time, NullLogger<PvPlugin>.Instance);
+            _client, _history, Options.Create(new PvPluginOptions()), _fronius, _wallbox, _wallboxOptions, _time, NullLogger<PvPlugin>.Instance);
 
         var ex = await Assert.ThrowsAsync<InvalidOperationException>(() => plugin.RefreshAsync(_ct));
 
         Assert.Contains("Fronius:Systems", ex.Message);
+    }
+
+    [Fact]
+    public async Task Wallbox_appears_on_tile_and_detail_and_in_the_history()
+    {
+        _wallbox.Current = Wallbox.Connected(car: 2, powerW: 400, currentsA: [1.8, 0, 0]);
+        var plugin = Plugin();
+
+        await RefreshAt(plugin, T0);
+        await RefreshAt(plugin, T0.AddMinutes(5));
+        var tile = await Tile(plugin);
+        var detail = await Detail(plugin);
+
+        Assert.Equal((500, 100, 400), (tile.Now.LoadW, tile.Now.HomeW, tile.Now.VehicleW));
+        Assert.Equal(new PvVehicleSummary(VehicleChargeState.Charging, 400, 8420), tile.Vehicle);
+        Assert.Equal(("Wattpilot", VehicleChargeState.Charging, 1, 33L), (detail.Vehicle!.Name, detail.Vehicle.State, detail.Vehicle.Phases, detail.Vehicle.TodayWh));
+        Assert.Equal(400, Assert.Single(_history.Items).VehicleW);
+        Assert.Equal((100, 400), (detail.Today.Points[0].HomeW, detail.Today.Points[0].VehicleW));
     }
 
     [Fact]
@@ -224,7 +254,7 @@ public class PvPluginTests
 
         Assert.Equal(new PowerSample(T0, 2, 1259, 500, 0, 6, 703, 0, 14.5), stored);
         Assert.Equal([T0, T0.AddMinutes(5)], today.Points.Select(p => p.At));
-        Assert.Equal(new PvHistoryPoint(T0, 1259, 500, -6, -703, 14.5), today.Points[0]);
+        Assert.Equal(new PvHistoryPoint(T0, 1259, 500, 500, null, -6, -703, 14.5), today.Points[0]);
         Assert.Equal((Utc("2026-12-16T23:00:00Z"), 5, (DateTimeOffset?)T0), (today.Day, today.BucketMinutes, today.RecordedFrom));
         Assert.Equal(105, today.PvWh); // 1259 W über 5 min, der laufende Abschnitt hat noch keine Dauer
     }
@@ -271,5 +301,33 @@ public class PvPluginTests
         Assert.Equal(Utc("2026-12-16T23:00:00Z"), today.Day);
         Assert.Equal([lateEvening.AddMinutes(15)], today.Points.Select(p => p.At));
         Assert.Equal(2, _history.Items.Count);
+    }
+
+    [Fact]
+    public void Offers_the_address_of_each_system_and_the_optional_wallbox_for_the_settings()
+    {
+        var fields = Plugin().CredentialFields;
+
+        Assert.Equal(["Fronius:Systems:0:BaseUrl", "Fronius:Systems:1:BaseUrl", "Wattpilot:Address", "Wattpilot:Password"], fields.Select(f => f.Key));
+        Assert.Equal(["Hybrid", "Wechselrichter 2", "Wallbox (Wattpilot)", "Passwort der Wallbox"], fields.Select(f => f.Label));
+        Assert.Equal([CredentialKind.Address, CredentialKind.Address, CredentialKind.Address, CredentialKind.Secret], fields.Select(f => f.Kind));
+        Assert.Equal([true, true, false, false], fields.Select(f => f.Required));
+    }
+
+    [Fact]
+    public async Task Uses_a_changed_address_from_the_next_refresh_on()
+    {
+        var plugin = Plugin();
+        await plugin.RefreshAsync(_ct);
+        Assert.Equal(new Uri("http://192.0.2.10"), _client.LastAddress["hybrid"]);
+
+        var moved = new FroniusSystemOptions { Id = "hybrid", Name = "Hybrid", BaseUrl = new Uri("http://192.0.2.99") };
+        _fronius.CurrentValue = new FroniusOptions { Systems = [moved, Wr2] };
+        _time.Now += TimeSpan.FromSeconds(15);
+        await plugin.RefreshAsync(_ct);
+
+        Assert.Equal(new Uri("http://192.0.2.99"), _client.LastAddress["hybrid"]);
+        Assert.Equal(new Uri("http://192.0.2.11"), _client.LastAddress["wr2"]);
+        Assert.NotNull(await plugin.GetTileDataAsync(_ct)); // Stand der Anlage bleibt erhalten
     }
 }

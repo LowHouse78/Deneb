@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { Chip, Clock, Icon, IconName, PluginInfo, TileHeader, TileMore, Tone, formatTimeOrDay } from '@deneb/core';
-import { batteryState, energyText, gridState, power, powerText, socText } from './labels';
-import { PvTileData } from './models';
+import { batteryState, carPresent, energyText, gridState, power, powerText, socText, vehicleState } from './labels';
+import { PvTileData, PvVehicleSummary } from './models';
 
 interface Fact {
   readonly icon: IconName;
@@ -10,7 +10,7 @@ interface Fact {
   readonly tone: Tone;
 }
 
-/** Kachel 2 × 1 auf dem Startbildschirm: PV-Leistung groß, daneben Haus, Netz und Akku. */
+/** Kachel 2 × 1 auf dem Startbildschirm: PV-Leistung groß, daneben Haus, Auto (nur angesteckt), Netz und Akku. */
 @Component({
   selector: 'dn-pv-tile',
   imports: [Chip, Icon, TileHeader, TileMore],
@@ -63,17 +63,23 @@ export class PvTile {
     const facts: Fact[] = [
       {
         icon: 'house',
-        value: powerText(now.loadW),
+        value: powerText(now.homeW),
         detail: now.complete ? 'Hausverbrauch' : 'Hausverbrauch (unvollständig)',
         tone: now.complete ? 'accent' : 'warn',
       },
+    ];
+    const car = vehicleFact(this.data()?.vehicle ?? null);
+    if (car) {
+      facts.push(car);
+    }
+    facts.push(
       {
         icon: 'pylon',
         value: powerText(now.gridW),
         detail: grid.label === 'Netz unbekannt' ? 'Netz' : grid.label,
         tone: grid.tone,
       },
-    ];
+    );
     if (now.batterySoc !== null || now.batteryW !== null) {
       facts.push({
         icon: 'battery',
@@ -84,4 +90,25 @@ export class PvTile {
     }
     return facts;
   });
+}
+
+/** Auto an der Wallbox: beim Laden die Leistung, sonst das seit dem Anstecken Geladene. Ohne Auto keine Zeile. */
+function vehicleFact(vehicle: PvVehicleSummary | null): Fact | null {
+  if (!vehicle || !carPresent(vehicle.state)) {
+    return null;
+  }
+  const tone = vehicleState(vehicle.state).tone;
+  switch (vehicle.state) {
+    case 'Charging':
+      return { icon: 'car', value: powerText(vehicle.powerW), detail: 'Auto lädt', tone };
+    case 'Error':
+      return { icon: 'car', value: 'Fehler', detail: 'Wallbox', tone };
+    default:
+      return {
+        icon: 'car',
+        value: energyText(vehicle.sessionWh),
+        detail: vehicle.state === 'Complete' ? 'Auto geladen' : 'Auto angesteckt',
+        tone,
+      };
+  }
 }

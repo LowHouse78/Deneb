@@ -19,3 +19,7 @@ indent_size = 2
 
 [*.md]
 trim_trailing_whitespace = false
+
+# Windows PowerShell 5.1 liest UTF-8 nur mit BOM richtig
+[*.ps1]
+charset = utf-8-bom

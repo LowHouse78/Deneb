@@ -1,14 +1,17 @@
 # Deneb – Frontend
 
 Angular-Workspace für das Kiosk-Display (1920 × 1200, Touch). Überblick, Design-Regeln und Architektur: `../CLAUDE.md`.
+Am Pi öffnet der Kiosk `/?kiosk` (`KioskMode` in `@deneb/core`: kein Mauszeiger, kein Kontextmenü); zum Ausprobieren
+im Browser `?kiosk` anhängen, `?kiosk=0` schaltet wieder ab.
 
 | Projekt | Inhalt |
 |---|---|
-| `projects/shell` | App: Startbildschirm (`/`), Detailansicht (`/plugin/:id`), Registrierung der Plugins in `app.config.ts` |
-| `projects/core` | `@deneb/core`: Datenzugriff (REST + SignalR), Store, Formate (Europe/Berlin), UI-Bausteine, `styles/deneb.css` |
+| `projects/shell` | App: Startbildschirm (`/`, Seiten zum Wischen), Detailansicht (`/plugin/:id`), Registrierung der Plugins in `app.config.ts` |
+| `projects/core` | `@deneb/core`: Datenzugriff (REST + SignalR), Store, Anzeige-Einstellungen im Host (`PluginPreferences`), Formate (Europe/Berlin), UI-Bausteine, `styles/deneb.css` |
 | `projects/plugin-auto` | `@deneb/plugin-auto`: Kachel und Detailansicht Toyota C-HR+ |
-| `projects/plugin-pv` | `@deneb/plugin-pv`: Kachel und Detailansicht Photovoltaik (Fronius), Tageskurve als SVG |
-| `projects/plugin-astro` | `@deneb/plugin-astro`: Gerüst |
+| `projects/plugin-pv` | `@deneb/plugin-pv`: Kachel und Detailansicht Photovoltaik (Fronius, Auto an der Wallbox), Tageskurve als SVG |
+| `projects/plugin-calendar` | `@deneb/plugin-calendar`: Kachel mit dem nächsten Termin, Detailansicht mit Woche oder Monat und Tagesliste |
+| `projects/plugin-astro` | `@deneb/plugin-astro`: Astrosession nach StarBoard – Kachel (RMS, HFR, Guiding-Verlauf), Detailansicht mit Diagrammen (`lib/chart/`, `lib/detail/`), Einstellungen (im Host gespeichert, Zeitraum je Gerät) |
 
 Die Libraries werden nicht einzeln gebaut, sondern über die Pfade in `tsconfig.json` direkt in die Shell kompiliert.
 
@@ -17,7 +20,7 @@ Die Libraries werden nicht einzeln gebaut, sondern über die Pfade in `tsconfig.
 ```bash
 npm ci            # einmalig
 npm start         # http://localhost:4200, /api und /hubs gehen an das Backend auf Port 5000
-npm test          # Vitest für alle fünf Projekte
+npm test          # Vitest für alle sechs Projekte
 npm run build     # Produktions-Build nach ../src/Deneb.Host/wwwroot
 ```
 
@@ -43,4 +46,9 @@ Mehrere Startprojekte → `Deneb.Host` und `Deneb.Web`.
    `projects/shell/src/app/app.config.ts` bei `provideDashboardPlugins(…)` eintragen. `icon` setzen (wie in der Kachel),
    damit das Plugin in den Einstellungen sein Symbol zeigt.
 4. Optional eine Einstellungen-Komponente (Input `info`) als `settings` angeben. Sie erscheint unter `/settings/<id>` im
-   Bereich „Plugin-Einstellungen“; Kopfzeile, Plugin-Liste und allgemeine Angaben liefert die Shell.
+   Bereich „Plugin-Einstellungen“; Kopfzeile, Plugin-Liste und allgemeine Angaben liefert die Shell. Zugangsdaten:
+   Backend-Plugin implementiert `IPluginCredentials`, die Komponente bindet `<dn-credentials-form [pluginId]="info().id" />`
+   ein (Beispiele: `auto-settings.ts`, `pv-settings.ts`). Reine Anzeige-Einstellungen, die das Backend nicht auswertet:
+   `PluginPreferences` aus `@deneb/core` (`watch`, `value`, `save`; gespeichert im Host, gilt auf allen Geräten, Änderungen
+   kommen per Hub). Beispiel: `astro-settings.ts` mit `AstroPrefs` in `prefs.ts` – dort auch, wie gespeicherte Werte beim
+   Lesen geprüft werden. Nie Zugangsdaten darin ablegen (unverschlüsselt).

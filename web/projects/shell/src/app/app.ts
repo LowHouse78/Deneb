@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { DashboardStore, ThemeService } from '@deneb/core';
+import { DashboardStore, KioskMode, ThemeService } from '@deneb/core';
 import { Stage } from './stage';
 
 @Component({
@@ -26,6 +26,7 @@ export class App {
 
   constructor() {
     inject(ThemeService); // setzt .night am <html> beim Start
+    inject(KioskMode); // .kiosk am <html>, wenn der Pi-Kiosk die Seite mit ?kiosk öffnet
     inject(DashboardStore).start();
   }
 }

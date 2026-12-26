@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 export type IconName =
-  | 'car' | 'star' | 'wifi' | 'wifi-off' | 'moon' | 'chevron-left' | 'chevron-right' | 'refresh' | 'plus'
+  | 'car' | 'star' | 'wifi' | 'wifi-off' | 'moon' | 'chevron-left' | 'chevron-right' | 'chevrons-left' | 'chevrons-right' | 'refresh' | 'plus'
   | 'lock' | 'unlock' | 'thermometer' | 'warning' | 'pin' | 'gauge' | 'bell' | 'window' | 'hood' | 'bulb'
   | 'fan' | 'charge' | 'charge-filled' | 'door' | 'wrench' | 'parking' | 'info' | 'plug'
-  | 'sun' | 'house' | 'pylon' | 'battery' | 'settings';
+  | 'sun' | 'house' | 'pylon' | 'battery' | 'settings' | 'calendar';
 
 /**
  * Inline-Stroke-Icons (24er viewBox) aus den Mockups. Farbe über `color` (currentColor),
@@ -58,6 +58,12 @@ export type IconName =
         }
         @case ('chevron-right') {
           <svg:path d="m9 5 7 7-7 7" />
+        }
+        @case ('chevrons-left') {
+          <svg:path d="m11.5 5-7 7 7 7M19 5l-7 7 7 7" />
+        }
+        @case ('chevrons-right') {
+          <svg:path d="m5 5 7 7-7 7M12.5 5l7 7-7 7" />
         }
         @case ('refresh') {
           <svg:path d="M20 11.5A8 8 0 0 0 5.6 6.6L4 8.5" />
@@ -143,6 +149,10 @@ export type IconName =
         }
         @case ('pylon') {
           <svg:path d="M7.5 21 12 3l4.5 18M5 7.5h14M8.6 13h6.8M8.2 16.5l7.6 4.5M15.8 16.5l-7.6 4.5" />
+        }
+        @case ('calendar') {
+          <svg:rect x="3.5" y="5" width="17" height="15.5" rx="2.5" />
+          <svg:path d="M3.5 10h17M8 2.8v4M16 2.8v4M8 14h.01M12 14h.01M16 14h.01M8 17.2h.01M12 17.2h.01" />
         }
         @case ('battery') {
           <svg:rect x="2.5" y="7" width="17" height="10" rx="2" />

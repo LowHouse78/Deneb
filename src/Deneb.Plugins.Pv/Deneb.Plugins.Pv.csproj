@@ -9,6 +9,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Anmeldung am Wattpilot Flex (bcrypt) -->
+    <PackageReference Include="BCrypt.Net-Next" Version="4.0.3" />
     <!-- Tagesverlauf; bringt die native SQLite-Bibliothek für linux-arm64 mit -->
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.14" />
   </ItemGroup>

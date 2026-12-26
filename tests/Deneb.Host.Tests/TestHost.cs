@@ -27,10 +27,14 @@ internal sealed class TestHost : IAsyncDisposable
 
     public WebApplicationFactory<Program> Factory { get; }
 
+    /// <summary>Temporärer Ordner für Verlauf und gespeicherte Einstellungen dieses Hosts.</summary>
+    public string DataDir => _dataDir;
+
     public HttpClient Client => _client ??= Factory.CreateClient();
 
     /// <summary>Host mit den Plugins aus Program.cs (Entwicklungsumgebung: Toyota-Fake mit den anonymisierten Fixtures).</summary>
-    public static TestHost WithDefaultPlugins() => Create(configureServices: null);
+    public static TestHost WithDefaultPlugins(Dictionary<string, string?>? settings = null) =>
+        Create(configureServices: null, settings);
 
     /// <summary>Host, in dem nur die angegebenen Plugins registriert sind (in dieser Reihenfolge).</summary>
     public static TestHost WithPlugins(params IDashboardPlugin[] plugins) => Create(services =>
@@ -42,9 +46,9 @@ internal sealed class TestHost : IAsyncDisposable
         }
     });
 
-    private static TestHost Create(Action<IServiceCollection>? configureServices)
+    private static TestHost Create(Action<IServiceCollection>? configureServices, Dictionary<string, string?>? settings = null)
     {
-        // Verlauf in einen temporären Ordner statt nach src/Deneb.Host/data. Toyota und Fronius immer mit den
+        // Verlauf in einen temporären Ordner statt nach src/Deneb.Host/data. Toyota, Fronius und Wallbox immer mit den
         // Testdaten, auch wenn die Entwicklungs-Konfiguration das echte Fahrzeug und die echten Anlagen abfragt.
         var dataDir = Path.Combine(Path.GetTempPath(), "deneb-tests", Guid.NewGuid().ToString("N"));
         var root = new WebApplicationFactory<Program>();
@@ -54,11 +58,19 @@ internal sealed class TestHost : IAsyncDisposable
             {
                 ["Auto:DatabasePath"] = Path.Combine(dataDir, "auto.db"),
                 ["Pv:DatabasePath"] = Path.Combine(dataDir, "pv.db"),
+                ["Settings:Path"] = Path.Combine(dataDir, "settings.dat"),
+                ["Settings:KeysPath"] = Path.Combine(dataDir, "keys"),
+                ["Settings:PreferencesPath"] = Path.Combine(dataDir, "preferences.json"),
                 ["Toyota:Mode"] = "Fake",
                 ["Toyota:FakeDataPath"] = "../../tests/Deneb.Plugins.Auto.Tests/Fixtures/toyota",
                 ["Fronius:Mode"] = "Fake",
                 ["Fronius:FakeDataPath"] = "../../tests/Deneb.Plugins.Pv.Tests/Fixtures/fronius",
-            }));
+                ["Wattpilot:Mode"] = "Fake",
+                ["Wattpilot:FakeDataPath"] = "../../tests/Deneb.Plugins.Pv.Tests/Fixtures/wattpilot",
+                ["Calendar:Mode"] = "Demo",
+                ["Astro:Mode"] = "Demo",
+                ["Astro:DatabasePath"] = Path.Combine(dataDir, "astro.db"),
+            }).AddInMemoryCollection(settings ?? []));
             if (configureServices is not null)
             {
                 b.ConfigureTestServices(configureServices);

@@ -17,44 +17,60 @@ public sealed class ToyotaApiClient(
 
     protected override async Task<Stream> OpenAsync(ToyotaEndpoint endpoint, CancellationToken ct)
     {
-        var current = options.CurrentValue;
-        var section = ToyotaApiOptions.SectionName;
-        if (current.BaseUrl is null)
-        {
-            throw new ToyotaApiException(endpoint, $"{section}:BaseUrl ist nicht konfiguriert.");
-        }
-        var path = current.Paths.For(endpoint);
+        var path = options.CurrentValue.Paths.For(endpoint);
         if (string.IsNullOrWhiteSpace(path))
         {
-            throw new ToyotaApiException(endpoint, $"Pfad ist nicht konfiguriert ({section}:Paths:{endpoint}).");
+            throw new ToyotaApiException(endpoint, $"Pfad ist nicht konfiguriert ({ToyotaApiOptions.SectionName}:Paths:{endpoint}).");
+        }
+        using var response = await SendAsync(endpoint, HttpMethod.Get, path, ct);
+        // Antworten sind klein (< 20 KB): puffern, damit die Response hier freigegeben werden kann.
+        return new MemoryStream(await response.Content.ReadAsByteArrayAsync(ct), writable: false);
+    }
+
+    public override async Task<bool> RequestElectricStatusAsync(CancellationToken ct)
+    {
+        if (options.CurrentValue.Paths.ElectricStatusRequest is not { } path || string.IsNullOrWhiteSpace(path))
+        {
+            return false;
+        }
+        using var response = await SendAsync(ToyotaEndpoint.ElectricStatus, HttpMethod.Post, path, ct);
+        return true;
+    }
+
+    /// <summary>Sendet eine angemeldete Anfrage; bei abgelaufenem Token einmal mit einem neuen. Andere Fehler werfen.</summary>
+    private async Task<HttpResponseMessage> SendAsync(ToyotaEndpoint endpoint, HttpMethod method, string path, CancellationToken ct)
+    {
+        var current = options.CurrentValue;
+        if (current.BaseUrl is null)
+        {
+            throw new ToyotaApiException(endpoint, $"{ToyotaApiOptions.SectionName}:BaseUrl ist nicht konfiguriert.");
         }
 
         // Basis darf selbst einen Pfad haben ("https://host/api"); daher nicht new Uri(base, "/v1/…").
         var uri = new Uri(current.BaseUrl.ToString().TrimEnd('/') + "/" + path.TrimStart('/'));
 
         var info = await GetSessionAsync(endpoint, ct);
-        var response = await SendAsync(endpoint, uri, current, info, ct);
+        var response = await SendOnceAsync(endpoint, method, uri, current, info, ct);
         if (response.StatusCode == HttpStatusCode.Unauthorized)
         {
             // Token abgelaufen oder widerrufen: einmal erneuern und wiederholen.
             response.Dispose();
             session.Invalidate(info);
             info = await GetSessionAsync(endpoint, ct);
-            response = await SendAsync(endpoint, uri, current, info, ct);
+            response = await SendOnceAsync(endpoint, method, uri, current, info, ct);
         }
 
-        using (response)
+        if (!response.IsSuccessStatusCode)
         {
-            if (!response.IsSuccessStatusCode)
+            using (response)
             {
                 throw new ToyotaApiException(
                     endpoint,
                     $"HTTP {(int)response.StatusCode} {response.ReasonPhrase}",
                     statusCode: response.StatusCode);
             }
-            // Antworten sind klein (< 20 KB): puffern, damit die Response hier freigegeben werden kann.
-            return new MemoryStream(await response.Content.ReadAsByteArrayAsync(ct), writable: false);
         }
+        return response;
     }
 
     private async Task<ToyotaSessionInfo> GetSessionAsync(ToyotaEndpoint endpoint, CancellationToken ct)
@@ -69,10 +85,10 @@ public sealed class ToyotaApiClient(
         }
     }
 
-    private async Task<HttpResponseMessage> SendAsync(
-        ToyotaEndpoint endpoint, Uri uri, ToyotaApiOptions current, ToyotaSessionInfo info, CancellationToken ct)
+    private async Task<HttpResponseMessage> SendOnceAsync(
+        ToyotaEndpoint endpoint, HttpMethod method, Uri uri, ToyotaApiOptions current, ToyotaSessionInfo info, CancellationToken ct)
     {
-        using var request = new HttpRequestMessage(HttpMethod.Get, uri);
+        using var request = new HttpRequestMessage(method, uri);
         ToyotaHeaders.Apply(request, current, info.AccessToken, info.UserUuid, info.Vin);
 
         var client = httpClientFactory.CreateClient(HttpClientName);

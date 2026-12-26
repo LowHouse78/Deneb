@@ -18,6 +18,15 @@
     "lastError": null
   },
   {
+    "id": "calendar",
+    "name": "Kalender",
+    "tileSize": "Wide2x1",
+    "pollIntervalSeconds": 300,
+    "lastRefresh": "2026-12-17T09:10:54.3098214+00:00",
+    "lastAttempt": "2026-12-17T09:10:54.3098214+00:00",
+    "lastError": null
+  },
+  {
     "id": "astro",
     "name": "Astrosession",
     "tileSize": "Wide2x1",

@@ -1,26 +1,34 @@
 using Deneb.Host;
 using Deneb.Host.Hubs;
 using Deneb.Host.Plugins;
+using Deneb.Host.Settings;
 using Deneb.Plugins.Astro;
+using Deneb.Plugins.Astro.StarMessenger;
 using Deneb.Plugins.Auto;
+using Deneb.Plugins.Calendar;
 using Deneb.Plugins.Pv;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// In den Einstellungen erfasste Zugangsdaten (verschlüsselt): letzte Konfigurationsquelle, überschreibt alle anderen.
+builder.AddProtectedSettings();
 builder.Services.AddDashboardHost();
 
-// Reihenfolge = Reihenfolge der Kacheln auf dem Startbildschirm.
+// Reihenfolge = Reihenfolge der Kacheln auf dem Startbildschirm; was nicht mehr ins Raster passt, kommt auf die nächste Seite.
 builder.Services.AddAutoPlugin();
 builder.Services.AddPvPlugin();
+builder.Services.AddCalendarPlugin();
 builder.Services.AddAstroPlugin();
 
 var app = builder.Build();
+app.LoadProtectedSettings(); // vor allem anderen, damit Plugins schon beim Start die gespeicherten Werte sehen
 
 // Angular-Build liegt in wwwroot (ng build → src/Deneb.Host/wwwroot).
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
 app.MapPluginApi();
+app.MapStarMessengerApi(); // „Send Data to StarBoard“ des N.I.N.A.-Plugins
 app.MapHub<DashboardHub>("/hubs/dashboard");
 app.MapFallbackToFile("index.html");
 

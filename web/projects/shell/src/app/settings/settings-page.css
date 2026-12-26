@@ -178,14 +178,14 @@ h2 {
 }
 
 h3 {
-  margin: 16px 0 14px;
+  margin: 8px 0 12px;
   font-size: 24px;
   font-weight: 600;
   color: var(--muted);
 }
 
 .general {
-  margin: 0 0 24px;
+  margin: 0 0 20px;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;

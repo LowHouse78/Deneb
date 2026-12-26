@@ -6,6 +6,20 @@
       <div class="active">{{ activeLabel() }}</div>
     </div>
   </div>
+  @if (store.loadState() === 'ready' && pages().length > 1) {
+    <nav class="pager" aria-label="Seiten">
+      @for (entry of pages(); track $index) {
+        <button
+          type="button"
+          [attr.aria-label]="'Seite ' + ($index + 1) + ' von ' + pages().length"
+          [attr.aria-current]="$index === page() ? 'page' : null"
+          (click)="show($index)"
+        >
+          <span class="dot"></span>
+        </button>
+      }
+    </nav>
+  }
   <div class="actions">
     @let conn = connection.view();
     <dn-chip size="md" [tone]="conn.tone" [dot]="false" class="conn">
@@ -28,18 +42,26 @@
       <div class="notice warn">Dienst nicht erreichbar – neuer Versuch läuft</div>
     }
     @default {
-      @for (plugin of store.plugins(); track plugin.id) {
-        <dn-plugin-tile [info]="plugin" />
-      }
-      @if (freeCells() >= 2) {
-        <div class="placeholder">
-          <span class="plus"><dn-icon name="plus" [size]="44" [stroke]="1.8" /></span>
-          <span>
-            <span class="title">Plugin hinzufügen</span>
-            <span class="text">Jedes Plugin bringt Kachel und Detailansicht mit und erscheint hier automatisch.</span>
-          </span>
+      <div class="viewport" dnSwipe (dragged)="drag.set($event)" (swiped)="turn($event)">
+        <div class="track" [class.dragging]="drag() !== null" [style.transform]="transform()">
+          @for (entry of pages(); track $index) {
+            <section class="page" [attr.aria-label]="'Seite ' + ($index + 1)" [attr.inert]="$index === page() ? null : ''">
+              @for (plugin of entry.plugins; track plugin.id) {
+                <dn-plugin-tile [info]="plugin" />
+              }
+              @if (entry.placeholder) {
+                <div class="placeholder">
+                  <span class="plus"><dn-icon name="plus" [size]="44" [stroke]="1.8" /></span>
+                  <span>
+                    <span class="title">Plugin hinzufügen</span>
+                    <span class="text">Jedes Plugin bringt Kachel und Detailansicht mit und erscheint hier automatisch.</span>
+                  </span>
+                </div>
+              }
+            </section>
+          }
         </div>
-      }
+      </div>
     }
   }
 </main>

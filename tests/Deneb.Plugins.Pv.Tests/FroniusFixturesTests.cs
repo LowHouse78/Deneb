@@ -47,6 +47,18 @@ public class FroniusFixturesTests
 
     [Theory]
     [MemberData(nameof(Files))]
+    public void Archive_nodes_are_named_with_placeholder_serials(string file)
+    {
+        using var doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(Fixtures.FroniusDirectory, file)));
+
+        foreach (var (name, _) in Properties(doc.RootElement).Where(p => p.Name.Contains(':')))
+        {
+            Assert.EndsWith(":00000000", name);
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(Files))]
     public void Contains_no_html_encoded_names(string file)
     {
         // Der Datamanager liefert den Anlagennamen als HTML-Entities ("&#80;&#86;…").

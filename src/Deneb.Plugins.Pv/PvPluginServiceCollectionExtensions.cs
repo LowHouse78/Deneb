@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using Deneb.Plugins.Abstractions;
 using Deneb.Plugins.Pv.Fronius;
 using Deneb.Plugins.Pv.History;
+using Deneb.Plugins.Pv.Wattpilot;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
@@ -15,15 +16,27 @@ public static class PvPluginServiceCollectionExtensions
     /// <c>Pv</c> (<see cref="PvPluginOptions"/>) und <c>Fronius</c> (<see cref="FroniusOptions"/>);
     /// <c>Fronius:Mode</c> wählt zwischen <see cref="FroniusHttpClient"/> (Live, Standard) und <see cref="FakeFroniusClient"/>.
     /// Ungültige Anlagen (doppelte oder ungültige Id, fehlende Adresse im Live-Modus) lassen den Start scheitern.
+    /// Wallbox: Abschnitt <c>Wattpilot</c> (<see cref="WattpilotOptions"/>); <c>Wattpilot:Mode</c> wählt zwischen
+    /// <see cref="WattpilotConnection"/> (Live, läuft im Hintergrund, sobald Adresse und Passwort gesetzt sind) und
+    /// <see cref="FakeWattpilotSource"/>.
     /// </summary>
     public static IServiceCollection AddPvPlugin(this IServiceCollection services)
     {
-        services.AddOptions<PvPluginOptions>().BindConfiguration(PvPluginOptions.SectionName);
+        services.AddOptions<PvPluginOptions>().BindConfiguration(PvPluginOptions.SectionName)
+            .PostConfigure<IOptions<FroniusOptions>, IOptions<WattpilotOptions>>((pv, fronius, wattpilot) =>
+            {
+                if (fronius.Value.Mode == FroniusMode.Fake || wattpilot.Value.Mode == WattpilotMode.Fake)
+                {
+                    pv.DatabasePath = PvPluginOptions.FakeDatabasePath(pv.DatabasePath);
+                }
+            });
         services.AddOptions<FroniusOptions>().BindConfiguration(FroniusOptions.SectionName).ValidateOnStart();
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<FroniusOptions>, FroniusOptionsValidator>());
 
         services.AddHttpClient(FroniusHttpClient.HttpClientName, (sp, client) =>
             client.Timeout = sp.GetRequiredService<IOptions<FroniusOptions>>().Value.Timeout);
+        services.AddHttpClient(FroniusHttpClient.ArchiveHttpClientName, (sp, client) =>
+            client.Timeout = sp.GetRequiredService<IOptions<FroniusOptions>>().Value.ArchiveTimeout);
 
         services.TryAddSingleton(TimeProvider.System);
         services.TryAddSingleton<FroniusHttpClient>();
@@ -35,6 +48,19 @@ public static class PvPluginServiceCollectionExtensions
                 _ => sp.GetRequiredService<FroniusHttpClient>(),
             });
         services.TryAddSingleton<IPowerHistoryStore, SqlitePowerHistoryStore>();
+
+        services.AddOptions<WattpilotOptions>().BindConfiguration(WattpilotOptions.SectionName);
+        services.TryAddSingleton(_ => new WattpilotSocketFactory(WattpilotConnection.ConnectAsync));
+        services.TryAddSingleton<WattpilotConnection>();
+        services.TryAddSingleton<FakeWattpilotSource>();
+        services.TryAddSingleton<IWattpilotSource>(sp =>
+            sp.GetRequiredService<IOptions<WattpilotOptions>>().Value.Mode switch
+            {
+                WattpilotMode.Fake => sp.GetRequiredService<FakeWattpilotSource>(),
+                _ => sp.GetRequiredService<WattpilotConnection>(),
+            });
+        services.AddHostedService<WattpilotRunner>();
+        services.AddSingleton<IVehicleChargingSignal, WattpilotChargingSignal>();
 
         services.AddDashboardPlugin<PvPlugin>();
         return services;

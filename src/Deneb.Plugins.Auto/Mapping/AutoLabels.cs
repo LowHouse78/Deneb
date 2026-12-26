@@ -16,6 +16,7 @@ internal static partial class AutoLabels
         // Tippfehler "vehilcle" stammt aus der API; die korrigierte Schreibweise ist vorsorglich auch eingetragen.
         ["vehilclestatus_notification_charge_interrupted"] = new("Ladevorgang unterbrochen", NotificationKind.Charging, "charge", "Laden"),
         ["vehiclestatus_notification_charge_interrupted"] = new("Ladevorgang unterbrochen", NotificationKind.Charging, "charge", "Laden"),
+        ["vehiclestatus_notification_charge_complete"] = new("Vollständig geladen", NotificationKind.Charging, "charge", "Laden"),
         ["vehiclestatus_alert_door_unlocked_multiple"] = new("Fahrzeug nicht verriegelt", NotificationKind.Warning, "unlock", null),
         ["vehiclestatus_alert_door_open_rear_back"] = new("Heckklappe geöffnet", NotificationKind.Warning, "rear", null),
         ["vehiclestatus_alert_door_open_driver"] = new("Fahrertür geöffnet", NotificationKind.Warning, "driver", null),

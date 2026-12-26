@@ -6,7 +6,8 @@ namespace Deneb.Plugins.Pv.Fronius;
 /// <summary>
 /// Liest die Antworten aus JSON-Dateien statt vom Datamanager – für Entwicklung ohne Anlage und für Tests.
 /// Aufbau wie <c>samples/fronius/</c>: je Anlage ein Unterordner (<see cref="FroniusSystemOptions.Id"/>) mit den
-/// Dateien aus <see cref="FroniusEndpoints.FileNameFor"/>. Die Dateien werden bei jedem Abruf neu gelesen.
+/// Dateien aus <see cref="FroniusEndpoints.FileNameFor"/>. Die Dateien werden bei jedem Abruf neu gelesen; das Archiv liefert für jeden Tag
+/// dieselbe Datei.
 /// </summary>
 public sealed class FakeFroniusClient(IOptions<FroniusOptions> options, IHostEnvironment environment) : FroniusClientBase
 {
@@ -15,7 +16,7 @@ public sealed class FakeFroniusClient(IOptions<FroniusOptions> options, IHostEnv
         ? null
         : Path.GetFullPath(Path.Combine(environment.ContentRootPath, options.Value.FakeDataPath));
 
-    protected override Task<Stream> OpenAsync(FroniusSystemOptions system, FroniusEndpoint endpoint, CancellationToken ct)
+    protected override Task<Stream> OpenAsync(FroniusSystemOptions system, FroniusEndpoint endpoint, DateOnly? day, CancellationToken ct)
     {
         if (DataDirectory is null)
         {

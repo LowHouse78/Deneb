@@ -1,7 +1,12 @@
-/* Gemeinsames Layout der vier Karten oben (Leistung und Akku). */
+/*
+ * Gemeinsames Layout der Karten oben (Leistung, Akku, Auto). Mit Wallbox sind es fünf schmalere Karten:
+ * pv-detail setzt dann kleinere Werte über --pv-card-padding, --pv-hero, --pv-unit, --pv-line-gap und
+ * --pv-line-value. Die Karte „Hausverbrauch“ ist dann breiter (längste Zeile „davon Fahrzeug laden 10,5 kW“: rund
+ * 330 von 334 px).
+ */
 :host {
   min-width: 0;
-  padding: 30px 34px;
+  padding: var(--pv-card-padding, 30px 34px);
   display: flex;
   flex-direction: column;
 }
@@ -41,6 +46,10 @@ h2.tone-charge dn-icon {
   color: var(--c2);
 }
 
+h2.tone-vehicle dn-icon {
+  color: var(--c3);
+}
+
 .value {
   display: flex;
   align-items: baseline;
@@ -51,7 +60,7 @@ h2.tone-charge dn-icon {
 
 .hero {
   font-family: var(--font-display);
-  font-size: 120px;
+  font-size: var(--pv-hero, 120px);
   font-weight: 600;
   letter-spacing: -0.04em;
   line-height: 0.95;
@@ -59,7 +68,7 @@ h2.tone-charge dn-icon {
 
 .unit {
   font-family: var(--font-display);
-  font-size: 52px;
+  font-size: var(--pv-unit, 52px);
   font-weight: 500;
   color: var(--muted);
 }
@@ -79,7 +88,7 @@ dl {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  gap: 16px;
+  gap: var(--pv-line-gap, 16px);
   font-size: 22px;
   min-width: 0;
 }
@@ -93,7 +102,7 @@ dt {
 
 dd {
   margin: 0;
-  font-size: 24px;
+  font-size: var(--pv-line-value, 24px);
   font-weight: 600;
   white-space: nowrap;
 }

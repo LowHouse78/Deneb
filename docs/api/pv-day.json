@@ -1,0 +1,60 @@
+{
+  "history": {
+    "day": "2026-12-16T00:00:00+01:00",
+    "dayEnd": "2026-12-17T00:00:00+01:00",
+    "source": "Archive",
+    "bucketMinutes": 5,
+    "recordedFrom": "2026-12-15T23:00:00+00:00",
+    "pvWh": 19615,
+    "loadWh": 14195,
+    "vehicleWh": null,
+    "importWh": 5802,
+    "exportWh": 8360,
+    "autarkyPercent": 59,
+    "selfConsumptionPercent": 57,
+    "points": [
+      {
+        "at": "2026-12-16T11:00:00+00:00",
+        "pvW": 4476,
+        "loadW": 2020,
+        "homeW": 2020,
+        "vehicleW": null,
+        "gridW": -956,
+        "batteryW": null,
+        "soc": 61.2
+      },
+      {
+        "at": "2026-12-16T11:05:00+00:00",
+        "pvW": 4492,
+        "loadW": 2020,
+        "homeW": 2020,
+        "vehicleW": null,
+        "gridW": -972,
+        "batteryW": null,
+        "soc": 62.5
+      },
+      {
+        "at": "2026-12-16T11:10:00+00:00",
+        "pvW": 4499,
+        "loadW": 2020,
+        "homeW": 2020,
+        "vehicleW": null,
+        "gridW": -979,
+        "batteryW": null,
+        "soc": 63.7
+      },
+      {
+        "at": "2026-12-16T11:15:00+00:00",
+        "pvW": 4499,
+        "loadW": 2020,
+        "homeW": 2020,
+        "vehicleW": null,
+        "gridW": -979,
+        "batteryW": null,
+        "soc": 65
+      }
+    ]
+  },
+  "systemsWithoutData": [],
+  "failedSystems": []
+}

@@ -1,0 +1,542 @@
+{
+  "source": "Demo",
+  "fetchedAt": "2026-12-25T12:15:00+00:00",
+  "month": "2026-12",
+  "from": "2026-11-30",
+  "to": "2027-01-24",
+  "calendars": [
+    {
+      "id": "privat",
+      "name": "Privat",
+      "error": null
+    },
+    {
+      "id": "familie",
+      "name": "Familie",
+      "error": null
+    },
+    {
+      "id": "arbeit",
+      "name": "Arbeit",
+      "error": null
+    },
+    {
+      "id": "abfuhr",
+      "name": "Müllabfuhr",
+      "error": null
+    },
+    {
+      "id": "feiertage",
+      "name": "Feiertage",
+      "error": null
+    }
+  ],
+  "events": [
+    {
+      "id": "arbeit-20261130-0900",
+      "calendarId": "arbeit",
+      "title": "Wochenplanung",
+      "location": "Raum 2",
+      "allDay": false,
+      "start": "2026-11-30T08:00:00+00:00",
+      "end": "2026-11-30T09:00:00+00:00",
+      "firstDay": "2026-11-30",
+      "lastDay": "2026-11-30"
+    },
+    {
+      "id": "privat-20261201-1900",
+      "calendarId": "privat",
+      "title": "Training",
+      "location": "Sporthalle",
+      "allDay": false,
+      "start": "2026-12-01T18:00:00+00:00",
+      "end": "2026-12-01T19:30:00+00:00",
+      "firstDay": "2026-12-01",
+      "lastDay": "2026-12-01"
+    },
+    {
+      "id": "abfuhr-20261202",
+      "calendarId": "abfuhr",
+      "title": "Restmüll",
+      "location": null,
+      "allDay": true,
+      "start": null,
+      "end": null,
+      "firstDay": "2026-12-02",
+      "lastDay": "2026-12-02"
+    },
+    {
+      "id": "arbeit-20261202-1100",
+      "calendarId": "arbeit",
+      "title": "Projektrunde",
+      "location": null,
+      "allDay": false,
+      "start": "2026-12-02T10:00:00+00:00",
+      "end": "2026-12-02T10:45:00+00:00",
+      "firstDay": "2026-12-02",
+      "lastDay": "2026-12-02"
+    },
+    {
+      "id": "arbeit-20261207-0900",
+      "calendarId": "arbeit",
+      "title": "Wochenplanung",
+      "location": "Raum 2",
+      "allDay": false,
+      "start": "2026-12-07T08:00:00+00:00",
+      "end": "2026-12-07T09:00:00+00:00",
+      "firstDay": "2026-12-07",
+      "lastDay": "2026-12-07"
+    },
+    {
+      "id": "privat-20261208-1900",
+      "calendarId": "privat",
+      "title": "Training",
+      "location": "Sporthalle",
+      "allDay": false,
+      "start": "2026-12-08T18:00:00+00:00",
+      "end": "2026-12-08T19:30:00+00:00",
+      "firstDay": "2026-12-08",
+      "lastDay": "2026-12-08"
+    },
+    {
+      "id": "abfuhr-20261209",
+      "calendarId": "abfuhr",
+      "title": "Papiertonne",
+      "location": null,
+      "allDay": true,
+      "start": null,
+      "end": null,
+      "firstDay": "2026-12-09",
+      "lastDay": "2026-12-09"
+    },
+    {
+      "id": "familie-20261210-1930",
+      "calendarId": "familie",
+      "title": "Elternabend",
+      "location": "Schule",
+      "allDay": false,
+      "start": "2026-12-10T18:30:00+00:00",
+      "end": "2026-12-10T20:00:00+00:00",
+      "firstDay": "2026-12-10",
+      "lastDay": "2026-12-10"
+    },
+    {
+      "id": "privat-20261212-2100",
+      "calendarId": "privat",
+      "title": "Sternwarte: Beobachtungsabend",
+      "location": "Vereinsheim",
+      "allDay": false,
+      "start": "2026-12-12T20:00:00+00:00",
+      "end": "2026-12-13T00:30:00+00:00",
+      "firstDay": "2026-12-12",
+      "lastDay": "2026-12-13"
+    },
+    {
+      "id": "familie-20261213-1500",
+      "calendarId": "familie",
+      "title": "Kaffee bei den Großeltern",
+      "location": null,
+      "allDay": false,
+      "start": "2026-12-13T14:00:00+00:00",
+      "end": "2026-12-13T16:00:00+00:00",
+      "firstDay": "2026-12-13",
+      "lastDay": "2026-12-13"
+    },
+    {
+      "id": "arbeit-20261214-0900",
+      "calendarId": "arbeit",
+      "title": "Wochenplanung",
+      "location": "Raum 2",
+      "allDay": false,
+      "start": "2026-12-14T08:00:00+00:00",
+      "end": "2026-12-14T09:00:00+00:00",
+      "firstDay": "2026-12-14",
+      "lastDay": "2026-12-14"
+    },
+    {
+      "id": "privat-20261215-1900",
+      "calendarId": "privat",
+      "title": "Training",
+      "location": "Sporthalle",
+      "allDay": false,
+      "start": "2026-12-15T18:00:00+00:00",
+      "end": "2026-12-15T19:30:00+00:00",
+      "firstDay": "2026-12-15",
+      "lastDay": "2026-12-15"
+    },
+    {
+      "id": "abfuhr-20261216",
+      "calendarId": "abfuhr",
+      "title": "Restmüll",
+      "location": null,
+      "allDay": true,
+      "start": null,
+      "end": null,
+      "firstDay": "2026-12-16",
+      "lastDay": "2026-12-16"
+    },
+    {
+      "id": "arbeit-20261216-1100",
+      "calendarId": "arbeit",
+      "title": "Projektrunde",
+      "location": null,
+      "allDay": false,
+      "start": "2026-12-16T10:00:00+00:00",
+      "end": "2026-12-16T10:45:00+00:00",
+      "firstDay": "2026-12-16",
+      "lastDay": "2026-12-16"
+    },
+    {
+      "id": "arbeit-20261221-0900",
+      "calendarId": "arbeit",
+      "title": "Wochenplanung",
+      "location": "Raum 2",
+      "allDay": false,
+      "start": "2026-12-21T08:00:00+00:00",
+      "end": "2026-12-21T09:00:00+00:00",
+      "firstDay": "2026-12-21",
+      "lastDay": "2026-12-21"
+    },
+    {
+      "id": "privat-20261222-1900",
+      "calendarId": "privat",
+      "title": "Training",
+      "location": "Sporthalle",
+      "allDay": false,
+      "start": "2026-12-22T18:00:00+00:00",
+      "end": "2026-12-22T19:30:00+00:00",
+      "firstDay": "2026-12-22",
+      "lastDay": "2026-12-22"
+    },
+    {
+      "id": "abfuhr-20261223",
+      "calendarId": "abfuhr",
+      "title": "Papiertonne",
+      "location": null,
+      "allDay": true,
+      "start": null,
+      "end": null,
+      "firstDay": "2026-12-23",
+      "lastDay": "2026-12-23"
+    },
+    {
+      "id": "familie-20261224-1930",
+      "calendarId": "familie",
+      "title": "Elternabend",
+      "location": "Schule",
+      "allDay": false,
+      "start": "2026-12-24T18:30:00+00:00",
+      "end": "2026-12-24T20:00:00+00:00",
+      "firstDay": "2026-12-24",
+      "lastDay": "2026-12-24"
+    },
+    {
+      "id": "feiertage-20261225",
+      "calendarId": "feiertage",
+      "title": "1. Weihnachtstag",
+      "location": null,
+      "allDay": true,
+      "start": null,
+      "end": null,
+      "firstDay": "2026-12-25",
+      "lastDay": "2026-12-25"
+    },
+    {
+      "id": "arbeit-20261225-1400",
+      "calendarId": "arbeit",
+      "title": "Teambesprechung",
+      "location": "Videokonferenz",
+      "allDay": false,
+      "start": "2026-12-25T13:00:00+00:00",
+      "end": "2026-12-25T14:00:00+00:00",
+      "firstDay": "2026-12-25",
+      "lastDay": "2026-12-25"
+    },
+    {
+      "id": "privat-20261225-1630",
+      "calendarId": "privat",
+      "title": "Zahnarzt",
+      "location": "Praxis am Markt",
+      "allDay": false,
+      "start": "2026-12-25T15:30:00+00:00",
+      "end": "2026-12-25T16:15:00+00:00",
+      "firstDay": "2026-12-25",
+      "lastDay": "2026-12-25"
+    },
+    {
+      "id": "familie-20261225-1900",
+      "calendarId": "familie",
+      "title": "Abendessen mit Freunden",
+      "location": null,
+      "allDay": false,
+      "start": "2026-12-25T18:00:00+00:00",
+      "end": "2026-12-25T20:30:00+00:00",
+      "firstDay": "2026-12-25",
+      "lastDay": "2026-12-25"
+    },
+    {
+      "id": "feiertage-20261226",
+      "calendarId": "feiertage",
+      "title": "2. Weihnachtstag",
+      "location": null,
+      "allDay": true,
+      "start": null,
+      "end": null,
+      "firstDay": "2026-12-26",
+      "lastDay": "2026-12-26"
+    },
+    {
+      "id": "privat-20261226-0900",
+      "calendarId": "privat",
+      "title": "Auto in die Werkstatt bringen",
+      "location": null,
+      "allDay": false,
+      "start": "2026-12-26T08:00:00+00:00",
+      "end": "2026-12-26T08:30:00+00:00",
+      "firstDay": "2026-12-26",
+      "lastDay": "2026-12-26"
+    },
+    {
+      "id": "arbeit-20261228-0900",
+      "calendarId": "arbeit",
+      "title": "Wochenplanung",
+      "location": "Raum 2",
+      "allDay": false,
+      "start": "2026-12-28T08:00:00+00:00",
+      "end": "2026-12-28T09:00:00+00:00",
+      "firstDay": "2026-12-28",
+      "lastDay": "2026-12-28"
+    },
+    {
+      "id": "familie-20261229",
+      "calendarId": "familie",
+      "title": "Kurzurlaub an der Nordsee",
+      "location": null,
+      "allDay": true,
+      "start": null,
+      "end": null,
+      "firstDay": "2026-12-29",
+      "lastDay": "2027-01-02"
+    },
+    {
+      "id": "privat-20261229-1900",
+      "calendarId": "privat",
+      "title": "Training",
+      "location": "Sporthalle",
+      "allDay": false,
+      "start": "2026-12-29T18:00:00+00:00",
+      "end": "2026-12-29T19:30:00+00:00",
+      "firstDay": "2026-12-29",
+      "lastDay": "2026-12-29"
+    },
+    {
+      "id": "abfuhr-20261230",
+      "calendarId": "abfuhr",
+      "title": "Restmüll",
+      "location": null,
+      "allDay": true,
+      "start": null,
+      "end": null,
+      "firstDay": "2026-12-30",
+      "lastDay": "2026-12-30"
+    },
+    {
+      "id": "arbeit-20261230-1100",
+      "calendarId": "arbeit",
+      "title": "Projektrunde",
+      "location": null,
+      "allDay": false,
+      "start": "2026-12-30T10:00:00+00:00",
+      "end": "2026-12-30T10:45:00+00:00",
+      "firstDay": "2026-12-30",
+      "lastDay": "2026-12-30"
+    },
+    {
+      "id": "feiertage-20270101",
+      "calendarId": "feiertage",
+      "title": "Neujahr",
+      "location": null,
+      "allDay": true,
+      "start": null,
+      "end": null,
+      "firstDay": "2027-01-01",
+      "lastDay": "2027-01-01"
+    },
+    {
+      "id": "familie-20270103-1500",
+      "calendarId": "familie",
+      "title": "Kaffee bei den Großeltern",
+      "location": null,
+      "allDay": false,
+      "start": "2027-01-03T14:00:00+00:00",
+      "end": "2027-01-03T16:00:00+00:00",
+      "firstDay": "2027-01-03",
+      "lastDay": "2027-01-03"
+    },
+    {
+      "id": "arbeit-20270104-0900",
+      "calendarId": "arbeit",
+      "title": "Wochenplanung",
+      "location": "Raum 2",
+      "allDay": false,
+      "start": "2027-01-04T08:00:00+00:00",
+      "end": "2027-01-04T09:00:00+00:00",
+      "firstDay": "2027-01-04",
+      "lastDay": "2027-01-04"
+    },
+    {
+      "id": "privat-20270105-1900",
+      "calendarId": "privat",
+      "title": "Training",
+      "location": "Sporthalle",
+      "allDay": false,
+      "start": "2027-01-05T18:00:00+00:00",
+      "end": "2027-01-05T19:30:00+00:00",
+      "firstDay": "2027-01-05",
+      "lastDay": "2027-01-05"
+    },
+    {
+      "id": "familie-20270106",
+      "calendarId": "familie",
+      "title": "Geburtstag Oma",
+      "location": null,
+      "allDay": true,
+      "start": null,
+      "end": null,
+      "firstDay": "2027-01-06",
+      "lastDay": "2027-01-06"
+    },
+    {
+      "id": "abfuhr-20270106",
+      "calendarId": "abfuhr",
+      "title": "Papiertonne",
+      "location": null,
+      "allDay": true,
+      "start": null,
+      "end": null,
+      "firstDay": "2027-01-06",
+      "lastDay": "2027-01-06"
+    },
+    {
+      "id": "familie-20270107-1930",
+      "calendarId": "familie",
+      "title": "Elternabend",
+      "location": "Schule",
+      "allDay": false,
+      "start": "2027-01-07T18:30:00+00:00",
+      "end": "2027-01-07T20:00:00+00:00",
+      "firstDay": "2027-01-07",
+      "lastDay": "2027-01-07"
+    },
+    {
+      "id": "privat-20270109-2100",
+      "calendarId": "privat",
+      "title": "Sternwarte: Beobachtungsabend",
+      "location": "Vereinsheim",
+      "allDay": false,
+      "start": "2027-01-09T20:00:00+00:00",
+      "end": "2027-01-10T00:30:00+00:00",
+      "firstDay": "2027-01-09",
+      "lastDay": "2027-01-10"
+    },
+    {
+      "id": "arbeit-20270111-0900",
+      "calendarId": "arbeit",
+      "title": "Wochenplanung",
+      "location": "Raum 2",
+      "allDay": false,
+      "start": "2027-01-11T08:00:00+00:00",
+      "end": "2027-01-11T09:00:00+00:00",
+      "firstDay": "2027-01-11",
+      "lastDay": "2027-01-11"
+    },
+    {
+      "id": "privat-20270112-1900",
+      "calendarId": "privat",
+      "title": "Training",
+      "location": "Sporthalle",
+      "allDay": false,
+      "start": "2027-01-12T18:00:00+00:00",
+      "end": "2027-01-12T19:30:00+00:00",
+      "firstDay": "2027-01-12",
+      "lastDay": "2027-01-12"
+    },
+    {
+      "id": "abfuhr-20270113",
+      "calendarId": "abfuhr",
+      "title": "Restmüll",
+      "location": null,
+      "allDay": true,
+      "start": null,
+      "end": null,
+      "firstDay": "2027-01-13",
+      "lastDay": "2027-01-13"
+    },
+    {
+      "id": "arbeit-20270113-1100",
+      "calendarId": "arbeit",
+      "title": "Projektrunde",
+      "location": null,
+      "allDay": false,
+      "start": "2027-01-13T10:00:00+00:00",
+      "end": "2027-01-13T10:45:00+00:00",
+      "firstDay": "2027-01-13",
+      "lastDay": "2027-01-13"
+    },
+    {
+      "id": "arbeit-20270118-0900",
+      "calendarId": "arbeit",
+      "title": "Wochenplanung",
+      "location": "Raum 2",
+      "allDay": false,
+      "start": "2027-01-18T08:00:00+00:00",
+      "end": "2027-01-18T09:00:00+00:00",
+      "firstDay": "2027-01-18",
+      "lastDay": "2027-01-18"
+    },
+    {
+      "id": "privat-20270119-1900",
+      "calendarId": "privat",
+      "title": "Training",
+      "location": "Sporthalle",
+      "allDay": false,
+      "start": "2027-01-19T18:00:00+00:00",
+      "end": "2027-01-19T19:30:00+00:00",
+      "firstDay": "2027-01-19",
+      "lastDay": "2027-01-19"
+    },
+    {
+      "id": "abfuhr-20270120",
+      "calendarId": "abfuhr",
+      "title": "Papiertonne",
+      "location": null,
+      "allDay": true,
+      "start": null,
+      "end": null,
+      "firstDay": "2027-01-20",
+      "lastDay": "2027-01-20"
+    },
+    {
+      "id": "familie-20270121-1930",
+      "calendarId": "familie",
+      "title": "Elternabend",
+      "location": "Schule",
+      "allDay": false,
+      "start": "2027-01-21T18:30:00+00:00",
+      "end": "2027-01-21T20:00:00+00:00",
+      "firstDay": "2027-01-21",
+      "lastDay": "2027-01-21"
+    },
+    {
+      "id": "familie-20270124-1500",
+      "calendarId": "familie",
+      "title": "Kaffee bei den Großeltern",
+      "location": null,
+      "allDay": false,
+      "start": "2027-01-24T14:00:00+00:00",
+      "end": "2027-01-24T16:00:00+00:00",
+      "firstDay": "2027-01-24",
+      "lastDay": "2027-01-24"
+    }
+  ]
+}

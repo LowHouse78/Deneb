@@ -27,8 +27,9 @@ describe('labels', () => {
   });
 
   it('beschreibt den Ladezustand', () => {
-    expect(chargingChip({ batteryLevel: 80, state: 'Charging', rawStatus: 'charging', lastEvent: null })).toEqual({ label: 'Lädt', tone: 'charge' });
-    expect(chargingChip({ batteryLevel: 80, state: 'Unknown', rawStatus: 'chargeComplete', lastEvent: null }).label).toBe('Status: chargeComplete');
+    expect(chargingChip({ batteryLevel: 80, state: 'Charging', rawStatus: 'charging', lastEvent: null, estimatedFullAt: null })).toEqual({ label: 'Lädt', tone: 'ok' });
+    expect(chargingChip({ batteryLevel: 80, state: 'NotCharging', rawStatus: 'none', lastEvent: null, estimatedFullAt: null })).toEqual({ label: 'Lädt nicht', tone: 'muted' });
+    expect(chargingChip({ batteryLevel: 80, state: 'Unknown', rawStatus: 'chargeComplete', lastEvent: null, estimatedFullAt: null }).label).toBe('Status: chargeComplete');
   });
 
   it('beschreibt Vertragsjahr und -monat der Laufleistung', () => {

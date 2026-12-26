@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Deneb.Plugins.Pv.Fronius.Dtos;
 
 namespace Deneb.Plugins.Pv.Fronius;
@@ -10,8 +11,9 @@ public abstract class FroniusClientBase : IFroniusClient
     internal static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
     /// <summary>Öffnet den Rohinhalt (JSON) der Antwort eines Endpunkts.</summary>
+    /// <param name="day">Kalendertag, nur für <see cref="FroniusEndpoint.Archive"/>.</param>
     /// <exception cref="FroniusException">Endpunkt nicht erreichbar oder nicht konfiguriert.</exception>
-    protected abstract Task<Stream> OpenAsync(FroniusSystemOptions system, FroniusEndpoint endpoint, CancellationToken ct);
+    protected abstract Task<Stream> OpenAsync(FroniusSystemOptions system, FroniusEndpoint endpoint, DateOnly? day, CancellationToken ct);
 
     public Task<FroniusResponse<PowerFlow>> GetPowerFlowAsync(FroniusSystemOptions system, CancellationToken ct) =>
         ReadAsync<PowerFlow>(system, FroniusEndpoint.PowerFlow, ct);
@@ -28,10 +30,16 @@ public abstract class FroniusClientBase : IFroniusClient
         return new(response.Data, response.Timestamp);
     }
 
-    private async Task<FroniusResponse<T>> ReadAsync<T>(FroniusSystemOptions system, FroniusEndpoint endpoint, CancellationToken ct)
+    public async Task<FroniusResponse<FroniusArchive>> GetArchiveAsync(FroniusSystemOptions system, DateOnly day, CancellationToken ct)
+    {
+        var response = await ReadAsync<JsonNode>(system, FroniusEndpoint.Archive, ct, day);
+        return new(FroniusArchive.Parse(response.Data), response.Timestamp);
+    }
+
+    private async Task<FroniusResponse<T>> ReadAsync<T>(FroniusSystemOptions system, FroniusEndpoint endpoint, CancellationToken ct, DateOnly? day = null)
         where T : class
     {
-        await using var stream = await OpenAsync(system, endpoint, ct);
+        await using var stream = await OpenAsync(system, endpoint, day, ct);
 
         FroniusEnvelope<T>? envelope;
         try
@@ -40,8 +48,10 @@ public abstract class FroniusClientBase : IFroniusClient
         }
         catch (JsonException ex)
         {
-            // Nur Pfad und Position weitergeben, nicht die Meldung mit möglichen Werten.
-            throw new FroniusException(system.Id, endpoint, $"Antwort hat nicht das erwartete Format (bei {ex.Path ?? "?"}, Zeile {ex.LineNumber}).");
+            // Nur Pfad und Position weitergeben, nicht die Meldung mit möglichen Werten. Im Archiv enthält schon der
+            // Pfad Seriennummern (Schlüssel von Zähler und Speicher).
+            var path = endpoint == FroniusEndpoint.Archive ? "?" : ex.Path ?? "?";
+            throw new FroniusException(system.Id, endpoint, $"Antwort hat nicht das erwartete Format (bei {path}, Zeile {ex.LineNumber}).");
         }
 
         if (envelope?.Head?.Status is { Code: { } code and not 0 } status)

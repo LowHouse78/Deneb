@@ -7,6 +7,9 @@ namespace Deneb.Plugins.Auto.Toyota.Dtos;
 /// <param name="EvRangeWithAc">Reichweite mit Klimaanlage.</param>
 /// <param name="LastUpdateTimestamp">Zeitpunkt, zu dem die Cloud den Stand zuletzt aktualisiert hat.</param>
 /// <param name="DcmTimestamp">Zeitpunkt, zu dem das Fahrzeug (DCM-Modul) zuletzt gemeldet hat.</param>
+/// <param name="RemainingChargeTime">
+/// Restladezeit in Minuten, nur beim Laden (laut pytoyoda; außerhalb des Ladens fehlt das Feld oder steht auf 65535).
+/// </param>
 public sealed record ElectricStatus(
     int? BatteryLevel,
     string? ChargingStatus,
@@ -14,4 +17,5 @@ public sealed record ElectricStatus(
     Distance? EvRangeWithAc,
     Distance? TotalRangeWithAc,
     DateTimeOffset? LastUpdateTimestamp,
-    DateTimeOffset? DcmTimestamp);
+    DateTimeOffset? DcmTimestamp,
+    int? RemainingChargeTime = null);

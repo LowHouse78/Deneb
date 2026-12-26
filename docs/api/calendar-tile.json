@@ -1,0 +1,209 @@
+{
+  "source": "Demo",
+  "fetchedAt": "2026-12-25T12:15:00+00:00",
+  "calendars": [
+    {
+      "id": "privat",
+      "name": "Privat",
+      "error": null
+    },
+    {
+      "id": "familie",
+      "name": "Familie",
+      "error": null
+    },
+    {
+      "id": "arbeit",
+      "name": "Arbeit",
+      "error": null
+    },
+    {
+      "id": "abfuhr",
+      "name": "Müllabfuhr",
+      "error": null
+    },
+    {
+      "id": "feiertage",
+      "name": "Feiertage",
+      "error": null
+    }
+  ],
+  "events": [
+    {
+      "id": "feiertage-20261225",
+      "calendarId": "feiertage",
+      "title": "1. Weihnachtstag",
+      "location": null,
+      "allDay": true,
+      "start": null,
+      "end": null,
+      "firstDay": "2026-12-25",
+      "lastDay": "2026-12-25"
+    },
+    {
+      "id": "arbeit-20261225-1400",
+      "calendarId": "arbeit",
+      "title": "Teambesprechung",
+      "location": "Videokonferenz",
+      "allDay": false,
+      "start": "2026-12-25T13:00:00+00:00",
+      "end": "2026-12-25T14:00:00+00:00",
+      "firstDay": "2026-12-25",
+      "lastDay": "2026-12-25"
+    },
+    {
+      "id": "privat-20261225-1630",
+      "calendarId": "privat",
+      "title": "Zahnarzt",
+      "location": "Praxis am Markt",
+      "allDay": false,
+      "start": "2026-12-25T15:30:00+00:00",
+      "end": "2026-12-25T16:15:00+00:00",
+      "firstDay": "2026-12-25",
+      "lastDay": "2026-12-25"
+    },
+    {
+      "id": "familie-20261225-1900",
+      "calendarId": "familie",
+      "title": "Abendessen mit Freunden",
+      "location": null,
+      "allDay": false,
+      "start": "2026-12-25T18:00:00+00:00",
+      "end": "2026-12-25T20:30:00+00:00",
+      "firstDay": "2026-12-25",
+      "lastDay": "2026-12-25"
+    },
+    {
+      "id": "feiertage-20261226",
+      "calendarId": "feiertage",
+      "title": "2. Weihnachtstag",
+      "location": null,
+      "allDay": true,
+      "start": null,
+      "end": null,
+      "firstDay": "2026-12-26",
+      "lastDay": "2026-12-26"
+    },
+    {
+      "id": "privat-20261226-0900",
+      "calendarId": "privat",
+      "title": "Auto in die Werkstatt bringen",
+      "location": null,
+      "allDay": false,
+      "start": "2026-12-26T08:00:00+00:00",
+      "end": "2026-12-26T08:30:00+00:00",
+      "firstDay": "2026-12-26",
+      "lastDay": "2026-12-26"
+    },
+    {
+      "id": "arbeit-20261228-0900",
+      "calendarId": "arbeit",
+      "title": "Wochenplanung",
+      "location": "Raum 2",
+      "allDay": false,
+      "start": "2026-12-28T08:00:00+00:00",
+      "end": "2026-12-28T09:00:00+00:00",
+      "firstDay": "2026-12-28",
+      "lastDay": "2026-12-28"
+    },
+    {
+      "id": "familie-20261229",
+      "calendarId": "familie",
+      "title": "Kurzurlaub an der Nordsee",
+      "location": null,
+      "allDay": true,
+      "start": null,
+      "end": null,
+      "firstDay": "2026-12-29",
+      "lastDay": "2027-01-02"
+    },
+    {
+      "id": "privat-20261229-1900",
+      "calendarId": "privat",
+      "title": "Training",
+      "location": "Sporthalle",
+      "allDay": false,
+      "start": "2026-12-29T18:00:00+00:00",
+      "end": "2026-12-29T19:30:00+00:00",
+      "firstDay": "2026-12-29",
+      "lastDay": "2026-12-29"
+    },
+    {
+      "id": "abfuhr-20261230",
+      "calendarId": "abfuhr",
+      "title": "Restmüll",
+      "location": null,
+      "allDay": true,
+      "start": null,
+      "end": null,
+      "firstDay": "2026-12-30",
+      "lastDay": "2026-12-30"
+    },
+    {
+      "id": "arbeit-20261230-1100",
+      "calendarId": "arbeit",
+      "title": "Projektrunde",
+      "location": null,
+      "allDay": false,
+      "start": "2026-12-30T10:00:00+00:00",
+      "end": "2026-12-30T10:45:00+00:00",
+      "firstDay": "2026-12-30",
+      "lastDay": "2026-12-30"
+    },
+    {
+      "id": "feiertage-20270101",
+      "calendarId": "feiertage",
+      "title": "Neujahr",
+      "location": null,
+      "allDay": true,
+      "start": null,
+      "end": null,
+      "firstDay": "2027-01-01",
+      "lastDay": "2027-01-01"
+    },
+    {
+      "id": "familie-20270103-1500",
+      "calendarId": "familie",
+      "title": "Kaffee bei den Großeltern",
+      "location": null,
+      "allDay": false,
+      "start": "2027-01-03T14:00:00+00:00",
+      "end": "2027-01-03T16:00:00+00:00",
+      "firstDay": "2027-01-03",
+      "lastDay": "2027-01-03"
+    },
+    {
+      "id": "arbeit-20270104-0900",
+      "calendarId": "arbeit",
+      "title": "Wochenplanung",
+      "location": "Raum 2",
+      "allDay": false,
+      "start": "2027-01-04T08:00:00+00:00",
+      "end": "2027-01-04T09:00:00+00:00",
+      "firstDay": "2027-01-04",
+      "lastDay": "2027-01-04"
+    },
+    {
+      "id": "privat-20270105-1900",
+      "calendarId": "privat",
+      "title": "Training",
+      "location": "Sporthalle",
+      "allDay": false,
+      "start": "2027-01-05T18:00:00+00:00",
+      "end": "2027-01-05T19:30:00+00:00",
+      "firstDay": "2027-01-05",
+      "lastDay": "2027-01-05"
+    },
+    {
+      "id": "familie-20270106",
+      "calendarId": "familie",
+      "title": "Geburtstag Oma",
+      "location": null,
+      "allDay": true,
+      "start": null,
+      "end": null,
+      "firstDay": "2027-01-06",
+      "lastDay": "2027-01-06"
+    }
+  ]
+}

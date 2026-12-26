@@ -18,11 +18,13 @@ import { ChargingInfo } from '../models';
       <span class="unit">%</span>
     </div>
     <div class="spacer"></div>
-    <dn-progress-bar
-      [value]="charging()?.batteryLevel ?? 0"
-      [charging]="charging()?.state === 'Charging'"
-      label="Ladestand"
-    />
+    <dn-progress-bar [value]="charging()?.batteryLevel ?? 0" label="Ladestand" />
+    @if (fullAt(); as full) {
+      <div class="last full">
+        <dn-icon name="charge" [size]="22" />
+        Voll voraussichtlich {{ full }}
+      </div>
+    }
     @if (lastEvent(); as last) {
       <div class="last">
         <dn-icon name="charge-filled" [size]="22" />
@@ -84,6 +86,12 @@ import { ChargingInfo } from '../models';
     .last dn-icon {
       color: var(--c2);
     }
+    .full {
+      color: var(--text);
+    }
+    .full + .last {
+      margin-top: 8px;
+    }
   `,
 })
 export class ChargeCard {
@@ -92,6 +100,12 @@ export class ChargeCard {
   readonly charging = input<ChargingInfo | null>(null);
 
   protected readonly chip = computed(() => chargingChip(this.charging()));
+  /** Nur beim Laden; Uhrzeit statt Restdauer, weil die Fahrzeugdaten älter sein können. */
+  protected readonly fullAt = computed(() => {
+    const c = this.charging();
+    return c?.state === 'Charging' && c.estimatedFullAt ? formatDayTime(c.estimatedFullAt, this.clock.now()) : null;
+  });
+
   protected readonly lastEvent = computed(() => {
     const event = this.charging()?.lastEvent;
     if (!event) {

@@ -1,5 +1,6 @@
 using System.Net;
 using Deneb.Plugins.Pv.Fronius;
+using Deneb.Plugins.Pv.Fronius.Dtos;
 
 namespace Deneb.Plugins.Pv.Tests;
 
@@ -82,6 +83,44 @@ public class FroniusClientTests
         await new FroniusHttpClient(http).GetStorageAsync(Fixtures.Hybrid, _ct);
 
         Assert.Equal("http://192.0.2.10/solar_api/v1/GetStorageRealtimeData.cgi?Scope=System", Assert.Single(http.Requests).ToString());
+    }
+
+    [Fact]
+    public async Task Http_client_queries_one_archive_day_without_times()
+    {
+        var http = StubHttp.Json(Fixtures.Read("wr2", FroniusEndpoint.Archive));
+
+        var archive = (await new FroniusHttpClient(http).GetArchiveAsync(Fixtures.Wr2, new DateOnly(2026, 12, 3), _ct)).Data;
+
+        var url = Assert.Single(http.Requests).ToString();
+        Assert.StartsWith(
+            "http://192.0.2.11/solar_api/v1/GetArchiveData.cgi?Scope=System&SeriesType=Detail&HumanReadable=False&StartDate=2026-12-03&EndDate=2026-12-03&Channel=",
+            url);
+        Assert.Contains("&Channel=EnergyReal_WAC_Sum_Produced", url);
+        Assert.Equal(["FroniusArchive"], http.ClientNames); // eigener Client mit langer Wartezeit
+        Assert.Equal(288, Assert.Single(archive.Nodes).Channels[FroniusArchiveChannels.Produced].Count);
+    }
+
+    [Theory]
+    [InlineData("{}")]
+    [InlineData("[]")]
+    [InlineData("""{ "inverter/1": { "Data": { "EnergyReal_WAC_Sum_Produced": { "Values": { "0": null } } } } }""")]
+    public async Task Archive_without_values_is_empty(string data)
+    {
+        var http = StubHttp.Json($$"""{ "Head": { "Status": { "Code": 0 } }, "Body": { "Data": {{data}} } }""");
+
+        Assert.Empty((await new FroniusHttpClient(http).GetArchiveAsync(Fixtures.Wr2, new DateOnly(2018, 6, 15), _ct)).Data.Nodes);
+    }
+
+    [Fact]
+    public async Task Archive_format_error_does_not_leak_serial_numbers()
+    {
+        var http = StubHttp.Json("""{ "Body": { "Data": { "meter:123456": { "Data": { "X" 1 } } } } }""");
+
+        var ex = await Assert.ThrowsAsync<FroniusException>(() =>
+            new FroniusHttpClient(http).GetArchiveAsync(Fixtures.Hybrid, new DateOnly(2026, 12, 3), _ct));
+
+        Assert.DoesNotContain("123456", ex.ToString());
     }
 
     [Fact]

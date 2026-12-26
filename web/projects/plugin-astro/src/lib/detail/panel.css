@@ -1,0 +1,121 @@
+/* Gemeinsamer Stil der Bereiche in der Astro-Detailansicht (StarMessenger-Design, auf 1920 × 1200 vergrößert). */
+
+.panel,
+:host(.panel) {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 28px 32px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px 24px;
+}
+
+h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-title);
+  font-weight: 600;
+}
+
+.panel-head p {
+  margin: 4px 0 0;
+  font-size: 22px;
+  color: var(--muted);
+}
+
+.legend {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px 24px;
+  font-size: 22px;
+  color: var(--muted);
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.legend i {
+  width: 26px;
+  height: 4px;
+  border-radius: 2px;
+}
+
+.legend i.dashed {
+  height: 0;
+  border-top: 3px dashed var(--muted);
+}
+
+.legend i.area {
+  height: 14px;
+  background: var(--band);
+  border: 1px solid var(--line);
+}
+
+.legend i.pt {
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 3px solid var(--warn);
+  background: var(--panel);
+}
+
+.series-label {
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.big-value {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.big-value div {
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.big-value small {
+  font-size: 22px;
+  color: var(--muted);
+}
+
+.panel-empty {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 160px;
+  text-align: center;
+  font-size: 22px;
+  color: var(--muted);
+}
+
+/* Warndreieck für erfüllte Bedingungen */
+.ico {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

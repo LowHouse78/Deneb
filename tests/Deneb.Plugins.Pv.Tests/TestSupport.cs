@@ -4,6 +4,7 @@ using System.Text;
 using Deneb.Plugins.Pv.Fronius;
 using Deneb.Plugins.Pv.Fronius.Dtos;
 using Deneb.Plugins.Pv.History;
+using Deneb.Plugins.Pv.Wattpilot;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
@@ -27,7 +28,76 @@ internal static class Fixtures
             Options.Create(new FroniusOptions { Mode = FroniusMode.Fake, FakeDataPath = fakeDataPath ?? FroniusDirectory }),
             new TestHostEnvironment(AppContext.BaseDirectory));
 
+    /// <summary>Erfundene Wattpilot-Nachrichten (siehe Fixtures/wattpilot/README.md).</summary>
+    public static string WattpilotDirectory { get; } = Path.Combine(AppContext.BaseDirectory, "Fixtures", "wattpilot");
+
     public static DateTimeOffset Utc(string iso) => DateTimeOffset.Parse(iso, CultureInfo.InvariantCulture);
+}
+
+/// <summary>Wallbox-Stände für Tests der Berechnung.</summary>
+internal static class Wallbox
+{
+    /// <summary>Verbunden; Leistung und Strom je Phase wie angegeben.</summary>
+    public static WattpilotState Connected(
+        int car, double powerW, double[]? currentsA = null, double? sessionWh = 8420, int? logicMode = 4, DateTimeOffset? at = null) =>
+        new(
+            WattpilotLink.Connected,
+            at ?? Fixtures.Utc("2026-12-17T09:00:00Z"),
+            new WattpilotStatus(
+                car, powerW, [.. (currentsA ?? [0, 0, 0]).Select(a => (double?)a)], sessionWh, 412_300, logicMode, 16, 16, car == 2, 0),
+            "wattpilot_flex",
+            "42.7",
+            null);
+}
+
+/// <summary>Wallbox-Quelle mit festem Stand.</summary>
+internal sealed class StubWattpilot(WattpilotState? state = null) : IWattpilotSource
+{
+    public WattpilotState Current { get; set; } = state ?? WattpilotState.NotConfigured;
+}
+
+/// <summary>Optionen, deren Änderung Abonnenten benachrichtigt (wie das Speichern in den Einstellungen).</summary>
+internal sealed class NotifyingOptionsMonitor<T>(T value) : IOptionsMonitor<T>
+{
+    private readonly List<Action<T, string?>> _listeners = [];
+
+    public T CurrentValue { get; private set; } = value;
+
+    public T Get(string? name) => CurrentValue;
+
+    public void Set(T value)
+    {
+        CurrentValue = value;
+        Action<T, string?>[] listeners;
+        lock (_listeners)
+        {
+            listeners = [.. _listeners];
+        }
+        foreach (var listener in listeners)
+        {
+            listener(value, null);
+        }
+    }
+
+    public IDisposable? OnChange(Action<T, string?> listener)
+    {
+        lock (_listeners)
+        {
+            _listeners.Add(listener);
+        }
+        return new Unsubscribe(() =>
+        {
+            lock (_listeners)
+            {
+                _listeners.Remove(listener);
+            }
+        });
+    }
+
+    private sealed class Unsubscribe(Action action) : IDisposable
+    {
+        public void Dispose() => action();
+    }
 }
 
 internal sealed class TestHostEnvironment(string contentRoot) : IHostEnvironment
@@ -49,7 +119,13 @@ internal sealed class StubHttp(Func<HttpRequestMessage, HttpResponseMessage> res
 
     public List<Uri> Requests { get; } = [];
 
-    public HttpClient CreateClient(string name) => new(this, disposeHandler: false) { Timeout = TimeSpan.FromSeconds(10) };
+    public List<string> ClientNames { get; } = [];
+
+    public HttpClient CreateClient(string name)
+    {
+        ClientNames.Add(name);
+        return new(this, disposeHandler: false) { Timeout = TimeSpan.FromSeconds(10) };
+    }
 
     protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
@@ -59,6 +135,16 @@ internal sealed class StubHttp(Func<HttpRequestMessage, HttpResponseMessage> res
 }
 
 /// <summary>Liefert die Fixtures, lässt aber ausgewählte Anlagen/Endpunkte ausfallen und zählt die Abrufe.</summary>
+/// <summary>Optionen, die sich im Test ändern lassen (wie nach dem Speichern in den Einstellungen).</summary>
+internal sealed class TestOptionsMonitor<T>(T value) : IOptionsMonitor<T>
+{
+    public T CurrentValue { get; set; } = value;
+
+    public T Get(string? name) => CurrentValue;
+
+    public IDisposable? OnChange(Action<T, string?> listener) => null;
+}
+
 internal sealed class ControllableFroniusClient : IFroniusClient
 {
     private readonly FakeFroniusClient _inner = Fixtures.FakeClient();
@@ -66,6 +152,9 @@ internal sealed class ControllableFroniusClient : IFroniusClient
     public HashSet<(string SystemId, FroniusEndpoint Endpoint)> Failing { get; } = [];
 
     public List<(string SystemId, FroniusEndpoint Endpoint)> Calls { get; } = [];
+
+    /// <summary>Adresse, mit der die Anlage zuletzt abgefragt wurde.</summary>
+    public Dictionary<string, Uri?> LastAddress { get; } = [];
 
     /// <summary>Ersetzt den Leistungsfluss einer Anlage (z. B. Nachtwerte).</summary>
     public Dictionary<string, Func<PowerFlow, PowerFlow>> FlowOverrides { get; } = [];
@@ -83,6 +172,7 @@ internal sealed class ControllableFroniusClient : IFroniusClient
         lock (Calls)
         {
             Calls.Add((system.Id, endpoint));
+            LastAddress[system.Id] = system.BaseUrl;
         }
         return Failing.Contains((system.Id, endpoint))
             ? Task.FromException<T>(new FroniusException(system.Id, endpoint, "simulierter Ausfall"))
@@ -100,6 +190,30 @@ internal sealed class ControllableFroniusClient : IFroniusClient
 
     public Task<FroniusResponse<IReadOnlyDictionary<string, StorageDevice>>> GetStorageAsync(FroniusSystemOptions system, CancellationToken ct) =>
         Call(system, FroniusEndpoint.Storage, _inner.GetStorageAsync, ct);
+
+    /// <summary>Hält Archivabfragen an, bis der Test sie freigibt.</summary>
+    public Task ArchiveGate { get; set; } = Task.CompletedTask;
+
+    /// <summary>Ersetzt das Archiv einer Anlage.</summary>
+    public Dictionary<string, FroniusArchive> ArchiveOverrides { get; } = [];
+
+    public List<DateOnly> ArchiveDays { get; } = [];
+
+    public int ArchiveCalls => Calls.Count(c => c.Endpoint == FroniusEndpoint.Archive);
+
+    public async Task<FroniusResponse<FroniusArchive>> GetArchiveAsync(FroniusSystemOptions system, DateOnly day, CancellationToken ct)
+    {
+        lock (Calls)
+        {
+            ArchiveDays.Add(day);
+        }
+        var response = await Call(system, FroniusEndpoint.Archive, async (s, c) =>
+        {
+            await ArchiveGate;
+            return await _inner.GetArchiveAsync(s, day, c);
+        }, ct);
+        return ArchiveOverrides.TryGetValue(system.Id, out var archive) ? response with { Data = archive } : response;
+    }
 }
 
 internal sealed class InMemoryHistoryStore : IPowerHistoryStore
@@ -120,6 +234,29 @@ internal sealed class InMemoryHistoryStore : IPowerHistoryStore
         Items.Add(sample);
         return Task.CompletedTask;
     }
+
+    public Dictionary<DateOnly, ArchivedDay> ArchivedDays { get; } = [];
+
+    public Task FillFromArchiveAsync(IReadOnlyList<PowerSample> samples, ArchivedDay? completed, CancellationToken ct)
+    {
+        foreach (var sample in samples)
+        {
+            var own = Items.Find(i => i.Start == sample.Start);
+            if (own is null || (own.LoadW is null && sample.LoadW is not null))
+            {
+                Items.RemoveAll(i => i.Start == sample.Start);
+                Items.Add(sample with { VehicleW = own?.VehicleW });
+            }
+        }
+        if (completed is not null)
+        {
+            ArchivedDays[completed.Day] = completed;
+        }
+        return Task.CompletedTask;
+    }
+
+    public Task<ArchivedDay?> GetArchivedDayAsync(DateOnly day, CancellationToken ct) =>
+        Task.FromResult(ArchivedDays.GetValueOrDefault(day));
 
     public Task<IReadOnlyList<PowerSample>> GetRangeAsync(DateTimeOffset from, DateTimeOffset to, CancellationToken ct) =>
         ThrowOnLoad

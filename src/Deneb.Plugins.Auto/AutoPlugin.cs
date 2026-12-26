@@ -12,7 +12,9 @@ namespace Deneb.Plugins.Auto;
 /// Toyota C-HR+: Ladestand, Reichweite, Standort, Fahrzeugzustand, Verlauf.
 /// </summary>
 /// <remarks>
-/// Ein Refresh ruft alle Toyota-Endpunkte parallel ab. Fällt einer aus, bleibt sein letzter Stand erhalten
+/// Ein Refresh ruft alle Toyota-Endpunkte parallel ab. Das liefert nur den letzten Stand der Cloud; aktualisiert der Nutzer
+/// oder lädt das Fahrzeug, ohne sich gemeldet zu haben, wird es selbst gefragt und danach noch einmal abgerufen
+/// (<see cref="VehicleReportRequester"/>). Fällt einer aus, bleibt sein letzter Stand erhalten
 /// und der Fehler steht in <see cref="AutoDetailData.Sources"/>; nur wenn alle ausfallen, schlägt der Refresh fehl.
 /// Danach wird – bei neuer Fahrzeugmeldung – ein Verlaufseintrag geschrieben, die Laufleistung im Vertragsjahr und
 /// -monat aus dem Verlauf bestimmt und Kachel- und Detaildaten neu berechnet.
@@ -21,10 +23,14 @@ public sealed partial class AutoPlugin(
     IToyotaApiClient client,
     ITelemetrySnapshotStore history,
     IOptions<AutoPluginOptions> options,
+    IEnumerable<IVehicleChargingSignal> chargingSignals,
     TimeProvider time,
-    ILogger<AutoPlugin> logger) : IDashboardPlugin
+    ILogger<AutoPlugin> logger) : IDashboardPlugin, IPluginCredentials, IPluginUserRefresh
 {
+    private const string Toyota = ToyotaApiOptions.SectionName;
+
     private readonly SemaphoreSlim _refreshLock = new(1, 1);
+    private readonly VehicleReportRequester _vehicle = new(client, options.Value.VehicleRequest, chargingSignals, time, logger);
     private AutoSourceData _sources = AutoSourceData.Empty;
     private volatile Views? _views;
 
@@ -38,16 +44,34 @@ public sealed partial class AutoPlugin(
 
     public TimeSpan PollInterval => options.Value.PollInterval;
 
+    /// <summary>Anmeldung der MyToyota-App; die Sitzung meldet sich nach einer Änderung neu an.</summary>
+    public IReadOnlyList<CredentialField> CredentialFields { get; } =
+    [
+        new($"{Toyota}:{nameof(ToyotaApiOptions.Username)}", "Benutzername", CredentialKind.Identifier,
+            "E-Mail-Adresse des MyToyota-Kontos"),
+        new($"{Toyota}:{nameof(ToyotaApiOptions.Password)}", "Passwort", CredentialKind.Secret,
+            "Passwort des MyToyota-Kontos"),
+        new($"{Toyota}:{nameof(ToyotaApiOptions.ApiKey)}", "API-Schlüssel", CredentialKind.Secret,
+            "x-api-key der MyToyota-App"),
+    ];
+
     public Task<object?> GetTileDataAsync(CancellationToken ct) => Task.FromResult<object?>(_views?.Tile);
 
     public Task<object?> GetDetailDataAsync(CancellationToken ct) => Task.FromResult<object?>(_views?.Detail);
+
+    public void UserRefreshRequested() => _vehicle.UserRequested();
 
     public async Task RefreshAsync(CancellationToken ct)
     {
         await _refreshLock.WaitAsync(ct);
         try
         {
-            await RefreshCoreAsync(ct);
+            var byUser = _vehicle.TakeUserRequest();
+            await FetchAllAsync(ct);
+            if (await _vehicle.RequestIfNeededAsync(_sources, byUser, ct))
+            {
+                await FetchAllAsync(ct);
+            }
         }
         finally
         {
@@ -55,7 +79,8 @@ public sealed partial class AutoPlugin(
         }
     }
 
-    private async Task RefreshCoreAsync(CancellationToken ct)
+    /// <summary>Holt den Stand der Cloud und berechnet Verlauf, Kachel und Detail neu.</summary>
+    private async Task FetchAllAsync(CancellationToken ct)
     {
         var electric = FetchAsync(ToyotaEndpoint.ElectricStatus, client.GetElectricStatusAsync, ct);
         var telemetry = FetchAsync(ToyotaEndpoint.Telemetry, client.GetTelemetryAsync, ct);

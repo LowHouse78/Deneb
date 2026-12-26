@@ -24,6 +24,8 @@ export interface ChargingInfo {
   readonly state: ChargingState;
   readonly rawStatus: string | null;
   readonly lastEvent: NotificationItem | null;
+  /** Voraussichtlich voll (Meldezeit des Fahrzeugs + Restladezeit); nur beim Laden. */
+  readonly estimatedFullAt: string | null;
 }
 
 export interface RangeInfo {

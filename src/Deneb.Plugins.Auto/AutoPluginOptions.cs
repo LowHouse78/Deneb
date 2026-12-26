@@ -13,6 +13,31 @@ public sealed class AutoPluginOptions
 
     /// <summary>Erlaubte Laufleistung (Abschnitt <c>Auto:Mileage</c>).</summary>
     public MileageOptions Mileage { get; set; } = new();
+
+    /// <summary>Abfrage beim Fahrzeug selbst (Abschnitt <c>Auto:VehicleRequest</c>).</summary>
+    public VehicleRequestOptions VehicleRequest { get; set; } = new();
+}
+
+/// <summary>
+/// Konfigurationsabschnitt <c>Auto:VehicleRequest</c>: Das Fahrzeug nach seinem Ladestand fragen, wenn der Nutzer aktualisiert
+/// oder wenn es lädt, ohne sich gemeldet zu haben. Belastet die 12-V-Batterie des Fahrzeugs.
+/// </summary>
+public sealed class VehicleRequestOptions
+{
+    /// <summary><c>false</c> = nur den Stand der Toyota-Cloud lesen.</summary>
+    public bool Enabled { get; set; } = true;
+
+    /// <summary>Mindestabstand zweier Abfragen; dazwischen liefert ein Refresh nur den Stand der Cloud.</summary>
+    public TimeSpan MinInterval { get; set; } = TimeSpan.FromMinutes(2);
+
+    /// <summary>
+    /// So lange auf die Antwort warten (gemessen am 26.12.2026 beim Laden: rund 20 s). Muss mit den Abrufen davor und danach
+    /// in die 2 min passen, die der Host einem Refresh gibt.
+    /// </summary>
+    public TimeSpan AnswerTimeout { get; set; } = TimeSpan.FromSeconds(60);
+
+    /// <summary>In diesem Abstand nachsehen, ob die Antwort da ist.</summary>
+    public TimeSpan AnswerCheckInterval { get; set; } = TimeSpan.FromSeconds(5);
 }
 
 /// <summary>

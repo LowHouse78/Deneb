@@ -18,6 +18,8 @@ public abstract class ToyotaApiClientBase : IToyotaApiClient
     public Task<ElectricStatus> GetElectricStatusAsync(CancellationToken ct) =>
         GetPayloadAsync<ElectricStatus>(ToyotaEndpoint.ElectricStatus, ct);
 
+    public abstract Task<bool> RequestElectricStatusAsync(CancellationToken ct);
+
     public Task<Telemetry> GetTelemetryAsync(CancellationToken ct) =>
         GetPayloadAsync<Telemetry>(ToyotaEndpoint.Telemetry, ct);
 

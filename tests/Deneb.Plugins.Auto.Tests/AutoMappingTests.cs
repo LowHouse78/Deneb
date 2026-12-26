@@ -15,6 +15,7 @@ public class AutoMappingTests
 
     [Theory]
     [InlineData("vehilclestatus_notification_charge_interrupted", "Ladevorgang unterbrochen", "Laden · Fernzugriff", NotificationKind.Charging, "charge")]
+    [InlineData("vehiclestatus_notification_charge_complete", "Vollständig geladen", "Laden · Fernzugriff", NotificationKind.Charging, "charge")]
     [InlineData("vehiclestatus_alert_door_unlocked_multiple", "Fahrzeug nicht verriegelt", "Fahrzeugstatus", NotificationKind.Warning, "unlock")]
     [InlineData("vehiclestatus_alert_door_open_rear_back", "Heckklappe geöffnet", "Fahrzeugstatus", NotificationKind.Warning, "rear")]
     [InlineData("vehiclestatus_alert_door_open_driver", "Fahrertür geöffnet", "Fahrzeugstatus", NotificationKind.Warning, "driver")]
@@ -91,6 +92,25 @@ public class AutoMappingTests
 
         Assert.Equal(expected, charging.State);
         Assert.Equal(raw, charging.RawStatus);
+    }
+
+    [Theory]
+    [InlineData("charging", 100, "2026-12-12T15:59:34Z")] // Meldung 14:19:34 + 100 min
+    [InlineData("charging", 65535, null)] // Platzhalter
+    [InlineData("charging", 0, null)]
+    [InlineData("charging", null, null)]
+    [InlineData("none", 100, null)] // nur beim Laden
+    public void Estimated_full_time_counts_from_the_vehicle_report(string raw, int? remaining, string? expected)
+    {
+        var s = AutoSourceData.Empty with
+        {
+            Electric = new Slot<ElectricStatus>(
+                new ElectricStatus(80, raw, null, null, null, At.AddMinutes(30), At, remaining), At.AddHours(2), null),
+        };
+
+        var charging = AutoViewBuilder.Charging(s, null)!;
+
+        Assert.Equal(expected is null ? null : DateTimeOffset.Parse(expected, System.Globalization.CultureInfo.InvariantCulture), charging.EstimatedFullAt);
     }
 
     [Fact]

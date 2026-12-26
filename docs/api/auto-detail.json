@@ -15,7 +15,8 @@
       "icon": "charge",
       "isRead": true,
       "key": "vehilclestatus_notification_charge_interrupted"
-    }
+    },
+    "estimatedFullAt": null
   },
   "range": {
     "withAcKm": 326,

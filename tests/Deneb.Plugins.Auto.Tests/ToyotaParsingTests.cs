@@ -25,6 +25,28 @@ public class ToyotaParsingTests
         Assert.Equal(Utc("2026-12-15T12:26:32Z"), s.LastUpdateTimestamp);
         Assert.Equal(Utc("2026-12-14T17:18:04Z"), s.DcmTimestamp);
         Assert.Equal(TimeSpan.Zero, s.DcmTimestamp!.Value.Offset);
+        Assert.Null(s.RemainingChargeTime); // fehlt, solange das Auto nicht lädt
+    }
+
+    [Fact]
+    public async Task Electric_status_while_charging_has_the_remaining_time()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "deneb-auto-tests", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            var json = Fixtures.Read(ToyotaEndpoint.ElectricStatus)
+                .Replace("\"chargingStatus\": \"none\"", "\"chargingStatus\": \"charging\", \"remainingChargeTime\": 95", StringComparison.Ordinal);
+            await File.WriteAllTextAsync(Path.Combine(dir, FakeToyotaApiClient.FileNameFor(ToyotaEndpoint.ElectricStatus)), json, _ct);
+
+            var s = await Fixtures.FakeClient(dir).GetElectricStatusAsync(_ct);
+
+            Assert.Equal(("charging", 95), (s.ChargingStatus, s.RemainingChargeTime));
+        }
+        finally
+        {
+            Directory.Delete(dir, recursive: true);
+        }
     }
 
     [Fact]

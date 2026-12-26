@@ -2,6 +2,7 @@ import { point } from '../test-support';
 import { axisLabel, dayChart, nearestPoint, niceScale, percentX, percentY } from './day-chart';
 
 const DAY = '2026-12-17T00:00:00+01:00';
+const DAY_END = '2026-12-18T00:00:00+01:00';
 
 describe('Tageskurve', () => {
   it('wählt runde Achsenwerte mit höchstens fünf Teilstrichen', () => {
@@ -14,7 +15,7 @@ describe('Tageskurve', () => {
   });
 
   it('legt den Tag von 0 bis 24 Uhr über die Breite', () => {
-    const g = dayChart(DAY, 5, [point('12:00', { pvW: 2000, loadW: 500 })]);
+    const g = dayChart(DAY, DAY_END, 5, [point('12:00', { pvW: 2000, loadW: 500 })]);
 
     expect(g.xTicks.map((t) => t.label)).toEqual(['00:00', '03:00', '06:00', '09:00', '12:00', '15:00', '18:00', '21:00', '24:00']);
     expect(g.yTicks.map((t) => [t.label, t.pos])).toEqual([
@@ -31,6 +32,15 @@ describe('Tageskurve', () => {
     expect(percentY(g, -300)).toBe(100);
   });
 
+  it('setzt die Uhrzeiten an Tagen der Zeitumstellung richtig', () => {
+    const autumn = dayChart('2026-10-25T00:00:00+02:00', '2026-10-26T00:00:00+01:00', 5, []);
+    const spring = dayChart('2026-03-29T00:00:00+01:00', '2026-03-30T00:00:00+02:00', 5, []);
+
+    // 12:00 Winterzeit ist die 13. von 25 Stunden, 12:00 Sommerzeit die 11. von 23.
+    expect([autumn, spring].map((g) => g.xTicks[4].pos)).toEqual([(13 / 25) * 100, (11 / 23) * 100]);
+    expect([autumn, spring].map((g) => [g.xTicks[0].pos, g.xTicks[8].pos])).toEqual([[0, 100], [0, 100]]);
+  });
+
   it('unterbricht Linien bei fehlenden Werten und Aufzeichnungslücken', () => {
     const points = [
       point('10:00', { pvW: 1000, loadW: 400 }),
@@ -40,24 +50,37 @@ describe('Tageskurve', () => {
       point('11:00', { pvW: 800, loadW: 400 }),
     ];
 
-    const g = dayChart(DAY, 5, points);
+    const g = dayChart(DAY, DAY_END, 5, points);
 
     // Erzeugung: 10:00–10:05 als Linie, 10:15 und 11:00 stehen allein → Punkte
     expect(g.pv.line.match(/M/g)?.length).toBe(1);
     expect(g.pv.area.match(/Z/g)?.length).toBe(1);
     expect(g.pv.dots.length).toBe(2);
     // Verbrauch: 10:00–10:15 als Linie, 11:00 allein
-    expect(g.load.line.match(/M/g)?.length).toBe(1);
-    expect(g.load.dots.map((d) => d.y)).toEqual([68]); // 400 W bei 1,25 kW Höhe
+    expect(g.home.line.match(/M/g)?.length).toBe(1);
+    expect(g.home.dots.map((d) => d.y)).toEqual([68]); // 400 W bei 1,25 kW Höhe
+    expect(g.vehicle).toBeNull(); // keine Wallbox-Werte
   });
 
   it('zeichnet den ersten Wert nach dem Start als Punkt', () => {
-    const g = dayChart(DAY, 5, [point('10:30', { pvW: 1259, loadW: 500 })]);
+    const g = dayChart(DAY, DAY_END, 5, [point('10:30', { pvW: 1259, loadW: 500 })]);
 
     expect(g.pv.line).toBe('');
     expect(g.pv.dots).toHaveLength(1);
     expect(g.pv.dots[0].y).toBeCloseTo(16.07, 2);
-    expect(g.load.dots[0].y).toBeCloseTo(66.67, 2);
+    expect(g.home.dots[0].y).toBeCloseTo(66.67, 2);
+  });
+
+  it('zeichnet Haus ohne Auto und das Auto als eigene Linie', () => {
+    const g = dayChart(DAY, DAY_END, 5, [
+      point('18:00', { pvW: 0, loadW: 4100, vehicleW: 3700 }),
+      point('18:05', { pvW: 0, loadW: 4100, vehicleW: 3700 }),
+      point('18:10', { pvW: 0, loadW: 400, vehicleW: null }), // Wallbox kurz getrennt
+    ]);
+
+    expect(g.maxW).toBe(4000); // Höchstwert aus Haus (400) und Auto (3700), nicht aus dem Gesamtverbrauch
+    expect(g.vehicle!.line.match(/M/g)?.length).toBe(1);
+    expect(g.home.line).toMatch(/^M\S+ 900L\S+ 900L\S+ 900$/); // 400 W auf 4 kW = 90 % von oben
   });
 
   it('findet den nächsten Abschnitt nur in der Nähe von Messwerten', () => {

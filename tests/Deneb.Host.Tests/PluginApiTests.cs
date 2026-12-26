@@ -8,14 +8,14 @@ namespace Deneb.Host.Tests;
 public class PluginApiTests
 {
     [Fact]
-    public async Task Program_registers_auto_pv_and_astro_in_tile_order()
+    public async Task Program_registers_plugins_in_tile_order()
     {
         await using var host = TestHost.WithDefaultPlugins();
 
         var plugins = await host.Client.GetFromJsonAsync<JsonElement>("/api/plugins");
 
-        Assert.Equal(["auto", "pv", "astro"], plugins.EnumerateArray().Select(p => p.GetProperty("id").GetString()));
-        Assert.Equal(["Large2x2", "Wide2x1", "Wide2x1"], plugins.EnumerateArray().Select(p => p.GetProperty("tileSize").GetString()));
+        Assert.Equal(["auto", "pv", "calendar", "astro"], plugins.EnumerateArray().Select(p => p.GetProperty("id").GetString()));
+        Assert.Equal(["Large2x2", "Wide2x1", "Wide2x1", "Wide2x1"], plugins.EnumerateArray().Select(p => p.GetProperty("tileSize").GetString()));
     }
 
     [Fact]
@@ -74,6 +74,8 @@ public class PluginApiTests
     [Theory]
     [InlineData("GET", "/api/plugins/nope/tile")]
     [InlineData("GET", "/api/plugins/nope/detail")]
+    [InlineData("GET", "/api/plugins/nope/detail/x")]
+    [InlineData("GET", "/api/plugins/a/detail/x")] // Plugin ohne einzelne Einträge
     [InlineData("POST", "/api/plugins/nope/refresh")]
     [InlineData("GET", "/api/gibtsnicht")]
     public async Task Unknown_plugin_or_api_path_is_404(string method, string url)

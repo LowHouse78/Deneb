@@ -24,7 +24,7 @@
   </div>
 
   <div>
-    <dn-progress-bar [value]="battery() ?? 0" [charging]="d.charging?.state === 'Charging'" label="Ladestand" />
+    <dn-progress-bar [value]="battery() ?? 0" label="Ladestand" />
     <div class="legend">
       <span>Reichweite mit Klimaanlage</span>
       @if (d.range?.withoutAcKm; as without) {
