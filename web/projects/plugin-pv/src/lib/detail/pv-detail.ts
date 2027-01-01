@@ -98,6 +98,40 @@ import { VehicleCard } from './vehicle-card';
       font-size: var(--fs-title);
       color: var(--muted);
     }
+    /* Kompakt: Karten so hoch wie ihr Inhalt, zu zweit nebeneinander, auf dem Handy untereinander */
+    @container stage (max-width: 1700px) {
+      :host {
+        flex: none;
+        gap: 24px;
+      }
+      .top,
+      .top.five {
+        height: auto;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        --pv-card-padding: 26px 28px;
+        --pv-hero: 100px;
+        --pv-unit: 46px;
+        --pv-line-gap: 16px;
+        --pv-line-value: 24px;
+      }
+      .top > :last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+      }
+      .bottom {
+        flex: none;
+        grid-template: none / minmax(0, 1fr);
+      }
+      .empty {
+        padding: 80px 0;
+        text-align: center;
+      }
+    }
+    @container stage (max-width: 1200px) {
+      .top,
+      .top.five {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
   `,
 })
 export class PvDetail {

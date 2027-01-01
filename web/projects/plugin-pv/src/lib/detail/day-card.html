@@ -21,7 +21,7 @@
   <dn-pv-day-nav [day]="day()" [today]="todayKey()" (selectDay)="select($event)" />
 </header>
 
-<dl class="stats" [class.pending]="pending()" [style.grid-template-columns]="'repeat(' + stats().length + ', minmax(0, 1fr))'">
+<dl class="stats" [class.pending]="pending()" [style.--stats]="stats().length">
   @for (stat of stats(); track stat.label) {
     <div class="stat">
       <dt>{{ stat.label }}</dt>

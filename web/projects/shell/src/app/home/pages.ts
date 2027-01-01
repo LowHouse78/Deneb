@@ -61,4 +61,6 @@ export function layoutPages(plugins: readonly PluginInfo[]): HomePage[] {
 @Injectable({ providedIn: 'root' })
 export class HomePager {
   readonly page = signal(0);
+  /** Kompaktes Layout: Scrollposition der Übersicht. */
+  scrollTop = 0;
 }

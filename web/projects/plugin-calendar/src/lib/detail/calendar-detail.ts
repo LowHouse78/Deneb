@@ -126,6 +126,29 @@ const MAX_MONTHS = 10 * 12;
       font-size: var(--fs-title);
       color: var(--muted);
     }
+    /* Kompakt: Karten so hoch wie ihr Inhalt, zu zweit nebeneinander, auf dem Handy untereinander */
+    @container stage (max-width: 1700px) {
+      :host {
+        flex: none;
+        gap: 24px;
+      }
+      .body {
+        flex: none;
+        grid-template: none / minmax(0, 1fr);
+      }
+      .empty {
+        padding: 80px 0;
+        text-align: center;
+      }
+    }
+    @container stage (max-width: 1200px) {
+      .range {
+        padding: 20px;
+      }
+      .calendar {
+        display: inline-block;
+      }
+    }
   `,
 })
 export class CalendarDetail {

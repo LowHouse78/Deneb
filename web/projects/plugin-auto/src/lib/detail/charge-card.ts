@@ -92,6 +92,17 @@ import { ChargingInfo } from '../models';
     .full + .last {
       margin-top: 8px;
     }
+    @container stage (max-width: 1700px) {
+      :host {
+        padding: 28px;
+      }
+      .spacer {
+        min-height: 28px;
+      }
+      .last {
+        white-space: normal;
+      }
+    }
   `,
 })
 export class ChargeCard {

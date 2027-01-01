@@ -133,6 +133,19 @@ import { ParkingLocation } from '../models';
       font-size: 22px;
       color: var(--muted);
     }
+    @container stage (max-width: 1700px) {
+      :host {
+        padding: 28px;
+      }
+      .map {
+        flex: none;
+        height: 260px;
+      }
+      .foot {
+        flex-wrap: wrap;
+        gap: 4px 16px;
+      }
+    }
   `,
 })
 export class LocationCard {

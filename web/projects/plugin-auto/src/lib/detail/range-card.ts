@@ -83,6 +83,14 @@ import { RangeInfo } from '../models';
       font-weight: 500;
       color: var(--muted);
     }
+    @container stage (max-width: 1700px) {
+      :host {
+        padding: 28px;
+      }
+      .spacer {
+        min-height: 24px;
+      }
+    }
   `,
 })
 export class RangeCard {

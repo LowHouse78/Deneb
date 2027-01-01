@@ -182,6 +182,23 @@ interface Row {
       font-size: var(--fs-body);
       color: var(--muted);
     }
+    /* Kompakt: folgende Termine unter dem nächsten */
+    @container stage (max-width: 1700px) {
+      .body {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 24px;
+      }
+      .following {
+        padding: 20px 0 0;
+        border-left: 0;
+        border-top: 1px solid var(--line);
+        gap: 10px;
+      }
+      .title,
+      .more {
+        white-space: normal;
+      }
+    }
   `,
 })
 export class CalendarTile {

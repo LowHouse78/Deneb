@@ -281,6 +281,39 @@ const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
       color: var(--muted);
       cursor: default;
     }
+    /* Handy: Bezeichnung über dem Feld, Knöpfe über die ganze Breite */
+    @container stage (max-width: 1200px) {
+      .row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+      }
+      .label {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0 16px;
+      }
+      .generate,
+      .actions {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+      }
+      .message {
+        text-align: left;
+      }
+      .message:empty {
+        display: none;
+      }
+      .key {
+        flex: none;
+        height: auto;
+        min-height: var(--touch-min);
+        padding: 12px 20px;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+    }
   `,
 })
 export class CredentialsForm {

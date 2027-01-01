@@ -42,7 +42,7 @@
       <div class="notice warn">Dienst nicht erreichbar – neuer Versuch läuft</div>
     }
     @default {
-      <div class="viewport" dnSwipe (dragged)="drag.set($event)" (swiped)="turn($event)">
+      <div class="viewport" dnSwipe [dnSwipeDisabled]="stage.compact()" (dragged)="drag.set($event)" (swiped)="turn($event)">
         <div class="track" [class.dragging]="drag() !== null" [style.transform]="transform()">
           @for (entry of pages(); track $index) {
             <section class="page" [attr.aria-label]="'Seite ' + ($index + 1)" [attr.inert]="$index === page() ? null : ''">

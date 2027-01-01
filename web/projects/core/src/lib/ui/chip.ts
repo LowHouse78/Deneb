@@ -47,8 +47,21 @@ export type Tone = 'muted' | 'ok' | 'warn' | 'charge' | 'accent';
     .dot {
       width: 12px;
       height: 12px;
+      flex: none;
       border-radius: 50%;
       background: var(--tone);
+    }
+    /* Handy: Lange Namen (Kalender) werden abgeschnitten statt die Zeile zu sprengen */
+    @container stage (max-width: 1700px) {
+      :host {
+        min-width: 0;
+        max-width: 100%;
+        overflow: hidden;
+      }
+      :host(.size-md) {
+        padding: 0 18px;
+        font-size: 22px;
+      }
     }
   `,
 })

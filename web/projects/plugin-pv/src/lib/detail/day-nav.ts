@@ -94,6 +94,12 @@ import { DayCalendar } from './day-calendar';
       color: var(--muted);
       opacity: 0.4;
     }
+    @container stage (max-width: 1200px) {
+      .label {
+        flex: 1;
+        width: auto;
+      }
+    }
   `,
 })
 export class DayNav {

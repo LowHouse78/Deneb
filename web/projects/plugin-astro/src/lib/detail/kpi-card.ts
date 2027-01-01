@@ -149,6 +149,15 @@ import { Kpi } from './view-model';
       stroke-linecap: round;
       stroke-linejoin: round;
     }
+    @container stage (max-width: 1200px) {
+      :host {
+        padding: 20px;
+      }
+      .head {
+        flex-wrap: wrap;
+        gap: 2px 10px;
+      }
+    }
   `,
 })
 export class KpiCard {

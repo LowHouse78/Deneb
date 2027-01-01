@@ -28,6 +28,10 @@ Die Oberfläche hat eine feste Größe von 1920 × 1200 und scrollt nicht. In an
 sie passend (`projects/shell/src/app/stage.ts`); zum Prüfen von Abständen und Schriftgrößen den Viewport auf
 1920 × 1200 stellen.
 
+Auf Handys und Tablets hochkant gilt ein kompaktes Layout (Karten untereinander, die Seite scrollt; Regeln in `../CLAUDE.md`,
+Abschnitt 5.7). Zum Prüfen den Viewport auf 390 × 844, 844 × 390 und 768 × 1024 stellen. Styles dafür stehen am Ende der
+jeweiligen Komponente in `@container stage (max-width: 1700px)` bzw. `(max-width: 1200px)`, nicht in `@media`.
+
 ## Visual Studio
 
 `Deneb.Web.esproj` nimmt den Workspace in `../Deneb.slnx` auf: Die Dateien erscheinen im Projektmappen-Explorer, die

@@ -8,18 +8,23 @@ import { Stage } from './stage';
   imports: [RouterOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<router-outlet />`,
-  // Bühne mit fester Entwurfsgröße, per transform ins Fenster eingepasst (siehe Stage).
+  // Bühne in Entwurfspixeln, per transform (kompakt: zoom) ins Fenster eingepasst (siehe Stage). Die Styles fragen ihre Breite ab:
+  // `@container stage (max-width: 1700px)` = kompakt (Handy, Tablet hochkant), `(max-width: 1200px)` = nur eine Spalte.
   styles: `
     :host {
       position: fixed;
       top: 0;
       left: 0;
-      width: 1920px;
-      height: 1200px;
       transform-origin: 0 0;
+      container: stage / inline-size;
     }
   `,
-  host: { '[style.transform]': 'stage.transform()' },
+  host: {
+    '[style.width.px]': 'stage.fit().width',
+    '[style.height.px]': 'stage.fit().height',
+    '[style.transform]': 'stage.transform()',
+    '[style.zoom]': 'stage.zoom()',
+  },
 })
 export class App {
   protected readonly stage = inject(Stage);

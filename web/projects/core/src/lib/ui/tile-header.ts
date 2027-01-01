@@ -54,6 +54,30 @@ import { Icon, IconName } from './icon';
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    /* Handy: Untertitel über die ganze Breite unter Symbol, Name und Chip */
+    @container stage (max-width: 1700px) {
+      :host {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) fit-content(50%);
+        gap: 14px;
+      }
+      .icon-box {
+        grid-area: 1 / 1;
+      }
+      .titles {
+        display: contents;
+      }
+      .title {
+        grid-area: 1 / 2;
+        font-size: 32px;
+      }
+      .sub {
+        grid-area: 2 / 1 / auto / -1;
+        margin-top: 0;
+        line-height: 1.35;
+        white-space: normal;
+      }
+    }
   `,
 })
 export class TileHeader {

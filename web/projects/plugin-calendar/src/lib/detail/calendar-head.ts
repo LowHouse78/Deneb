@@ -112,6 +112,27 @@ export type CalendarViewKind = 'week' | 'month';
       background: var(--text);
       color: var(--bg);
     }
+    /* Handy: Zeitraum in eigener Zeile, darunter die Knöpfe; „Heute“ rechts, damit die Pfeile an ihrem Platz bleiben */
+    @container stage (max-width: 1200px) {
+      :host {
+        flex-wrap: wrap;
+      }
+      .title {
+        flex: none;
+        width: 100%;
+      }
+      h2 {
+        font-size: 36px;
+      }
+      .today-button {
+        order: 1;
+        margin-left: auto;
+        padding: 0 22px;
+      }
+      .view-button > span {
+        padding: 0 18px;
+      }
+    }
   `,
 })
 export class CalendarHead {

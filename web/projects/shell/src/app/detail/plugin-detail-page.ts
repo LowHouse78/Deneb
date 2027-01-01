@@ -28,8 +28,8 @@ import { DASHBOARD_PLUGINS, DashboardStore, DetailHeader, Icon } from '@deneb/co
   styles: `
     :host {
       box-sizing: border-box;
-      width: 1920px;
-      height: 1200px;
+      width: 100%;
+      height: 100%;
       padding: 40px 56px;
       display: flex;
       flex-direction: column;
@@ -56,6 +56,15 @@ import { DASHBOARD_PLUGINS, DashboardStore, DetailHeader, Icon } from '@deneb/co
       color: var(--text);
       text-decoration: none;
       font-size: 26px;
+    }
+    /* Kompakt (Handy, Tablet hochkant): Die Seite ist so hoch wie ihr Inhalt und scrollt */
+    @container stage (max-width: 1700px) {
+      :host {
+        padding: 24px 24px 40px;
+        gap: 24px;
+        overflow: hidden auto;
+        overscroll-behavior: contain;
+      }
     }
   `,
 })

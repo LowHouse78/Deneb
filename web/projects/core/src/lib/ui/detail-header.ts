@@ -17,9 +17,9 @@ import { NightToggle } from './night-toggle';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="left">
-      <a class="back" routerLink="/">
+      <a class="back" routerLink="/" aria-label="Übersicht">
         <dn-icon name="chevron-left" [size]="30" [stroke]="2.2" />
-        Übersicht
+        <span class="back-text">Übersicht</span>
       </a>
       <div class="titles">
         <h1>{{ info().name }}</h1>
@@ -124,6 +124,55 @@ import { NightToggle } from './night-toggle';
     @keyframes spin {
       to {
         transform: rotate(360deg);
+      }
+    }
+    /* Kompakt: langer Untertitel umbrechen statt abschneiden */
+    @container stage (max-width: 1700px) {
+      :host {
+        height: auto;
+      }
+      .sub {
+        white-space: normal;
+      }
+    }
+    /* Handy: Zurück nur als Pfeil neben dem Titel, darunter Untertitel und Abrufzeit */
+    @container stage (max-width: 1200px) {
+      :host {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto auto;
+        gap: 8px 16px;
+      }
+      .left,
+      .right,
+      .titles {
+        display: contents;
+      }
+      .back {
+        width: var(--touch-min);
+        padding: 0;
+        justify-content: center;
+      }
+      .back-text {
+        display: none;
+      }
+      h1 {
+        font-size: 38px;
+      }
+      .sub,
+      .status {
+        grid-column: 1 / -1;
+        order: 1;
+        margin: 0;
+        line-height: 1.35;
+      }
+      .sub {
+        margin-top: 8px;
+      }
+      .status {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 2px 16px;
       }
     }
   `,

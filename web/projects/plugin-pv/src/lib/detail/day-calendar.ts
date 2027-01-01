@@ -145,6 +145,16 @@ const MAX_YEARS_BACK = 20;
       color: var(--muted);
       opacity: 0.4;
     }
+    @container stage (max-width: 1700px) {
+      :host {
+        align-items: safe center;
+        overflow-y: auto;
+      }
+      .panel {
+        --touch-min: 72px;
+        padding: 24px 18px;
+      }
+    }
   `,
 })
 export class DayCalendar {

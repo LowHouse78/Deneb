@@ -64,6 +64,15 @@ import { AstroSessionInfo } from '../models';
       color: var(--muted);
       opacity: 0.4;
     }
+    @container stage (max-width: 1200px) {
+      :host {
+        width: 100%;
+      }
+      .label {
+        flex: 1;
+        width: auto;
+      }
+    }
   `,
 })
 export class SessionNav {

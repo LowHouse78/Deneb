@@ -125,3 +125,47 @@
 .spacer {
   flex: 1;
 }
+
+/* Kompakt: schmalere Kachel, Zahlen etwas kleiner */
+@container stage (max-width: 1700px) {
+  :host {
+    gap: 24px;
+  }
+
+  /* Größere Schrift im Handy-Browser: Reichweite unter den Ladestand statt über den Rand */
+  .hero {
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .num.big {
+    font-size: 150px;
+  }
+
+  .unit.big {
+    font-size: 56px;
+  }
+
+  .num.mid {
+    font-size: 68px;
+  }
+
+  .range {
+    margin-left: auto;
+    padding-bottom: 8px;
+  }
+
+  .legend,
+  .mileage-head {
+    flex-wrap: wrap;
+    gap: 4px 16px;
+  }
+
+  .mileage {
+    --mileage-percent-size: 48px;
+  }
+
+  .periods {
+    gap: 28px;
+  }
+}

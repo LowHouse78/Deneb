@@ -89,7 +89,10 @@
   --k6: #7E2219;
 }
 
-/* Fenster beliebiger Größe; die Shell skaliert die 1920 × 1200 große Oberfläche hinein, der Rand bleibt --bg. */
+/* Fenster beliebiger Größe; die Shell skaliert die 1920 × 1200 große Oberfläche hinein, der Rand bleibt --bg.
+   Kompaktes Layout (Handy, Tablet hochkant): Die Fläche ist dann schmaler und die Seite scrollt. Komponenten ordnen sich
+   nach der Breite der Fläche in Entwurfspixeln: `@container stage (max-width: 1700px)` = kompakt,
+   `(max-width: 1200px)` = dazu nur eine Spalte (Handy hochkant: 640). Medienabfragen passen nicht, sie sehen das Fenster. */
 html,
 body {
   margin: 0;
@@ -102,6 +105,8 @@ body {
   font-size: var(--fs-body);
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%; /* Handy quer: Schrift nicht von selbst vergrößern */
+  text-size-adjust: 100%;
   -webkit-user-select: none;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
@@ -184,4 +189,11 @@ html.kiosk img {
 .scroll::-webkit-scrollbar-thumb {
   background: var(--line);
   border-radius: 5px;
+}
+
+/* Kompakt scrollt nur die Seite, nichts in den Karten */
+@container stage (max-width: 1700px) {
+  .scroll {
+    overflow: visible;
+  }
 }

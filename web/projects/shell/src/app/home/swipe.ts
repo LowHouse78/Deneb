@@ -1,4 +1,4 @@
-import { DestroyRef, Directive, ElementRef, inject, output } from '@angular/core';
+import { DestroyRef, Directive, ElementRef, inject, input, output } from '@angular/core';
 
 /** Ab diesem Weg (in Pixeln der 1920er-Fläche) ist es ein Wischen und kein Antippen mehr. */
 const START_DISTANCE = 16;
@@ -43,6 +43,8 @@ export class Swipe {
   private gesture: Gesture | null = null;
   private swallowClick = false;
 
+  /** Nichts zu wischen (kompaktes Layout: alle Kacheln untereinander). */
+  readonly disabled = input(false, { alias: 'dnSwipeDisabled' });
   /** Versatz während des Wischens in Pixeln der Bühne (negativ = nach links), `null` nach dem Loslassen. */
   readonly dragged = output<number | null>();
   /** 1 = nächste Seite (nach links gewischt), -1 = vorige. */
@@ -64,7 +66,7 @@ export class Swipe {
 
   protected down(event: PointerEvent): void {
     this.swallowClick = false;
-    if (!event.isPrimary || event.button !== 0) {
+    if (this.disabled() || !event.isPrimary || event.button !== 0) {
       return;
     }
     this.gesture = {

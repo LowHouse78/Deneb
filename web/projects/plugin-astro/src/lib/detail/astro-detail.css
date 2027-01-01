@@ -165,3 +165,77 @@ h2 {
   font-size: 24px;
   line-height: 1.45;
 }
+
+/* Kompakt: Die ganze Seite scrollt; Karten zu zweit nebeneinander, auf dem Handy untereinander */
+@container stage (max-width: 1700px) {
+  :host {
+    flex: none;
+  }
+
+  .session-bar {
+    flex-wrap: wrap;
+    gap: 20px 32px;
+  }
+
+  .session {
+    flex: 1 1 100%;
+  }
+
+  .content {
+    flex: none;
+    margin-right: 0;
+    padding-right: 0;
+  }
+
+  .kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .row.bottom {
+    height: auto;
+    flex-direction: column;
+  }
+
+  .row.bottom > * {
+    flex: none;
+  }
+
+  .row.bottom dn-astro-time-chart {
+    flex: none;
+    height: 320px;
+  }
+
+  .empty {
+    flex: none;
+    padding: 60px 28px;
+  }
+}
+
+@container stage (max-width: 1200px) {
+  .meta {
+    white-space: normal;
+  }
+
+  .segmented {
+    flex: 1;
+  }
+
+  .segmented button {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0 12px;
+  }
+
+  .kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .row {
+    flex-direction: column;
+  }
+
+  .row > * {
+    flex: none;
+  }
+}

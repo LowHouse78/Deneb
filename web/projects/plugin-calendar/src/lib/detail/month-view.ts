@@ -32,7 +32,7 @@ const LINES = 2;
             <span class="line" [class.whole]="line.allDay" [class.over]="line.over" [style.--k]="line.color">{{ line.title }}</span>
           }
           @if (cell.more) {
-            <span class="more">+{{ cell.more }} weitere</span>
+            <span class="more">+{{ cell.more }}<span class="word"> weitere</span></span>
           }
         </button>
       }
@@ -130,6 +130,55 @@ const LINES = 2;
     .more {
       padding-left: 12px;
       color: var(--muted);
+    }
+    @container stage (max-width: 1700px) {
+      .days {
+        flex: none;
+        grid-template-rows: repeat(6, 116px);
+      }
+    }
+    /* Handy: Termine nur als farbige Striche, ihre Titel stehen in der Tagesliste darunter */
+    @container stage (max-width: 1200px) {
+      .weekdays,
+      .days {
+        gap: 6px;
+      }
+      .weekdays {
+        padding-left: 0;
+        text-align: center;
+      }
+      .days {
+        grid-template-rows: repeat(6, 96px);
+      }
+      .day {
+        padding: 4px;
+        gap: 5px;
+      }
+      .number {
+        align-self: center;
+      }
+      .line,
+      .line.whole,
+      .line.over {
+        height: 8px;
+        margin: 0 4px;
+        padding: 0;
+        border: 0;
+        background: var(--k);
+        color: transparent;
+        font-size: 0;
+      }
+      .line.over {
+        opacity: 0.45;
+      }
+      .more {
+        padding: 0;
+        line-height: 24px;
+        text-align: center;
+      }
+      .word {
+        display: none;
+      }
     }
   `,
 })

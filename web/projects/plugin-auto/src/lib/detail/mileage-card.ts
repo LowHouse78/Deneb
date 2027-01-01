@@ -52,6 +52,13 @@ import { MileageInfo } from '../models';
       font-size: var(--fs-body);
       color: var(--muted);
     }
+    @container stage (max-width: 1700px) {
+      :host {
+        padding: 28px;
+        justify-content: flex-start;
+        gap: 28px;
+      }
+    }
   `,
 })
 export class MileageCard {

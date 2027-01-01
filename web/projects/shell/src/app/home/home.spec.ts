@@ -126,6 +126,25 @@ describe('Home', () => {
       expect(visible()).toBe(0);
     });
 
+    it('zeigt auf dem Handy alle Kacheln auf einer Seite, ohne Wischen und Platzhalter', () => {
+      const size = [window.innerWidth, window.innerHeight];
+      Object.assign(window, { innerWidth: 390, innerHeight: 844 });
+      try {
+        const { el, swipe, visible, click } = setup();
+
+        expect(el.querySelectorAll('.page')).toHaveLength(1);
+        expect(el.querySelectorAll('dn-plugin-tile')).toHaveLength(4);
+        expect(el.querySelector('.pager')).toBeNull();
+        expect(el.querySelector('.placeholder')).toBeNull();
+
+        swipe(300, 40);
+        expect(visible()).toBe(0);
+        expect(click()).toBe(true);
+      } finally {
+        Object.assign(window, { innerWidth: size[0], innerHeight: size[1] });
+      }
+    });
+
     it('bleibt bei kurzem oder senkrechtem Ziehen auf der Seite', () => {
       const { swipe, pointer, visible, click, tick } = setup();
 

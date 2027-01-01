@@ -113,3 +113,28 @@
   font-size: var(--fs-body);
   color: var(--muted);
 }
+
+/* Kompakt: Leistung oben, darunter die übrigen Werte zu zweit nebeneinander */
+@container stage (max-width: 1700px) {
+  .body {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 28px;
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 24px;
+  }
+
+  .fact-text {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .fact-detail {
+    max-width: 100%;
+  }
+}

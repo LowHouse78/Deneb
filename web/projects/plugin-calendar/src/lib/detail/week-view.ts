@@ -225,6 +225,38 @@ const MAX_LABELS = 17;
       border-radius: 2px;
       background: var(--text);
     }
+    @container stage (max-width: 1700px) {
+      :host {
+        flex: none;
+        height: 640px;
+      }
+    }
+    /* Handy: Wochentag über der Zahl; Termine nur als Anhalt, Einzelheiten stehen in der Tagesliste darunter */
+    @container stage (max-width: 1200px) {
+      :host {
+        --gap: 4px;
+        grid-template-rows: 80px calc(var(--lanes) * 34px) minmax(0, 1fr);
+      }
+      .day {
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 0;
+        padding: 5px 2px;
+      }
+      .weekday {
+        line-height: 28px;
+      }
+      .bar,
+      .more {
+        margin: 0 2px;
+        padding: 0 3px;
+      }
+      .block {
+        padding-left: 2px;
+        border-left-width: 4px;
+      }
+    }
   `,
 })
 export class WeekView {

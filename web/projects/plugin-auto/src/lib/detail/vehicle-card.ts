@@ -142,6 +142,24 @@ const NO_DATA = { value: 'Keine Daten', detail: '', tone: 'muted' as Tone };
     .tone-warn .value {
       color: var(--warn);
     }
+    @container stage (max-width: 1700px) {
+      :host {
+        padding: 28px;
+      }
+      .fields {
+        grid-template: none / repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+      .field {
+        justify-content: flex-start;
+      }
+      .value {
+        font-size: 26px;
+      }
+      .detail {
+        white-space: normal;
+      }
+    }
   `,
 })
 export class VehicleCard {

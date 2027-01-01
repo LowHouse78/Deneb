@@ -3,6 +3,8 @@
   <PropertyGroup>
     <!-- dotnet user-secrets (nur Entwicklung): Toyota-Zugangsdaten, nie in appsettings -->
     <UserSecretsId>ee927cb9-4ebd-4042-8caf-a1f6ced56f97</UserSecretsId>
+    <!-- Lokale Laufzeitdaten (Verlauf, Zugangsdaten, Einstellungen) nie bauen oder veröffentlichen -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);data/**</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>

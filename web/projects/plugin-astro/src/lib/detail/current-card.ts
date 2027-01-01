@@ -196,6 +196,23 @@ import { ViewModel } from './view-model';
       width: 20px;
       height: 20px;
     }
+    @container stage (max-width: 1700px) {
+      .values {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @container stage (max-width: 1200px) {
+      .body {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 20px;
+      }
+      .preview {
+        height: 320px;
+      }
+      .values {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
   `,
 })
 export class CurrentCard {

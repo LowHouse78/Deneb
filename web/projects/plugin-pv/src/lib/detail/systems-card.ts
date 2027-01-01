@@ -129,6 +129,22 @@ const SEVERITY: Record<string, number> = { warn: 3, accent: 2, muted: 1, charge:
       font-size: var(--fs-body);
       color: var(--muted);
     }
+    @container stage (max-width: 1700px) {
+      :host {
+        padding: 28px;
+      }
+      .sub {
+        white-space: normal;
+      }
+      .system {
+        flex: none;
+        padding: 18px 20px;
+        gap: 14px;
+      }
+      dd {
+        font-size: 26px;
+      }
+    }
   `,
 })
 export class SystemsCard {

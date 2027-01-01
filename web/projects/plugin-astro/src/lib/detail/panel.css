@@ -119,3 +119,25 @@ h3 {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+@container stage (max-width: 1700px) {
+  .panel,
+  :host(.panel) {
+    padding: 26px;
+  }
+
+  .panel-head {
+    flex-wrap: wrap;
+  }
+
+  .legend {
+    justify-content: flex-start;
+  }
+}
+
+/* Handy: Der Wert steht unter dem Titel, also links */
+@container stage (max-width: 1200px) {
+  .big-value {
+    text-align: left;
+  }
+}

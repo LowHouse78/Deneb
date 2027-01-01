@@ -111,3 +111,9 @@ dd {
 .line.warn dd {
   color: var(--warn);
 }
+
+@container stage (max-width: 1700px) {
+  .spacer {
+    min-height: 18px;
+  }
+}

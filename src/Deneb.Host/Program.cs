@@ -25,12 +25,23 @@ app.LoadProtectedSettings(); // vor allem anderen, damit Plugins schon beim Star
 
 // Angular-Build liegt in wwwroot (ng build → src/Deneb.Host/wwwroot).
 app.UseDefaultFiles();
-app.UseStaticFiles();
+var staticFiles = new StaticFileOptions
+{
+    // index.html verweist auf die Dateien des aktuellen Builds: immer nachfragen, sonst zeigen Handys nach einem Update die alte Seite.
+    OnPrepareResponse = context =>
+    {
+        if (context.File.Name == "index.html")
+        {
+            context.Context.Response.Headers.CacheControl = "no-cache";
+        }
+    },
+};
+app.UseStaticFiles(staticFiles);
 
 app.MapPluginApi();
 app.MapStarMessengerApi(); // „Send Data to StarBoard“ des N.I.N.A.-Plugins
 app.MapHub<DashboardHub>("/hubs/dashboard");
-app.MapFallbackToFile("index.html");
+app.MapFallbackToFile("index.html", staticFiles);
 
 app.Run();
 

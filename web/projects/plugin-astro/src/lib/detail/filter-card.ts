@@ -107,6 +107,11 @@ import { ViewModel } from './view-model';
       color: var(--muted);
       white-space: nowrap;
     }
+    @container stage (max-width: 1200px) {
+      .integ-row {
+        grid-template-columns: 130px minmax(0, 1fr) auto;
+      }
+    }
   `,
 })
 export class FilterCard {

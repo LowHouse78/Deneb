@@ -97,6 +97,35 @@ import { VehicleCard } from './vehicle-card';
       font-size: var(--fs-title);
       color: var(--muted);
     }
+    /* Kompakt: Karten so hoch wie ihr Inhalt, zu zweit nebeneinander, auf dem Handy untereinander */
+    @container stage (max-width: 1700px) {
+      :host {
+        flex: none;
+        gap: 24px;
+      }
+      .top,
+      .bottom,
+      .bottom.with-mileage {
+        height: auto;
+        flex: none;
+        grid-template: none / repeat(2, minmax(0, 1fr));
+      }
+      dn-auto-location-card,
+      dn-auto-history-card {
+        grid-column: 1 / -1;
+      }
+      .empty {
+        padding: 80px 0;
+        text-align: center;
+      }
+    }
+    @container stage (max-width: 1200px) {
+      .top,
+      .bottom,
+      .bottom.with-mileage {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
   `,
 })
 export class AutoDetail {

@@ -55,6 +55,17 @@ import { DASHBOARD_PLUGINS, DashboardStore, PluginInfo, TileHeader, TileMore } f
     .spacer {
       flex: 1;
     }
+    /* Kompakt: jede Kachel gleich breit und so hoch wie ihr Inhalt */
+    @container stage (max-width: 1700px) {
+      :host(.size-Large2x2),
+      :host(.size-Wide2x1) {
+        grid-column: auto;
+        grid-row: auto;
+      }
+      .tile {
+        padding: 28px;
+      }
+    }
   `,
 })
 export class PluginTile {

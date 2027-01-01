@@ -158,3 +158,40 @@
   color: var(--muted);
   padding: 0 24px;
 }
+
+/* Kompakt: Werte nebeneinander über dem Verlauf */
+@container stage (max-width: 1700px) {
+  .body {
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .values {
+    width: auto;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .value,
+  .value.small {
+    height: 72px;
+  }
+
+  dn-astro-time-chart.chart {
+    flex: none;
+    height: 240px;
+  }
+
+  .foot {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 12px 24px;
+  }
+
+  .legend {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    gap: 6px 22px;
+  }
+}

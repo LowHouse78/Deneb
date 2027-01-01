@@ -14,6 +14,7 @@ export * from './lib/kiosk';
 export * from './lib/clock';
 export * from './lib/format';
 export * from './lib/day-key';
+export * from './lib/pointer';
 export * from './lib/ui/icon';
 export * from './lib/ui/chip';
 export * from './lib/ui/night-toggle';

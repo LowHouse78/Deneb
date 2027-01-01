@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, signal } from '@angular/core';
+import { pointerFraction } from '@deneb/core';
 import { ChartModel, Marker, XTick } from './chart';
 import { XAxis } from './x-axis';
 
@@ -258,6 +259,17 @@ const TOUCH_HOLD_MS = 8000;
       border: 2px dashed var(--grid);
       border-radius: var(--radius-field);
     }
+    /* Handy: Werte über dem Diagramm statt daneben, dort ist kein Platz */
+    @container stage (max-width: 1200px) {
+      .tip,
+      .tip.flip {
+        top: auto;
+        bottom: calc(100% + 6px);
+        left: 0 !important;
+        margin: 0;
+        transform: none;
+      }
+    }
   `,
 })
 export class TimeChart {
@@ -297,11 +309,11 @@ export class TimeChart {
     if (!this.interactive() || m.empty || !m.xs.length) {
       return;
     }
-    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
-    if (rect.width <= 0) {
+    const at = pointerFraction(event, event.currentTarget as HTMLElement);
+    if (at === null) {
       return;
     }
-    const x = ((event.clientX - rect.left) / rect.width) * 1000;
+    const x = at * 1000;
     // binäre Suche nach dem nächsten Bild
     let lo = 0;
     let hi = m.xs.length - 1;

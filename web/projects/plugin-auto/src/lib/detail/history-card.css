@@ -188,3 +188,23 @@ li.service {
   color: var(--muted);
   text-align: center;
 }
+
+@container stage (max-width: 1700px) {
+  :host {
+    padding: 28px;
+  }
+
+  .list {
+    margin-right: 0;
+    padding-right: 0;
+  }
+
+  .subtitle {
+    white-space: normal;
+  }
+
+  li {
+    padding: 10px 0;
+    box-sizing: border-box;
+  }
+}

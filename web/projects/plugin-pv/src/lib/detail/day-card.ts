@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, signal } from '@angular/core';
-import { dateText, dayKey, formatTime } from '@deneb/core';
+import { dateText, dayKey, formatTime, pointerFraction } from '@deneb/core';
 import { energyText, percentText, powerText, socText } from '../labels';
 import { PvDayHistory, PvHistoryPoint } from '../models';
 import { VIEW, dayChart, nearestPoint, percentX, percentY } from './day-chart';
@@ -193,12 +193,11 @@ export class DayCard {
   }
 
   protected point(event: PointerEvent): void {
-    const plot = event.currentTarget as HTMLElement;
-    const rect = plot.getBoundingClientRect();
-    if (rect.width <= 0 || this.pending()) {
+    const at = pointerFraction(event, event.currentTarget as HTMLElement);
+    if (at === null || this.pending()) {
       return;
     }
-    const fraction = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
+    const fraction = Math.min(1, Math.max(0, at));
     const g = this.geometry();
     this.selectedMs.set(g.start + fraction * (g.end - g.start));
     clearTimeout(this.holdTimer);

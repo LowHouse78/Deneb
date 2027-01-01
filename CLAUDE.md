@@ -2,7 +2,7 @@
 
 Projektübersicht für Claude Code. Projektordner: `C:\Projects\Deneb`
 
-Stand: 15.12.2026 · Sprache der UI: Deutsch · Entwickler-Background: C# / Angular
+Stand: 26.12.2026 · Sprache der UI: Deutsch · Entwickler-Background: C# / Angular
 
 Ein Raspberry Pi zeigt auf einem 10,1″-Touchdisplay (1920 × 1200) einen Kachel-Startbildschirm.
 Jede Kachel ist ein **Plugin** mit eigener Detailansicht. Plugins: **Auto** (Toyota C-HR+, vollelektrisch),
@@ -63,7 +63,7 @@ Astro-Design (StarMessenger-Dashboard, Ursprung des Looks): https://claude.ai/ar
    stattdessen die **lokale Fronius Solar API v1** (JSON, ohne Anmeldung) beider Datamanager im Heimnetz.
    Zwei Wechselrichter: Hybrid mit Akku und Zähler am Netzanschluss, dazu ein reiner Einspeise-Wechselrichter.
 9. **Zugriff aus dem Heimnetz** (17.12.2026): Der Host lauscht auf allen Adressen (Port 5000), jedes Gerät im Heimnetz
-   bekommt dieselbe Oberfläche, auf die Fenstergröße skaliert. Keine Anmeldung → nur im Heimnetz, von unterwegs per VPN,
+   bekommt dieselbe Oberfläche, auf die Fenstergröße skaliert (Handys: Punkt 23). Keine Anmeldung → nur im Heimnetz, von unterwegs per VPN,
    nie per Portfreigabe im Router.
 10. **Laufleistung** (17.12.2026): Kontingent 15.000 km je Vertragsjahr ab 01.12.2026, je Monat ein Zwölftel, ab 80 % rot
     (konfigurierbar unter `Auto:Mileage`, Einstellungen-UI folgt). Auf der Auto-Kachel ist das die wichtigste Information:
@@ -109,6 +109,9 @@ Astro-Design (StarMessenger-Dashboard, Ursprung des Looks): https://claude.ai/ar
     darunter die aktuelle Ladeleistung laut Wallbox (ändert Punkt 14). Kachel und Tagesverlauf bleiben: Haus ohne Auto, Auto extra.
 22. **Kalender: Woche statt Monat** (26.12.2026): Die Detailansicht öffnet mit der Woche; ein Knopf zwischen den Pfeilen schaltet
     zwischen Woche und Monat um (ändert Punkt 18). Die Wahl wird nicht gespeichert, die Tagesliste rechts bleibt in beiden.
+23. **Eigenes Layout für Handys** (26.12.2026): Auf dem Handy war die verkleinerte Fläche unlesbar. Auf schmalen Fenstern gilt
+    jetzt ein **kompaktes Layout**: lesbare Schrift, Karten untereinander, die Seite scrollt (Abschnitt 5.7, ändert Punkt 9).
+    Dieselben Komponenten, nur andere Styles; am Kiosk-Display ändert sich nichts.
 
 ---
 
@@ -197,12 +200,13 @@ public interface IDashboardPlugin
   `PluginPreferencesChanged(pluginId)` nach dem Speichern von Anzeige-Einstellungen (alle Geräte laden sie neu).
 - Empfängt ein Plugin Daten von außen, bringt es eigene Endpunkte mit (`app.MapStarMessengerApi()` in `Program.cs`) und stößt
   danach über `IPluginRefresher` einen Refresh an.
+- `index.html` kommt mit `Cache-Control: no-cache`, damit alle Geräte nach einem Update die neue Oberfläche laden.
 - Unbekannte `/api/…`-Pfade liefern 404; alle anderen Pfade fallen auf `wwwroot/index.html` (Angular-Routing).
 
 **Frontend** (umgesetzt, `web/`, Angular 21, zoneless, Signals, Vitest):
 - `projects/shell`: App-Shell, Router `/` (Startbildschirm, Kachel-Grid 4 × 2), `/plugin/:id` (Detailansicht) und
   `/settings` bzw. `/settings/:id` (Einstellungen, siehe 5.4).
-  Die Oberfläche ist eine feste Bühne von 1920 × 1200 px; `stage.ts` skaliert sie per `transform` ins Browserfenster
+  Die Oberfläche ist eine Bühne von 1920 × 1200 px (auf Handys schmaler, Abschnitt 5.7); `stage.ts` skaliert sie per `transform` (kompakt per `zoom`) ins Browserfenster
   (ganz sichtbar, Seitenverhältnis bleibt, Rand in `--bg`). Auf dem Kiosk-Display ist der Faktor genau 1.
   Kacheln stehen in einem Link auf die Detailansicht.
   **Seiten** (`home/pages.ts`): `layoutPages` verteilt die Kacheln in Backend-Reihenfolge; passt eine nicht mehr, beginnt
@@ -267,8 +271,9 @@ statt einzelner `Microsoft.Extensions.*`-Pakete; sie laufen nur im Host.
 - Mindestschrift **22 px** (224 ppi, Lesedistanz 0,5–2 m)
 - Touch-Flächen **≥ 88 px** (≈ 1 cm)
 - Feste Fläche **1920 × 1200**, kein Scrollen der Seite; nur definierte Bereiche scrollen (Verlauf).
-  Andere Bildschirme zeigen dieselbe Fläche skaliert (kein eigenes Handy-Layout); Maße daher immer für 1920 × 1200 planen.
-  Zeigerpositionen immer relativ zu `getBoundingClientRect()` rechnen, nie mit festen Pixeln (wegen der Skalierung).
+  Größere Bildschirme zeigen dieselbe Fläche skaliert; Maße daher immer für 1920 × 1200 planen und danach das kompakte
+  Layout (5.7) ergänzen. Jede neue Karte braucht beides.
+  Zeigerpositionen immer mit `pointerFraction` (`@deneb/core`) rechnen, nie mit festen Pixeln (wegen der Skalierung).
 - Keine Emojis, Icons als Inline-Stroke-SVG
 - `font-variant-numeric: tabular-nums` für alle Zahlen
 
@@ -429,6 +434,25 @@ statt einzelner `Microsoft.Extensions.*`-Pakete; sie laufen nur im Host.
 - **Rechts Tagesliste** (560 px, scrollt): gewählter Tag, auch ohne Termine, dann die Tage mit Terminen der nächsten 14 Tage;
   Zeiten, Farbe, Titel, Ort, Kalender, bei mehrtägigen „Tag 2 von 5“
 - Ein Randtag wechselt den Monat; Blättern wählt den 1. des Monats bzw. den Montag der Woche, im aktuellen Monat bzw. in der aktuellen Woche heute
+
+### 5.7 Kompaktes Layout (Handy, Tablet hochkant)
+- Gilt, wenn die eingepasste Fläche unter Faktor 0,5 fiele und das Fenster höchstens 1000 px breit ist (`fitStage`). Die Bühne
+  füllt dann das ganze Fenster: Handy hochkant 640 Entwurfspixel breit (22 px Schrift ≈ 13 px, 88 px Touch ≈ 54 px), sonst
+  Faktor 0,62 und entsprechend breiter. Verkleinerte Fenster am PC ab 960 × 600 zeigen weiter die ganze Fläche
+- Styles per **Container-Abfrage** auf die Bühne, nicht per `@media` (das sähe das Fenster statt der Entwurfspixel):
+  `@container stage (max-width: 1700px)` = kompakt, `(max-width: 1200px)` = dazu eine Spalte (Handy hochkant)
+- Verkleinert wird hier per `zoom`, nicht per `transform`: Android-Chrome wendet die Skalierung beim Abschneiden scrollender Bereiche
+  sonst doppelt an (nur 60 % der Breite und Höhe sichtbar). Das zeigt nur echtes Android-Chrome (Handy oder Android-Emulator),
+  nicht die Handy-Ansicht am PC
+- Die Breite kommt aus `documentElement.clientWidth`, nicht aus `innerWidth`: Das melden Handy-Browser beim Laden teils zu groß, die
+  Kacheln ragten dann rechts hinaus. Karten auch mit 130 % Schrift prüfen (`text-size-adjust`), manche Browser vergrößern sie selbst
+- Es scrollt nur die Seite (`dn-home`, `dn-plugin-detail-page`, `dn-settings-page`); `.scroll`-Bereiche in den Karten wachsen mit
+- **Übersicht**: alle Kacheln auf einer Seite, untereinander bzw. zu zweit; kein Wischen, keine Seitenpunkte, kein Platzhalter.
+  Zurück aus einer Detailansicht steht sie an derselben Stelle (`HomePager.scrollTop`)
+- **Kopf**: Zurück nur als Pfeil, Untertitel und Abrufzeit darunter. **Diagramme**: Werte nach dem Antippen über dem Diagramm,
+  senkrechtes Wischen scrollt die Seite
+- **Kalender**: Woche mit gekürzten Titeln, Monat mit farbigen Strichen statt Text; die Einzelheiten stehen in der Tagesliste darunter
+- **Einstellungen**: Plugin-Auswahl über der Konfiguration statt links daneben
 
 ---
 
@@ -761,7 +785,8 @@ im iCal-Format“). Nur lesend.
 - Mauszeiger: blendet die App per `cursor: none` aus (`KioskMode`), nicht labwc – dessen `HideCursor` hält nur bis zur
   nächsten Berührung, weil Raspberry Pi OS Touch als Maus weitergibt. Nacht-Dimmen des Displays ist noch offen.
 - Zugangsdaten vom PC aus per SSH-Tunnel eingeben (`ssh -L 5000:localhost:5000 …`, dann http://localhost:5000/settings).
-- Entwicklung unter Windows: Angular im Browser mit Viewport 1920 × 1200 testen (kleinere Fenster zeigen die Fläche verkleinert)
+- Entwicklung unter Windows: Angular im Browser mit Viewport 1920 × 1200 testen (kleinere Fenster zeigen die Fläche verkleinert), dazu 390 × 844 für das
+  kompakte Layout (5.7)
 - Windows: Beim ersten Start fragt die Firewall, ob der Host im Netz erreichbar sein darf → für **private Netzwerke**
   zulassen. Sonst einmalig in einer Administrator-PowerShell:
   `New-NetFirewallRule -DisplayName "Deneb (TCP 5000)" -Direction Inbound -Protocol TCP -LocalPort 5000 -Action Allow -Profile Private`
@@ -851,6 +876,7 @@ Umgesetzt (18.12.2026), bisher genutzt vom Astro-Plugin:
 - [ ] Astro: mit echten Daten einer Nacht prüfen
 - [ ] Kalender: mit echten Google-Kalendern prüfen (bisher nur erfundene). Zu bedenken: Ohne Anmeldung sieht jeder im Heimnetz
       die Termine
+- [ ] Kompaktes Layout auf echten Handys prüfen (bisher nachgebildete Fenstergrößen; vor allem iPhone/Safari)
 - [ ] Wischen auf dem echten Pi-Display prüfen (bisher mit Maus und nachgebildeten Zeigerereignissen)
 - [ ] Verlauf: dritter Tab „Ladestand" mit Kurve aus SQLite-Snapshots (Daten werden schon aufgezeichnet,
       `ITelemetrySnapshotStore.GetSinceAsync`; fehlt: Endpunkt + UI)
@@ -922,3 +948,5 @@ Umgesetzt (18.12.2026), bisher genutzt vom Astro-Plugin:
    geprüft, mit und ohne Wallbox). Mit der echten Wallbox noch zu prüfen (Abschnitt 8)
 18. ~~Kalender-Detail: Woche als Standard, Umschalter Woche/Monat~~ – erledigt 26.12.2026 (Abschnitt 5.6; nur Frontend, 16 neue Tests; im
    Browser bei 1920 × 1200 mit Demo-Terminen geprüft, inkl. Termin über Mitternacht und Nachtmodus)
+19. ~~Eigenes Layout für Handys~~ – erledigt 26.12.2026 (Abschnitt 5.7; nur Frontend, 6 neue Tests; alle Ansichten bei 390 × 844, 360 × 740,
+   320 × 568, 844 × 390 und 768 × 1024 auf Überstände geprüft; bei 1920 × 1200 Element für Element unverändert zum Stand davor)

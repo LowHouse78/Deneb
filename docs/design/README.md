@@ -32,7 +32,8 @@ Beim Umsetzen in Angular-Komponenten:
 
 ## Regeln
 
-- Feste Fläche 1920 × 1200, die Seite scrollt nie – nur der Verlauf-Bereich (`.scroll`); andere Bildschirme zeigen sie skaliert
+- Feste Fläche 1920 × 1200, die Seite scrollt nie – nur der Verlauf-Bereich (`.scroll`); andere Bildschirme zeigen sie skaliert,
+  Handys ein eigenes, scrollendes Layout (`CLAUDE.md`, Abschnitt 5.7)
 - Schrift ≥ 22 px, Touch-Flächen ≥ 88 px
 - Echte `<button>` / `<a>` für alles Antippbare, `aria-label` bei Icon-Buttons
 - Icons als Inline-Stroke-SVG (24er viewBox, stroke-width 1.8–2.2), keine Emojis

@@ -107,6 +107,14 @@ const DAYS_AFTER = 14;
       font-size: 24px;
       color: var(--muted);
     }
+    @container stage (max-width: 1700px) {
+      :host {
+        padding: 28px;
+      }
+      .scroll {
+        padding-right: 0;
+      }
+    }
   `,
 })
 export class AgendaCard {

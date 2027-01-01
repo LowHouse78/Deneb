@@ -328,3 +328,34 @@ fieldset:disabled {
   border-radius: var(--radius-field);
   border: 1px dashed var(--line);
 }
+
+@container stage (max-width: 1200px) {
+  .facts,
+  .toggles.two,
+  .toggles.three {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  dd {
+    overflow-wrap: anywhere;
+  }
+
+  .limit {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 14px 8px;
+    padding: 16px;
+  }
+
+  .limit .txt {
+    flex: 1 1 100%;
+  }
+
+  .stepper output {
+    width: 150px;
+  }
+
+  .reset {
+    width: 100%;
+  }
+}
