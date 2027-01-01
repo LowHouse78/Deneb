@@ -1,12 +1,12 @@
 # Deneb – Frontend
 
 Angular-Workspace für das Kiosk-Display (1920 × 1200, Touch). Überblick, Design-Regeln und Architektur: `../CLAUDE.md`.
-Am Pi öffnet der Kiosk `/?kiosk` (`KioskMode` in `@deneb/core`: kein Mauszeiger, kein Kontextmenü); zum Ausprobieren
+Am Pi öffnet der Kiosk `/?kiosk` (`KioskMode` in `@deneb/core`: kein Mauszeiger, kein Kontextmenü, Abdunkeln oder Diashow bei Inaktivität); zum Ausprobieren
 im Browser `?kiosk` anhängen, `?kiosk=0` schaltet wieder ab.
 
 | Projekt | Inhalt |
 |---|---|
-| `projects/shell` | App: Startbildschirm (`/`, Seiten zum Wischen), Detailansicht (`/plugin/:id`), Registrierung der Plugins in `app.config.ts` |
+| `projects/shell` | App: Startbildschirm (`/`, Seiten zum Wischen), Detailansicht (`/plugin/:id`), Einstellungen (`/settings`, mit „Allgemein“), Abdunkeln und Diashow im Kiosk (`display/`), Registrierung der Plugins in `app.config.ts` |
 | `projects/core` | `@deneb/core`: Datenzugriff (REST + SignalR), Store, Anzeige-Einstellungen im Host (`PluginPreferences`), Formate (Europe/Berlin), UI-Bausteine, `styles/deneb.css` |
 | `projects/plugin-auto` | `@deneb/plugin-auto`: Kachel und Detailansicht Toyota C-HR+ |
 | `projects/plugin-pv` | `@deneb/plugin-pv`: Kachel und Detailansicht Photovoltaik (Fronius, Auto an der Wallbox), Tageskurve als SVG |
@@ -50,7 +50,7 @@ Mehrere Startprojekte → `Deneb.Host` und `Deneb.Web`.
    `projects/shell/src/app/app.config.ts` bei `provideDashboardPlugins(…)` eintragen. `icon` setzen (wie in der Kachel),
    damit das Plugin in den Einstellungen sein Symbol zeigt.
 4. Optional eine Einstellungen-Komponente (Input `info`) als `settings` angeben. Sie erscheint unter `/settings/<id>` im
-   Bereich „Plugin-Einstellungen“; Kopfzeile, Plugin-Liste und allgemeine Angaben liefert die Shell. Zugangsdaten:
+   Bereich „Plugin-Einstellungen“; Kopfzeile, Plugin-Liste und Status liefert die Shell. Zugangsdaten:
    Backend-Plugin implementiert `IPluginCredentials`, die Komponente bindet `<dn-credentials-form [pluginId]="info().id" />`
    ein (Beispiele: `auto-settings.ts`, `pv-settings.ts`). Reine Anzeige-Einstellungen, die das Backend nicht auswertet:
    `PluginPreferences` aus `@deneb/core` (`watch`, `value`, `save`; gespeichert im Host, gilt auf allen Geräten, Änderungen

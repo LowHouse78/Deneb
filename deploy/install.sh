@@ -6,13 +6,17 @@
 #  2. Programm nach /opt/deneb (gehört root, für den Dienst nur lesbar)
 #  3. Zertifikat für den Schlüsselbund, mit systemd-creds an dieses Gerät gebunden – nur beim ersten Mal
 #  4. /etc/deneb/deneb.env aus der Vorlage – nur beim ersten Mal
-#  5. systemd-Dienst deneb.service einrichten und (neu) starten
+#  5. udev-Regel: Der Dienst darf die Helligkeit des Displays ändern (Abdunkeln bei Inaktivität)
+#  6. Ordner /srv/deneb/bilder für die Bilder der Diashow – nur beim ersten Mal
+#  7. polkit-Regel: Der Dienst darf das Gerät herunterfahren (Knopf in den Einstellungen)
+#  8. systemd-Dienst deneb.service einrichten und (neu) starten
 #
 # Daten bleiben bei einem Update erhalten (/var/lib/deneb: Verlauf, gespeicherte Zugangsdaten, Schlüsselbund).
 set -euo pipefail
 
 APP_DIR=/opt/deneb
 CONF_DIR=/etc/deneb
+PHOTO_DIR=/srv/deneb/bilder # wie Slideshow__Path in deneb.service
 CREDENTIAL_NAME=deneb-keys.pem
 CREDENTIAL=$CONF_DIR/$CREDENTIAL_NAME.cred
 SRC=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -24,17 +28,18 @@ fail() {
 
 [[ $EUID -eq 0 ]] || fail "bitte mit sudo aufrufen: sudo bash $0"
 [[ $(uname -m) == aarch64 ]] || fail "nur für 64-bit Raspberry Pi OS (aarch64), dieses System: $(uname -m)"
-[[ -f $SRC/app/Deneb.Host && -f $SRC/deneb.service ]] || fail "app/Deneb.Host oder deneb.service fehlt neben install.sh"
+[[ -f $SRC/app/Deneb.Host && -f $SRC/deneb.service && -f $SRC/99-deneb-backlight.rules && -f $SRC/50-deneb-poweroff.rules ]] ||
+  fail "app/Deneb.Host, deneb.service, 99-deneb-backlight.rules oder 50-deneb-poweroff.rules fehlt neben install.sh"
 systemd_version=$(systemctl --version | awk 'NR == 1 { print $2 }')
 ((systemd_version >= 250)) || fail "systemd $systemd_version ist zu alt (mindestens 250 für LoadCredentialEncrypted und %d)"
 command -v openssl >/dev/null || fail "openssl fehlt: sudo apt install openssl"
 
-echo "1/5 Dienstkonto deneb"
+echo "1/8 Dienstkonto deneb"
 if ! id deneb &>/dev/null; then
   useradd --system --user-group --home-dir /var/lib/deneb --no-create-home --shell /usr/sbin/nologin deneb
 fi
 
-echo "2/5 Programm nach $APP_DIR"
+echo "2/8 Programm nach $APP_DIR"
 systemctl stop deneb.service 2>/dev/null || true
 rm -rf "$APP_DIR.new" "$APP_DIR.old"
 cp -r "$SRC/app" "$APP_DIR.new"
@@ -50,7 +55,7 @@ fi
 mv "$APP_DIR.new" "$APP_DIR"
 rm -rf "$APP_DIR.old"
 
-echo "3/5 Zertifikat für den Schlüsselbund"
+echo "3/8 Zertifikat für den Schlüsselbund"
 install -d -m 700 -o root -g root "$CONF_DIR"
 if [[ -f $CREDENTIAL ]]; then
   echo "    vorhanden, bleibt (ein neues machte die gespeicherten Zugangsdaten unlesbar)"
@@ -76,7 +81,7 @@ else
   echo "    angelegt: $CREDENTIAL – nur auf diesem Gerät entschlüsselbar"
 fi
 
-echo "4/5 Eigene Werte"
+echo "4/8 Eigene Werte"
 if [[ -f $CONF_DIR/deneb.env ]]; then
   echo "    $CONF_DIR/deneb.env vorhanden, bleibt"
 else
@@ -84,7 +89,46 @@ else
   echo "    $CONF_DIR/deneb.env angelegt (alles auskommentiert)"
 fi
 
-echo "5/5 Dienst"
+echo "5/8 Helligkeit des Displays"
+install -m 644 -o root -g root "$SRC/99-deneb-backlight.rules" /etc/udev/rules.d/99-deneb-backlight.rules
+# Gilt ab dem nächsten Booten von selbst, hier auch für das schon vorhandene Display. Ohne Display ist das kein Fehler.
+udevadm control --reload || true
+udevadm trigger --subsystem-match=backlight || true
+udevadm settle --timeout=10 || true
+if compgen -G "/sys/class/backlight/*/brightness" >/dev/null; then
+  echo "    regelbar: $(ls /sys/class/backlight)"
+else
+  echo "    kein Display mit regelbarer Helligkeit gefunden – Abdunkeln bleibt ohne Wirkung"
+fi
+
+echo "6/8 Bilder für die Diashow"
+if [[ -d $PHOTO_DIR ]]; then
+  echo "    $PHOTO_DIR vorhanden, bleibt"
+else
+  # Gehört dem Benutzer, der installiert: Er kopiert die Bilder hinein. Der Dienst darf über seine Gruppe nur lesen.
+  owner=${SUDO_USER:-root}
+  install -d -m 755 -o root -g root "$(dirname "$PHOTO_DIR")"
+  install -d -m 2750 -o "$owner" -g deneb "$PHOTO_DIR"
+  echo "    $PHOTO_DIR angelegt, Bilder als Benutzer $owner hineinkopieren"
+fi
+
+echo "7/8 Herunterfahren"
+if [[ -d /etc/polkit-1/rules.d ]]; then
+  install -m 644 -o root -g root "$SRC/50-deneb-poweroff.rules" /etc/polkit-1/rules.d/50-deneb-poweroff.rules
+  sleep 2 # polkit liest neue Regeln von selbst ein
+  # Fragt nur, ob das Konto deneb es dürfte, und schaltet nichts aus.
+  answer=$(runuser -u deneb -- busctl call org.freedesktop.login1 /org/freedesktop/login1 \
+    org.freedesktop.login1.Manager CanPowerOff 2>&1) || true
+  if [[ $answer == 's "yes"' ]]; then
+    echo "    erlaubt: Einstellungen → Allgemein → Herunterfahren"
+  else
+    echo "    noch nicht erlaubt (Antwort: $answer) – der Knopf meldet dann einen Fehler"
+  fi
+else
+  echo "    polkit fehlt (/etc/polkit-1/rules.d) – der Knopf bleibt ohne Wirkung"
+fi
+
+echo "8/8 Dienst"
 install -m 644 -o root -g root "$SRC/deneb.service" /etc/systemd/system/deneb.service
 systemctl daemon-reload
 systemctl --quiet enable deneb.service

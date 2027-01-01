@@ -33,8 +33,9 @@ internal sealed class TestHost : IAsyncDisposable
     public HttpClient Client => _client ??= Factory.CreateClient();
 
     /// <summary>Host mit den Plugins aus Program.cs (Entwicklungsumgebung: Toyota-Fake mit den anonymisierten Fixtures).</summary>
-    public static TestHost WithDefaultPlugins(Dictionary<string, string?>? settings = null) =>
-        Create(configureServices: null, settings);
+    public static TestHost WithDefaultPlugins(
+        Dictionary<string, string?>? settings = null, Action<IServiceCollection>? configureServices = null) =>
+        Create(configureServices, settings);
 
     /// <summary>Host, in dem nur die angegebenen Plugins registriert sind (in dieser Reihenfolge).</summary>
     public static TestHost WithPlugins(params IDashboardPlugin[] plugins) => Create(services =>
@@ -61,6 +62,8 @@ internal sealed class TestHost : IAsyncDisposable
                 ["Settings:Path"] = Path.Combine(dataDir, "settings.dat"),
                 ["Settings:KeysPath"] = Path.Combine(dataDir, "keys"),
                 ["Settings:PreferencesPath"] = Path.Combine(dataDir, "preferences.json"),
+                ["Display:BacklightPath"] = Path.Combine(dataDir, "backlight"), // nie das echte Display
+                ["Slideshow:Path"] = Path.Combine(dataDir, "bilder"),
                 ["Toyota:Mode"] = "Fake",
                 ["Toyota:FakeDataPath"] = "../../tests/Deneb.Plugins.Auto.Tests/Fixtures/toyota",
                 ["Fronius:Mode"] = "Fake",

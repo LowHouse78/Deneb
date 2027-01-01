@@ -92,4 +92,25 @@ public class PreferencesApiTests
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
         Assert.Equal("astro", await changes.Reader.ReadAsync(timeout.Token));
     }
+
+    [Fact]
+    public async Task General_preferences_are_independent_of_plugins()
+    {
+        const string General = "/api/preferences";
+        await using var host = TestHost.WithDefaultPlugins();
+        await using var hub = await host.ConnectHubAsync();
+        var changes = Channel.CreateUnbounded<string>();
+        hub.On<string>("PluginPreferencesChanged", id => changes.Writer.TryWrite(id));
+
+        Assert.Equal(HttpStatusCode.NoContent, (await host.Client.GetAsync(General)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await host.Client.PutAsync(General, JsonBody("[1]"))).StatusCode);
+
+        const string Value = """{"dimAfterMinutes":10}""";
+        Assert.Equal(HttpStatusCode.OK, (await host.Client.PutAsync(General, JsonBody(Value))).StatusCode);
+
+        Assert.Equal(Value, JsonSerializer.Serialize(await host.Client.GetFromJsonAsync<JsonElement>(General)));
+        Assert.Equal(HttpStatusCode.NoContent, (await host.Client.GetAsync(Url)).StatusCode);
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        Assert.Equal("$general", await changes.Reader.ReadAsync(timeout.Token));
+    }
 }

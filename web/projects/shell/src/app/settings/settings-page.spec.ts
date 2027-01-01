@@ -1,7 +1,8 @@
 import { Component, input } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { Clock, PluginInfo, fixedClock, provideDashboardPlugins } from '@deneb/core';
+import { Clock, DashboardApi, DashboardHub, PluginInfo, fixedClock, provideDashboardPlugins } from '@deneb/core';
+import { Subject } from 'rxjs';
 import { TEST_UI, fakeStore, plugin } from '../test-support';
 import { SettingsPage } from './settings-page';
 
@@ -17,6 +18,8 @@ function render(id?: string, plugins = [plugin('a', 'Large2x2'), plugin('b', 'Wi
       provideRouter([]),
       provideDashboardPlugins({ ...TEST_UI, icon: 'car', settings: TestSettings }),
       provider,
+      { provide: DashboardApi, useValue: { preferences: async () => null, display: async () => ({ available: true }), power: async () => ({ enabled: false, local: false }), slideshow: async () => ({ path: '/srv/deneb/bilder', count: 0 }) } },
+      { provide: DashboardHub, useValue: { preferencesChanged$: new Subject<string>(), connected$: new Subject<void>() } },
       { provide: Clock, useValue: fixedClock('2026-12-15T13:48:00Z') },
     ],
   });
@@ -33,21 +36,22 @@ const text = (el: Element | null) => (el?.textContent ?? '').replace(/\s+/g, ' '
 const field = (el: Element) => `${text(el.querySelector('dt'))}: ${text(el.querySelector('dd'))}`;
 
 describe('SettingsPage', () => {
-  it('listet die Plugins in der Reihenfolge des Backends und wählt ohne Id das erste', () => {
+  it('zeigt „Allgemein“ zuerst und ohne Id gewählt, danach die Plugins in der Reihenfolge des Backends', () => {
     const el = render();
     const links = [...el.querySelectorAll('nav a')];
 
-    expect(links.map((a) => text(a))).toEqual(['Plugin a', 'Plugin b']);
-    expect(links.map((a) => a.getAttribute('href'))).toEqual(['/settings/a', '/settings/b']);
-    expect(links.map((a) => a.getAttribute('aria-current'))).toEqual(['page', null]);
-    expect(text(el.querySelector('h2'))).toBe('Plugin a');
+    expect(links.map((a) => text(a))).toEqual(['Allgemein', 'Plugin a', 'Plugin b']);
+    expect(links.map((a) => a.getAttribute('href'))).toEqual(['/settings/general', '/settings/a', '/settings/b']);
+    expect(links.map((a) => a.getAttribute('aria-current'))).toEqual(['page', null, null]);
+    expect(text(el.querySelector('h2'))).toBe('Allgemein');
+    expect(el.querySelector('dn-general-settings')).not.toBeNull();
     expect(el.querySelector('header a')?.getAttribute('href')).toBe('/');
   });
 
-  it('zeigt allgemeine Angaben und die Einstellungen, die das Plugin registriert', () => {
+  it('zeigt den Status und die Einstellungen, die das Plugin registriert', () => {
     const el = render('a', [{ ...plugin('a', 'Large2x2'), pollIntervalSeconds: 900, lastRefresh: '2026-12-15T13:39:00Z' }]);
 
-    expect([...el.querySelectorAll('.general .field')].map(field)).toEqual([
+    expect([...el.querySelectorAll('.facts .field')].map(field)).toEqual([
       'Kachel: 2 × 2',
       'Abruf: alle 15 min',
       'Letzter Abruf: 14:39',
@@ -59,14 +63,14 @@ describe('SettingsPage', () => {
   it('zeigt einen Hinweis, solange ein Plugin keine eigenen Einstellungen hat', () => {
     const el = render('b');
 
-    expect(el.querySelectorAll('nav a')[1].getAttribute('aria-current')).toBe('page');
+    expect(el.querySelectorAll('nav a')[2].getAttribute('aria-current')).toBe('page');
     expect(el.querySelector('dn-test-settings')).toBeNull();
     expect(text(el.querySelector('.empty'))).toBe('Für Plugin b gibt es noch keine Einstellungen.');
   });
 
   it('hebt einen fehlgeschlagenen Abruf hervor', () => {
     const failed = { ...plugin('a', 'Large2x2'), lastAttempt: '2026-12-15T13:40:00Z', lastError: 'Timeout' };
-    const last = render('a', [failed]).querySelectorAll('.general .field')[2];
+    const last = render('a', [failed]).querySelectorAll('.facts .field')[2];
 
     expect(last.classList).toContain('warn');
     expect(field(last)).toBe('Letzter Abruf: fehlgeschlagen 14:40');

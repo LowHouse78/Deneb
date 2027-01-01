@@ -8,6 +8,8 @@ Schlüssel dazu ist an das Gerät gebunden. Voraussetzung: Raspberry Pi OS **64-
 | `publish.ps1` | Windows: baut Angular und den Host (`linux-arm64`, self-contained) nach `artifacts\deploy\deneb` |
 | `install.sh` | Pi: installiert bzw. aktualisiert alles, beliebig oft aufrufbar |
 | `deneb.service` | systemd-Dienst (Pfade, Zertifikat, Härtung) |
+| `99-deneb-backlight.rules` | udev-Regel: Der Dienst darf die Helligkeit des Displays ändern |
+| `50-deneb-poweroff.rules` | polkit-Regel: Der Dienst darf das Gerät herunterfahren |
 | `deneb.env.example` | Vorlage für `/etc/deneb/deneb.env` (eigene Werte, alles auskommentiert) |
 | `kiosk-install.sh` | Pi: Kiosk am Display einrichten (einmalig) |
 | `deneb-kiosk.sh` | Start von Chromium im Vollbild, wird als `/usr/local/bin/deneb-kiosk` installiert |
@@ -46,6 +48,9 @@ Ob die Bildschirmtastatur (squeekboard) im Kiosk zuverlässig erscheint, ist ung
 | `/etc/deneb/deneb-keys.pem.cred` | Zertifikat für den Schlüsselbund, mit systemd-creds verschlüsselt | root, 600 |
 | `/etc/deneb/deneb.env` | eigene Werte (z. B. `Urls`, Fronius-Adressen); wird nie überschrieben | root, 600 |
 | `/etc/systemd/system/deneb.service` | Dienst, startet beim Booten, Neustart nach Absturz | root, 644 |
+| `/srv/deneb/bilder` | Bilder der Diashow; bleibt bei jedem Update | Benutzer, der installiert; Gruppe `deneb` liest (2750) |
+| `/etc/udev/rules.d/99-deneb-backlight.rules` | Gruppe `video` (auch der Dienst) darf die Display-Helligkeit ändern | root, 644 |
+| `/etc/polkit-1/rules.d/50-deneb-poweroff.rules` | Konto `deneb` darf ausschalten, sonst nichts (kein Neustart) | root, 644 |
 
 ## Kiosk am Display
 
@@ -68,6 +73,32 @@ Raspberry Pi OS Touch als Maus weitergibt. Außerdem unterdrückt die App im Kio
 
 Liest labwc nur die eigene `autostart`-Datei des Benutzers (Standard ohne `--merge-config`), starten Taskleiste und
 Desktop nicht mehr. Im Kiosk ist das gewollt. Sonst laufen sie im Hintergrund, und Chromium liegt im Vollbild darüber.
+
+**Abdunkeln bei Inaktivität:** Nach 5 Minuten ohne Berührung (Einstellungen → Allgemein) setzt der Dienst die Helligkeit auf 3
+(`Display__DimLevel` in `deneb.env`). Die erste Berührung macht nur wieder hell. Dunkelt das Display nicht ab, prüfen:
+
+```bash
+ls -l /sys/class/backlight/*/brightness       # Gruppe video, Rechte -rw-rw-r--
+curl -s http://localhost:5000/api/display     # {"available":true}
+```
+
+**Diashow statt Abdunkeln:** unter Einstellungen → Allgemein einschalten. Bilder (JPG, PNG, WebP, AVIF, GIF, BMP; auch Unterordner)
+vom PC aus kopieren; neue erscheinen ohne Neustart, spätestens in der nächsten Runde:
+
+```powershell
+scp -r "C:\Pfad\zu\den\Bildern\*" <benutzer>@<pi>:/srv/deneb/bilder/
+```
+
+HEIC-Fotos vom iPhone kann Chromium nicht anzeigen, vorher in JPG umwandeln. Die Bilder zeigt nur der Kiosk am Pi, andere Geräte im
+Heimnetz können sie nicht abrufen. Anderer Ordner: `Slideshow__Path` in `deneb.env` (nicht unter `/home`).
+
+**Herunterfahren:** Einstellungen → Allgemein → Herunterfahren, nur am Display des Pi. Den Strom erst trennen, wenn die LED nicht mehr grün
+leuchtet oder blinkt. Abschalten lässt sich der Knopf mit `Power__AllowPowerOff=false` in `deneb.env`. Klappt es nicht:
+
+```bash
+journalctl -u deneb -n 20                     # Grund der Ablehnung
+sudo runuser -u deneb -- busctl call org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager CanPowerOff   # s "yes"
+```
 
 - **Kiosk beenden** (per SSH): `pkill -f deneb-kiosk; pkill chromium`. Nach dem nächsten Anmelden startet er wieder.
 - **Chromium-Ausgaben:** `/run/user/<uid>/deneb-kiosk.log`, im Arbeitsspeicher und bei jedem Start neu.
@@ -122,9 +153,10 @@ Löscht alles, auch Verlauf und Zugangsdaten:
 
 ```bash
 sudo systemctl disable --now deneb
-sudo rm -rf /opt/deneb /var/lib/deneb /etc/deneb /etc/systemd/system/deneb.service
+sudo rm -rf /opt/deneb /var/lib/deneb /etc/deneb /etc/systemd/system/deneb.service /etc/udev/rules.d/99-deneb-backlight.rules
+sudo rm -f /etc/polkit-1/rules.d/50-deneb-poweroff.rules
 sudo systemctl daemon-reload
 sudo userdel deneb
 ```
 
-Den Kiosk danach entfernen wie oben beschrieben.
+Die Bilder der Diashow bleiben liegen: `/srv/deneb` bei Bedarf selbst löschen. Den Kiosk danach entfernen wie oben beschrieben.

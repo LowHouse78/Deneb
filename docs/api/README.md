@@ -103,6 +103,21 @@ Anzeige-Einstellungen (`GET/PUT /api/plugins/{id}/preferences`, `src/Deneb.Host/
   "email": true }, "hfrMax": null, "rmsMax": 0.8, "starsMin": "off" }` – Grenzen: `null` = aus StarMessenger,
   `"off"` = keine Grenzlinie, Zahl = eigener Wert.
 
+- Allgemeine Einstellungen ohne Plugin: `GET/PUT /api/preferences`, gleiche Regeln, Hub-Meldung mit der Id `$general`. Inhalt
+  (`GeneralPrefsState` in `web/projects/shell/src/app/settings/general-preferences.ts`): `{ "dimAfterMinutes": 5, "slideshow": false,
+  "slideshowAfterMinutes": 5, "slideshowSeconds": 30 }`; `dimAfterMinutes` gilt nur ohne Diashow, `"off"` = nie.
+
+Display am Gerät des Hosts (`src/Deneb.Host/Display/DisplayEndpoints.cs`): `GET /api/display` → `{ "available": true }`, wenn sich die
+Helligkeit regeln lässt. `PUT /api/display` mit `{ "level": "Dimmed" }` dunkelt ab, `"Full"` = volle Helligkeit (Diashow), `"Normal"` = die vorherige;
+nur vom Gerät selbst, sonst 403.
+
+Diashow (`src/Deneb.Host/Display/SlideshowEndpoints.cs`): `GET /api/slideshow` → `{ "path": "/srv/deneb/bilder", "count": 12 }`.
+`GET /api/slideshow/images` → Namen relativ zum Ordner (`["Urlaub/a.jpg"]`), `GET /api/slideshow/image?name=…` → das Bild, 404 bei
+unbekanntem Namen; beide nur vom Gerät selbst, sonst 403.
+
+Herunterfahren (`src/Deneb.Host/Power/PowerEndpoints.cs`): `GET /api/power` → `{ "enabled": true, "local": true }`. `POST /api/power/off`
+mit `{ "confirm": true }` → 202; 403 von anderen Geräten, 404 ohne `Power:AllowPowerOff`, 500, wenn das System ablehnt.
+
 Live-Updates per SignalR (`/hubs/dashboard`): `PluginUpdated(id)` nach erfolgreichem Abruf (Status, Kachel und
 ggf. Detail neu laden), `PluginRefreshFailed(id)` nach einem Fehler (nur Status neu laden, `lastError` anzeigen),
 `PluginPreferencesChanged(id)` nach dem Speichern von Anzeige-Einstellungen (`preferences` neu laden).

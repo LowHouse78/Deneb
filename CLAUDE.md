@@ -2,7 +2,7 @@
 
 Projektübersicht für Claude Code. Projektordner: `C:\Projects\Deneb`
 
-Stand: 26.12.2026 · Sprache der UI: Deutsch · Entwickler-Background: C# / Angular
+Stand: 01.01.2027 · Sprache der UI: Deutsch · Entwickler-Background: C# / Angular
 
 Ein Raspberry Pi zeigt auf einem 10,1″-Touchdisplay (1920 × 1200) einen Kachel-Startbildschirm.
 Jede Kachel ist ein **Plugin** mit eigener Detailansicht. Plugins: **Auto** (Toyota C-HR+, vollelektrisch),
@@ -112,6 +112,14 @@ Astro-Design (StarMessenger-Dashboard, Ursprung des Looks): https://claude.ai/ar
 23. **Eigenes Layout für Handys** (26.12.2026): Auf dem Handy war die verkleinerte Fläche unlesbar. Auf schmalen Fenstern gilt
     jetzt ein **kompaktes Layout**: lesbare Schrift, Karten untereinander, die Seite scrollt (Abschnitt 5.7, ändert Punkt 9).
     Dieselben Komponenten, nur andere Styles; am Kiosk-Display ändert sich nichts.
+24. **Abdunkeln bei Inaktivität, Rubrik „Allgemein“** (01.01.2027): Nach 5 min ohne Berührung (einstellbar) geht das Display am Pi
+    auf Helligkeit **3** – am echten Display ausprobiert: der kleinste sichtbare Wert, 2 und 1 sind schwarz. Die erste Berührung macht nur
+    wieder hell. Die Einstellungen haben dafür eine plugin-unabhängige Rubrik „Allgemein“, die später weiter wächst.
+25. **Diashow statt Abdunkeln** (01.01.2027): In „Allgemein“ zuschaltbar. Entweder – oder: Mit Diashow zeigt der Pi bei Inaktivität
+    Bilder in voller Helligkeit und dunkelt nie ab, ohne gilt Punkt 24. Bilder ganz sichtbar im eigenen Seitenverhältnis, Rest schwarz,
+    zufällige Reihenfolge, Wechselzeit einstellbar. Fester Ordner `/srv/deneb/bilder`, weil der Dienst nicht in `/home` schauen darf.
+26. **Herunterfahren per Knopf** (01.01.2027): In „Allgemein“, mit Rückfrage, damit der Pi sauber ausgeht, bevor der Strom getrennt wird.
+    Nur am Gerät selbst: Ohne Anmeldung könnte ihn sonst jeder im Heimnetz ausschalten.
 
 ---
 
@@ -194,6 +202,9 @@ public interface IDashboardPlugin
 | PUT | `/api/plugins/{id}/preferences` | ersetzt sie; nur JSON-Objekte (sonst 400), höchstens 16 KiB (sonst 413), 404 unbekannt. 200 + gespeicherter Stand, meldet `PluginPreferencesChanged` |
 
 - `lastRefresh` = „Abgerufen HH:MM“ (Abrufzeit). Fahrzeug-Zeitstempel liefert das Plugin in seinen Daten.
+- Unabhängig von Plugins: `GET/PUT /api/preferences` = allgemeine Einstellungen (Regeln wie `…/{id}/preferences`, Hub-Meldung mit
+  der Id `$general`); `GET /api/display` → `{ available }`, `PUT /api/display` `{ level }` (`Normal`, `Dimmed`, `Full`) stellt sie ein, nur vom
+  Gerät selbst (sonst 403); `GET /api/power` → `{ enabled, local }`, `POST /api/power/off` `{ confirm: true }` fährt es herunter (Abschnitt 7).
 - SignalR-Hub `/hubs/dashboard` sendet `PluginUpdated(pluginId)` nach jedem **erfolgreichen** Refresh
   (Frontend lädt `/api/plugins/{id}` und `tile` bzw. `detail` neu) und `PluginRefreshFailed(pluginId)` nach einem
   fehlgeschlagenen (Frontend lädt nur `/api/plugins/{id}` → `lastError`; beendet die Refresh-Anzeige), dazu
@@ -213,6 +224,11 @@ public interface IDashboardPlugin
   eine neue Seite. Die gewählte Seite hält `HomePager` im Speicher (bleibt nach der Detailansicht, nach dem Neuladen Seite 1).
   **Wischen** (`home/swipe.ts`) bewusst mit Zeigerereignissen, nicht mit Scroll-Snap: Raspberry Pi OS gibt Touch als Maus
   weiter. Ab 16 px ist es kein Antippen mehr, ab 320 px oder mit Schwung wechselt die Seite; der Klick danach wird verschluckt.
+  **Ruhezustand** (`display/idle-display.ts`, nur `KioskMode`): abdunkeln oder Diashow. Zählt Berührungen, Tasten und Mausrad, bewusst
+  nicht `pointermove` (Chromium meldet es auch ohne Bewegung). Solange er gilt, liegt eine unsichtbare Abdeckung über allem. Nach dem
+  Wiederverbinden schickt es den Zustand erneut, weil der Host immer hell beginnt.
+  **Diashow** (`display/slideshow.ts`, Reihenfolge in `slideshow-queue.ts`): zwei Bilder übereinander, das verdeckte lädt das nächste vor.
+  Unlesbare Bilder überspringt sie; vor jeder Runde fragt sie die Liste neu ab. Ohne Bilder startet sie nicht.
 - `projects/core` (`@deneb/core`): `DashboardStore` (Plugin-Liste, Kachel-/Detaildaten, Reload bei Hub-Meldungen,
   ältere Antworten überschreiben keine neueren), `DashboardHub` (SignalR, verbindet sich nach Abbruch selbst wieder
   und lädt dann alles neu), `DashboardApi`, `PluginPreferences` (Anzeige-Einstellungen je Plugin im Host: `watch` lädt einmal,
@@ -237,7 +253,7 @@ Deneb/
 ├─ CLAUDE.md
 ├─ Deneb.slnx, global.json, Directory.Build.props
 ├─ src/
-│  ├─ Deneb.Host/                  # ASP.NET Core: Program.cs, Plugins/ (Registry, Polling, Endpunkte), Settings/ (Zugangsdaten verschlüsselt, Anzeige-Einstellungen), Hubs/, wwwroot (nicht versioniert)
+│  ├─ Deneb.Host/                  # ASP.NET Core: Program.cs, Plugins/ (Registry, Polling, Endpunkte), Settings/ (Zugangsdaten verschlüsselt, Anzeige-Einstellungen), Display/ (Helligkeit, Diashow), Power/ (Herunterfahren), Hubs/, wwwroot (nicht versioniert)
 │  ├─ Deneb.Plugins.Abstractions/  # IDashboardPlugin, TileSize, AddDashboardPlugin<T>()
 │  ├─ Deneb.Plugins.Auto/          # AutoPlugin, Toyota/ (Client, DTOs), Mapping/, Model/ (Kachel/Detail), History/ (SQLite)
 │  ├─ Deneb.Plugins.Pv/            # PvPlugin, Fronius/ (Client, DTOs), Mapping/, Model/, History/ (5-Minuten-Mittel, SQLite)
@@ -379,10 +395,16 @@ statt einzelner `Microsoft.Extensions.*`-Pakete; sie laufen nur im Host.
 ### 5.4 Einstellungen
 - Erreichbar über den Zahnrad-Button rechts im Header des Startbildschirms (nach WLAN-Chip und Nachtmodus).
 - Header: Zurück „Übersicht", Titel „Einstellungen", Untertitel, Nachtmodus (kein Refresh, gehört zu keinem Plugin).
-- **Links (480 px)**: aktive Plugins in Kachel-Reihenfolge, je Icon + Name, Zeile 104 px hoch; gewählt = `--text`-Hintergrund
+- **Links (480 px)**: „Allgemein“, dann die aktiven Plugins in Kachel-Reihenfolge, je Icon + Name, Zeile 104 px hoch; gewählt = `--text`-Hintergrund
   mit `--bg`-Schrift (wie Segment-Tabs). Antippen ersetzt die URL (`/settings/<id>`), damit „Zurück“ nicht durch alle Plugins geht.
-  Ohne Id ist das erste Plugin gewählt.
-- **Rechts**: Konfiguration des gewählten Plugins – „Allgemein“ (Kachelgröße, Abrufintervall, letzter Abruf bzw.
+  Ohne Id ist „Allgemein“ gewählt (`/settings/general`; „general“ daher nicht als Plugin-Id verwenden).
+- **Allgemein** (`general-settings.ts`, Werte in `general-preferences.ts`): alles ohne Bezug zu einem Plugin, je Thema eine Section,
+  sofort gespeichert (7b). Bisher „Display bei Inaktivität“: Schalter **Diashow**. Aus: Abdunkeln nach 1, 2, 3, 5, 10, 15, 30 oder 60 min
+  oder „Aus“; Hinweis in `--warn`, wenn der Host keine Helligkeit regeln kann. An: „Diashow starten“ (1–60 min), „Bildwechsel“ (5 s bis
+  1 h, Standard 30 s), dazu Ordner und Anzahl der Bilder, in `--warn`, wenn keine da sind.
+  Darunter „Raspberry Pi“ (`power-off.ts`): **Herunterfahren**, zweiter Schritt „Jetzt herunterfahren“ / „Abbrechen“ (verfällt nach 10 s;
+  „Abbrechen“ liegt unter dem ersten Tippen). An anderen Geräten nur der Hinweis, auf dem Entwicklungsrechner fehlt der Abschnitt.
+- **Rechts**: Konfiguration des gewählten Plugins – „Status“ (Kachelgröße, Abrufintervall, letzter Abruf bzw.
   „fehlgeschlagen“ in `--warn`; aus `/api/plugins`, nur Anzeige) und „Plugin-Einstellungen“ = die Komponente aus
   `DashboardPluginUi.settings`; fehlt sie, steht dort „Für <Name> gibt es noch keine Einstellungen.“ Der Bereich scrollt.
 - **Auto** („Toyota-Konto“) und **PV** („Datamanager und Wallbox im Heimnetz“; Wallbox-Adresse und -Passwort optional) nutzen `dn-credentials-form` aus `@deneb/core`: je Feld
@@ -783,7 +805,21 @@ im iCal-Format“). Nur lesend.
   `deneb-kiosk` wartet auf den Dienst und startet Chromium (`--kiosk`, eigenes Profil `~/.config/deneb-kiosk`,
   `--password-store=basic`, kein Wischen zurück, kein Pinch-Zoom) mit `http://localhost:5000/?kiosk`, nach Absturz neu.
 - Mauszeiger: blendet die App per `cursor: none` aus (`KioskMode`), nicht labwc – dessen `HideCursor` hält nur bis zur
-  nächsten Berührung, weil Raspberry Pi OS Touch als Maus weitergibt. Nacht-Dimmen des Displays ist noch offen.
+  nächsten Berührung, weil Raspberry Pi OS Touch als Maus weitergibt.
+- **Abdunkeln bei Inaktivität** (`src/Deneb.Host/Display/DisplayBacklight.cs`): schreibt `brightness` unter `/sys/class/backlight`
+  (Waveshare-DSI: 0–255). Abschnitt `Display`: `DimLevel` (Standard 3), `BacklightPath` (leer = nie ändern). Beim Start und Beenden des
+  Dienstes wird es hell, sonst bliebe es nach einem Absturz dunkel oder systemd merkte sich den dunklen Wert. Rechte: udev-Regel
+  `99-deneb-backlight.rules` (Gruppe `video`), dazu `SupplementaryGroups=video` und `ReadWritePaths=-/sys/devices` im Dienst.
+  Ohne regelbares Display (Windows, HDMI) passiert nichts. Nachts nach Uhrzeit dimmen ist noch offen.
+- **Diashow** (`Display/SlideshowFolder.cs`, `SlideshowEndpoints.cs`): Ordner `Slideshow:Path` (Standard `data/bilder`, auf dem Pi
+  `/srv/deneb/bilder`, legt `install.sh` an: gehört dem installierenden Benutzer, Gruppe `deneb` liest), auch Unterordner; JPG, PNG, WebP,
+  AVIF, GIF, BMP, kein HEIC. `GET /api/slideshow` → `{ path, count }` von überall; die Bilder selbst (`/images`, `/image?name=…`) nur vom
+  Gerät selbst, sonst 403 – ohne Anmeldung sähe sonst das ganze Heimnetz die Fotos. `no-store`, damit Chromium sie nicht noch einmal auf
+  die SD-Karte schreibt. Helligkeit dabei `max_brightness`, danach wieder die vorherige.
+- **Herunterfahren** (`src/Deneb.Host/Power/`): `systemctl poweroff` als Konto `deneb`; erlaubt durch die polkit-Regel
+  `50-deneb-poweroff.rules` (nur Ausschalten, kein Neustart). `sudo` ginge wegen `NoNewPrivileges` nicht. Nur mit `Power:AllowPowerOff`
+  (Standard `false`, gesetzt in `deneb.service`), sonst 404 – ein Klick beim Entwickeln soll nicht den PC ausschalten. Nur vom Gerät selbst
+  (sonst 403) und nur als JSON. `install.sh` fragt mit `CanPowerOff` nach, ob die Regel greift.
 - Zugangsdaten vom PC aus per SSH-Tunnel eingeben (`ssh -L 5000:localhost:5000 …`, dann http://localhost:5000/settings).
 - Entwicklung unter Windows: Angular im Browser mit Viewport 1920 × 1200 testen (kleinere Fenster zeigen die Fläche verkleinert), dazu 390 × 844 für das
   kompakte Layout (5.7)
@@ -848,7 +884,7 @@ am Pi selbst (localhost) oder per VPN; über das Heimnetz läuft HTTP unverschl�
 
 ## 7b. Anzeige-Einstellungen (`src/Deneb.Host/Settings/PluginPreferencesStore.cs`)
 
-Umgesetzt (18.12.2026), bisher genutzt vom Astro-Plugin:
+Umgesetzt (18.12.2026), genutzt vom Astro-Plugin und von den allgemeinen Einstellungen (Schlüssel `$general`, 5.4):
 
 - Je Plugin ein JSON-Objekt, dessen Inhalt nur das Frontend kennt (Endpunkte siehe Abschnitt 3). Der Host prüft nur, dass
   es ein Objekt und höchstens 16 KiB groß ist; jedes Plugin übernimmt beim Lesen nur gültige Werte.
@@ -891,7 +927,12 @@ Umgesetzt (18.12.2026), bisher genutzt vom Astro-Plugin:
 - [ ] `deploy/` auf einem echten Pi durchspielen (bisher nur unter Windows gebaut und geprüft: Syntax, linux-arm64-Build,
       Zertifikat-Schutz in den Tests, Kiosk-Start mit Attrappen); danach `systemd-analyze security deneb` ansehen.
       Kiosk prüfen: Zeiger weg, Autologin, kein Blanking, startet labwc die Taskleiste trotzdem, squeekboard in Chromium?
-- [ ] Display nachts dimmen (Helligkeit per Zeit/Nachtmodus, z. B. über `/sys/class/backlight`)
+- [ ] Abdunkeln bei Inaktivität am echten Pi prüfen: Weckt die Berührung bei Helligkeit 3, bleibt die Kachel dabei zu? (Der gehärtete
+      Dienst darf die Helligkeit dort ändern, geprüft 01.01.2027)
+- [ ] Herunterfahren am echten Pi prüfen: meldet `install.sh` bei Schritt 7/8 „erlaubt“, geht der Pi nach dem Knopf wirklich aus?
+- [ ] Diashow am echten Pi prüfen: große Fotos (Ladezeit, ruckelfreie Überblendung), Rechte auf `/srv/deneb/bilder`. Sie leuchtet auch
+      nachts mit voller Helligkeit – so gewollt
+- [ ] Display nachts dimmen (Helligkeit nach Uhrzeit/Nachtmodus, über `DisplayBacklight`)
 - [ ] PV: Verhalten von `wr2` nachts prüfen (Datamanager-Karte im Nachtmodus nicht erreichbar? Dann zeigt die Detailansicht
       „nicht erreichbar" – ggf. nachts als „schläft" statt als Fehler darstellen)
 - [ ] PV: Ursache der 5–7 % Abweichung zwischen Archiv und eigener Aufzeichnung (Verbrauch, Netz) klären
@@ -950,3 +991,10 @@ Umgesetzt (18.12.2026), bisher genutzt vom Astro-Plugin:
    Browser bei 1920 × 1200 mit Demo-Terminen geprüft, inkl. Termin über Mitternacht und Nachtmodus)
 19. ~~Eigenes Layout für Handys~~ – erledigt 26.12.2026 (Abschnitt 5.7; nur Frontend, 6 neue Tests; alle Ansichten bei 390 × 844, 360 × 740,
    320 × 568, 844 × 390 und 768 × 1024 auf Überstände geprüft; bei 1920 × 1200 Element für Element unverändert zum Stand davor)
+20. ~~Abdunkeln bei Inaktivität, Einstellungen „Allgemein“~~ – erledigt 01.01.2027 (Abschnitte 5.4, 7; Host 11 neue Tests, Frontend 14 neue;
+   im Browser mit nachgebildeter Helligkeitsdatei geprüft: dunkel nach 60 s, erste Berührung macht nur hell). Am Pi noch zu prüfen (Abschnitt 8)
+21. ~~Diashow statt Abdunkeln~~ – erledigt 01.01.2027 (Abschnitte 3, 5.4, 7; Host 15 neue Tests, Frontend 15 neue; im Browser bei 1920 × 1200
+   mit Quer-, Hoch-, Panorama-, kleinem, gedrehtem und kaputtem Bild geprüft, Einstellungen auch bei 390 × 844 und im Nachtmodus).
+   Am Pi noch zu prüfen (Abschnitt 8)
+22. ~~Herunterfahren per Knopf in „Allgemein“~~ – erledigt 01.01.2027 (Abschnitte 5.4, 7; Host 6 neue Tests, Frontend 4 neue; im Browser bei
+   1920 × 1200 und 390 × 844 geprüft, ohne wirklich auszuschalten). Am Pi noch zu prüfen (Abschnitt 8)

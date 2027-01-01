@@ -11,7 +11,7 @@ import { IconName } from './ui/icon';
  * Die Kachel steht in einem Link auf die Detailansicht und darf daher selbst keine Buttons oder Links enthalten.
  * Die Detailansicht füllt die ganze Seite (inklusive Kopfzeile, siehe `dn-detail-header`).
  * Die Einstellungen bekommen nur `info` und stehen in der Einstellungen-Ansicht (`/settings/<id>`) im Bereich
- * „Plugin-Einstellungen“ – Kopfzeile, Plugin-Auswahl und allgemeine Angaben liefert die Shell.
+ * „Plugin-Einstellungen“ – Kopfzeile, Plugin-Auswahl und Status liefert die Shell.
  */
 export interface DashboardPluginUi {
   /** Muss zur `id` im Backend passen. */

@@ -44,3 +44,28 @@ export interface CredentialsStatus {
 export interface GeneratedCredential extends CredentialsStatus {
   readonly value: string;
 }
+
+/** Helligkeit des Displays: die vorher eingestellte, abgedunkelt oder so hell wie möglich (wie `DisplayLevel` im Backend). */
+export type DisplayLevel = 'Normal' | 'Dimmed' | 'Full';
+
+/** Antwort von `GET /api/power`. */
+export interface PowerStatus {
+  /** Herunterfahren ist auf dem Gerät des Hosts eingeschaltet (nur auf dem Pi). */
+  readonly enabled: boolean;
+  /** Dieser Browser läuft auf dem Gerät selbst und darf es herunterfahren. */
+  readonly local: boolean;
+}
+
+/** Antwort von `GET /api/slideshow`. */
+export interface SlideshowStatus {
+  /** Ordner auf dem Gerät, in den die Bilder gehören. */
+  readonly path: string;
+  /** Anzahl der Bilder darin. */
+  readonly count: number;
+}
+
+/** Antwort von `/api/display`. */
+export interface DisplayStatus {
+  /** Es gibt ein Display mit regelbarer Helligkeit, und der Host darf sie ändern. */
+  readonly available: boolean;
+}

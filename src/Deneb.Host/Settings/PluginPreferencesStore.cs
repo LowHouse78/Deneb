@@ -4,7 +4,7 @@ namespace Deneb.Host.Settings;
 
 /// <summary>
 /// Anzeige-Einstellungen der Plugin-Oberflächen (z. B. Astro: Grenzlinien, angezeigte Bereiche), je Plugin ein
-/// JSON-Objekt. Der Host speichert sie nur, er wertet sie nicht aus – Bedeutung und Prüfung der Werte liegen beim
+/// JSON-Objekt, dazu eines für die allgemeinen Einstellungen (<see cref="Plugins.PreferenceEndpoints"/>). Der Host speichert sie nur, er wertet sie nicht aus – Bedeutung und Prüfung der Werte liegen beim
 /// Frontend des Plugins. Damit gelten sie auf jedem Gerät (Kiosk, PC, Handy) gleich.
 /// </summary>
 /// <remarks>

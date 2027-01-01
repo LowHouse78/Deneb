@@ -1,0 +1,224 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  padding-bottom: 12px;
+}
+
+h3 {
+  margin: 0;
+  font-size: var(--fs-title);
+  font-weight: 600;
+}
+
+p {
+  margin: 6px 0 18px;
+  max-width: 1180px;
+  font-size: var(--fs-min);
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: none;
+  min-width: 0;
+  display: grid;
+  gap: 16px;
+}
+
+fieldset:disabled {
+  opacity: 0.5;
+}
+
+/* Schalter: ganze Zeile antippbar, wie in den Astro-Einstellungen */
+.toggle {
+  min-height: 108px;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 14px 22px;
+  border-radius: var(--radius-field);
+  border: 1px solid var(--line);
+  background: var(--panel2);
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  text-align: left;
+}
+
+.switch {
+  position: relative;
+  flex: none;
+  width: 72px;
+  height: 40px;
+  border-radius: 20px;
+  background: var(--track);
+  border: 1px solid var(--line);
+  transition: background 0.15s;
+}
+
+.switch::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: 6px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition: transform 0.15s, background 0.15s;
+}
+
+.toggle[aria-checked='true'] .switch {
+  background: var(--c1);
+  border-color: var(--c1);
+}
+
+.toggle[aria-checked='true'] .switch::after {
+  transform: translateX(31px);
+  background: var(--onAccent);
+}
+
+/* Zeile mit −/+ und „Aus“ wie die Grenzlinien der Astro-Einstellungen */
+.row {
+  box-sizing: border-box;
+  padding: 10px 12px 10px 22px;
+  border-radius: var(--radius-field);
+  background: var(--panel2);
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.txt {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.txt b {
+  font-size: 26px;
+  font-weight: 600;
+}
+
+.txt small {
+  font-size: var(--fs-min);
+  line-height: 1.3;
+  color: var(--muted);
+}
+
+.stepper {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stepper button {
+  width: var(--touch-min);
+  height: var(--touch-min);
+  border-radius: var(--radius-button);
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.stepper button:disabled {
+  opacity: 0.4;
+}
+
+.stepper output {
+  width: 190px;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 36px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.row.off output {
+  color: var(--muted);
+}
+
+.pill {
+  height: var(--touch-min);
+  min-width: 120px;
+  box-sizing: border-box;
+  padding: 0 28px;
+  border-radius: 44px;
+  border: 1px solid var(--line);
+  background: var(--panel2);
+  color: var(--muted);
+  font-size: 24px;
+  font-weight: 500;
+}
+
+.pill.on {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
+}
+
+.toggle:active,
+.pill:active,
+.stepper button:active:not(:disabled) {
+  filter: brightness(1.25);
+}
+
+.status {
+  margin: 0;
+  max-width: none;
+  padding: 18px 22px;
+  border-radius: var(--radius-field);
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  font-size: 24px;
+  color: var(--text);
+}
+
+.status.warn {
+  color: var(--warn);
+  border-color: var(--warn);
+}
+
+fieldset + .status {
+  margin-top: 16px;
+}
+
+.images code {
+  font-family: inherit;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.images small {
+  display: block;
+  margin-top: 6px;
+  font-size: var(--fs-min);
+  color: var(--muted);
+}
+
+@container stage (max-width: 1200px) {
+  .row {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 14px 8px;
+    padding: 16px;
+  }
+
+  .txt {
+    flex: 1 1 100%;
+  }
+
+  .stepper output {
+    width: 150px;
+  }
+}

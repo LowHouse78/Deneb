@@ -28,6 +28,10 @@ Environment=Astro__DatabasePath=/var/lib/deneb/astro.db
 Environment=Settings__Path=/var/lib/deneb/settings.dat
 Environment=Settings__KeysPath=/var/lib/deneb/keys
 Environment=Settings__PreferencesPath=/var/lib/deneb/preferences.json
+# Bilder der Diashow: legt install.sh an, der Dienst liest sie nur (ProtectSystem=strict).
+Environment=Slideshow__Path=/srv/deneb/bilder
+# Knopf „Herunterfahren“ in den Einstellungen (Rechte: 50-deneb-poweroff.rules).
+Environment=Power__AllowPowerOff=true
 
 # Schlüsselbund an das Gerät gebunden: systemd entschlüsselt das Zertifikat beim Start mit dem Geräteschlüssel
 # /var/lib/systemd/credential.secret (nur root) und legt es nur im Arbeitsspeicher ab (%d = $CREDENTIALS_DIRECTORY).
@@ -55,6 +59,10 @@ RestrictSUIDSGID=yes
 RestrictRealtime=yes
 RestrictNamespaces=yes
 LockPersonality=yes
+# Helligkeit des Displays (Abdunkeln bei Inaktivität): Ausnahme vom schreibgeschützten /sys. Schreiben darf der Dienst dort
+# nur, was der Gruppe video gehört (99-deneb-backlight.rules), denn er läuft nicht als root.
+SupplementaryGroups=video
+ReadWritePaths=-/sys/devices
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
 CapabilityBoundingSet=
 AmbientCapabilities=

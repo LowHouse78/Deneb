@@ -79,7 +79,7 @@ h1 {
   gap: var(--gap-panels);
 }
 
-/* Plugin-Auswahl: aktiv wie Segment-Tabs (--text-Hintergrund, --bg-Schrift) */
+/* Auswahl „Allgemein“ und Plugins: aktiv wie Segment-Tabs (--text-Hintergrund, --bg-Schrift) */
 .plugins {
   padding: 20px;
   display: flex;
@@ -184,7 +184,7 @@ h3 {
   color: var(--muted);
 }
 
-.general {
+.facts {
   margin: 0 0 20px;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -239,7 +239,7 @@ dd {
   .plugins {
     padding: 12px;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     overflow: visible;
   }
 
@@ -297,7 +297,7 @@ dd {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .general {
+  .facts {
     grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
   }
 }

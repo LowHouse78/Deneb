@@ -1,7 +1,14 @@
 import { HttpClient, HttpResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, firstValueFrom, takeUntil } from 'rxjs';
-import { CredentialsStatus, GeneratedCredential, PluginInfo } from './models';
+import { CredentialsStatus, DisplayLevel, DisplayStatus, GeneratedCredential, PluginInfo, PowerStatus, SlideshowStatus } from './models';
+
+/** Id der allgemeinen Einstellungen, unabhängig von Plugins (`/api/preferences`, auch in der Hub-Meldung). */
+export const GENERAL_PREFERENCES = '$general';
+
+function preferencesUrl(id: string): string {
+  return id === GENERAL_PREFERENCES ? '/api/preferences' : `/api/plugins/${encodeURIComponent(id)}/preferences`;
+}
 
 /** Meldet sich einmal, wenn `signal` abgebrochen wird oder schon ist. */
 function aborted(signal: AbortSignal): Observable<void> {
@@ -75,9 +82,12 @@ export class DashboardApi {
     );
   }
 
-  /** Anzeige-Einstellungen der Plugin-Oberfläche (ein JSON-Objekt); `null` bei 204 (noch nichts gespeichert). */
+  /**
+   * Anzeige-Einstellungen der Plugin-Oberfläche bzw. die allgemeinen ({@link GENERAL_PREFERENCES}), ein JSON-Objekt;
+   * `null` bei 204 (noch nichts gespeichert).
+   */
   preferences<T = unknown>(id: string): Promise<T | null> {
-    return this.optional<T>(`/api/plugins/${encodeURIComponent(id)}/preferences`);
+    return this.optional<T>(preferencesUrl(id));
   }
 
   /**
@@ -85,7 +95,41 @@ export class DashboardApi {
    * `PluginPreferencesChanged(id)`.
    */
   savePreferences<T extends object>(id: string, value: T): Promise<T> {
-    return firstValueFrom(this.http.put<T>(`/api/plugins/${encodeURIComponent(id)}/preferences`, value));
+    return firstValueFrom(this.http.put<T>(preferencesUrl(id), value));
+  }
+
+  /** Hat das Gerät, auf dem der Host läuft, ein Display mit regelbarer Helligkeit? */
+  display(): Promise<DisplayStatus> {
+    return firstValueFrom(this.http.get<DisplayStatus>('/api/display'));
+  }
+
+  /** Helligkeit des Displays einstellen; nur vom Gerät selbst (Kiosk), sonst 403. */
+  setDisplay(level: DisplayLevel): Promise<DisplayStatus> {
+    return firstValueFrom(this.http.put<DisplayStatus>('/api/display', { level }));
+  }
+
+  /** Ordner und Anzahl der Bilder für die Diashow. */
+  slideshow(): Promise<SlideshowStatus> {
+    return firstValueFrom(this.http.get<SlideshowStatus>('/api/slideshow'));
+  }
+
+  /** Namen aller Bilder der Diashow; nur vom Gerät selbst (Kiosk), sonst 403. */
+  slideshowImages(): Promise<string[]> {
+    return firstValueFrom(this.http.get<string[]>('/api/slideshow/images'));
+  }
+
+  slideshowImageUrl(name: string): string {
+    return `/api/slideshow/image?name=${encodeURIComponent(name)}`;
+  }
+
+  /** Lässt sich das Gerät des Hosts von hier aus herunterfahren? */
+  power(): Promise<PowerStatus> {
+    return firstValueFrom(this.http.get<PowerStatus>('/api/power'));
+  }
+
+  /** Fährt das Gerät des Hosts herunter; nur vom Gerät selbst, sonst 403. */
+  async powerOff(): Promise<void> {
+    await firstValueFrom(this.http.post('/api/power/off', { confirm: true }));
   }
 
   private async optional<T>(url: string): Promise<T | null> {

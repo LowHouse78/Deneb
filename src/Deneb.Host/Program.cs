@@ -1,6 +1,8 @@
 using Deneb.Host;
+using Deneb.Host.Display;
 using Deneb.Host.Hubs;
 using Deneb.Host.Plugins;
+using Deneb.Host.Power;
 using Deneb.Host.Settings;
 using Deneb.Plugins.Astro;
 using Deneb.Plugins.Astro.StarMessenger;
@@ -39,6 +41,10 @@ var staticFiles = new StaticFileOptions
 app.UseStaticFiles(staticFiles);
 
 app.MapPluginApi();
+app.MapGeneralPreferenceApi();
+app.MapDisplayApi(); // Abdunkeln bei Inaktivität, nur vom Kiosk am Gerät
+app.MapSlideshowApi(); // Diashow statt Abdunkeln; Bilder nur für den Kiosk am Gerät
+app.MapPowerApi(); // Herunterfahren, nur vom Kiosk am Gerät
 app.MapStarMessengerApi(); // „Send Data to StarBoard“ des N.I.N.A.-Plugins
 app.MapHub<DashboardHub>("/hubs/dashboard");
 app.MapFallbackToFile("index.html", staticFiles);

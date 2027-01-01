@@ -7,6 +7,8 @@
     app\                Host mit .NET-Laufzeit und Angular-Build (wwwroot)
     install.sh          Installation bzw. Update auf dem Pi
     deneb.service       systemd-Dienst
+    99-deneb-backlight.rules  udev-Regel: Dienst darf die Display-Helligkeit ändern
+    50-deneb-poweroff.rules   polkit-Regel: Dienst darf das Gerät herunterfahren
     deneb.env.example   Vorlage für /etc/deneb/deneb.env
     kiosk-install.sh    Kiosk am Display (einmalig, als Desktop-Benutzer mit sudo)
     deneb-kiosk.sh      Start von Chromium im Vollbild
@@ -48,7 +50,7 @@ dotnet publish (Join-Path $root 'src\Deneb.Host') -c Release -r linux-arm64 --se
 if ($LASTEXITCODE -ne 0) { throw 'dotnet publish fehlgeschlagen' }
 
 Write-Host '3/3 Installationsdateien'
-'install.sh', 'deneb.service', 'deneb.env.example', 'kiosk-install.sh', 'deneb-kiosk.sh' | ForEach-Object { Copy-Item (Join-Path $PSScriptRoot $_) $Output }
+'install.sh', 'deneb.service', '99-deneb-backlight.rules', '50-deneb-poweroff.rules', 'deneb.env.example', 'kiosk-install.sh', 'deneb-kiosk.sh' | ForEach-Object { Copy-Item (Join-Path $PSScriptRoot $_) $Output }
 
 # Lokale Daten dürfen nie mit auf den Pi (Verlauf, Zugangsdaten, Schlüssel).
 $leaked = Get-ChildItem $Output -Recurse -File -Include '*.db', 'settings.dat*', 'key-*.xml'

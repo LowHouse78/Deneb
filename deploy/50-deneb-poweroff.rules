@@ -1,0 +1,11 @@
+// Installiert von install.sh als /etc/polkit-1/rules.d/50-deneb-poweroff.rules.
+// Der Dienst darf das Gerät herunterfahren (Einstellungen → Allgemein), auch während der Desktop-Benutzer angemeldet ist.
+// Sonst nichts: kein Neustart, keine anderen Dienste, und Programme, die das Herunterfahren aufhalten, werden nicht übergangen.
+polkit.addRule(function (action, subject) {
+  if (
+    subject.user === "deneb" &&
+    (action.id === "org.freedesktop.login1.power-off" || action.id === "org.freedesktop.login1.power-off-multiple-sessions")
+  ) {
+    return polkit.Result.YES;
+  }
+});
